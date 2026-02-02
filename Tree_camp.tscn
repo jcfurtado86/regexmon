@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://kp62tlygc5wq"]
+
+[ext_resource type="Texture2D" uid="uid://jxqabtwsvek3" path="res://Assets/Trees/ME_Singles_Camping_16x16_Tree_157.png" id="1_4emyi"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xy5pn"]
+size = Vector2(51, 20)
+
+[node name="TreeCamp" type="StaticBody2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_4emyi")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-6.5, 37)
+shape = SubResource("RectangleShape2D_xy5pn")

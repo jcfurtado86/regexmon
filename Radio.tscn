@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://w1ufixywlfok"]
+
+[ext_resource type="Texture2D" uid="uid://142s34n61q50" path="res://Assets/Buildings/ME_Singles_Generic_Building_16x16_Condo_3_45.png" id="1_iy4ce"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8b3gd"]
+size = Vector2(96, 48)
+
+[node name="Radio" type="StaticBody2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_iy4ce")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 56)
+shape = SubResource("RectangleShape2D_8b3gd")

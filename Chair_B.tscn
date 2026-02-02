@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://bsr27t64ej6fu"]
+
+[ext_resource type="Texture2D" uid="uid://btx0ff7gcvqid" path="res://Assets/Extras/Cadeira_B_Interiors_free_16x16.png" id="1_pb6ld"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1vrfn"]
+size = Vector2(10, 20)
+
+[node name="ChairB" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_pb6ld")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_1vrfn")

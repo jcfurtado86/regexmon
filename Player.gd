@@ -7,23 +7,17 @@ signal player_entered_door_signal
 
 const LandingDustEffect = preload("res://LandingDustEffect.tscn")
 
-@export
-var walk_speed = 4.0
-var jump_speed = 4.0
+@export var walk_speed = 4.0
+@export var jump_speed = 4.0
 const TILE_SIZE = 16
 
-@onready
-var anim_tree = $AnimationTree
-@onready
-var anim_state = anim_tree.get("parameters/playback")
-@onready
-var ray = $RayCast2D
-@onready
-var ledge_ray = $LedgeRayCast2D
-@onready
-var door_ray = $DoorRayCast2D
-@onready
-var shadow = $Shadow
+@onready var anim_tree = $AnimationTree
+@onready var anim_state = anim_tree.get("parameters/playback")
+@onready var ray = $RayCast2D
+@onready var ledge_ray = $LedgeRayCast2D
+@onready var door_ray = $DoorRayCast2D
+
+@onready var shadow = $Shadow
 var jumping_over_ledge: bool = false
 
 enum PlayerState { IDLE, TURNING, WALKING }
@@ -38,6 +32,7 @@ var stop_input = false
 var percent_moved_to_next_tile = 0.0
 
 func _ready():
+	add_to_group("player")
 	$Sprite.visible = true
 	anim_tree.active = true
 	shadow.visible = false
@@ -49,7 +44,7 @@ func _ready():
 		
 func player_spawn(location: Vector2, direction: Vector2):
 	input_direction = direction
-	position = location
+	global_position = location
 	
 	anim_tree.set("parameters/Walk/blend_position", input_direction)
 	anim_tree.set("parameters/Idle/blend_position", input_direction)
@@ -173,4 +168,11 @@ func move(delta):
 	else:
 		is_moving = false
 		percent_moved_to_next_tile = 0.0
-		
+
+func freeze():
+	set_physics_process(false)
+	velocity = Vector2.ZERO
+	input_direction = Vector2.ZERO
+
+func unfreeze():
+	set_physics_process(true)

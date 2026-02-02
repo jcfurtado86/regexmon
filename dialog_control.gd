@@ -1,0 +1,45 @@
+extends Control
+
+signal dialog_finished(dialog_type: String)
+
+@onready var label: RichTextLabel = $RichTextLabel
+
+var input_blocked: bool = false
+var current_type: String = "initial"
+
+func show_dialog(line1: String, line2: String, dialog_type: String = "initial") -> void:
+	current_type = dialog_type
+
+	line1 = str(line1)
+	line2 = str(line2)
+
+	label.text = line1 + "\n" + line2
+
+	label.visible = true
+	visible = true
+
+	_disable_temporarily()
+
+func _disable_temporarily() -> void:
+	input_blocked = true
+	await get_tree().create_timer(0.15).timeout
+	input_blocked = false
+
+func _unhandled_input(event: InputEvent) -> void:
+	if input_blocked:
+		return
+
+	if not visible:
+		return
+
+	if event.is_action_pressed("z"):
+		_close_dialog()
+
+func _close_dialog() -> void:
+	var final_dialogs = ["defense_end", "battle_end"]
+	
+	if not current_type in final_dialogs:
+		print(current_type)
+		visible = false
+
+	emit_signal("dialog_finished", current_type)

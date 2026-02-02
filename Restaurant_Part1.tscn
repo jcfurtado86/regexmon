@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3 uid="uid://c32ee2w1jes3s"]
+
+[ext_resource type="Texture2D" uid="uid://bhtq7pk8oguir" path="res://Assets/Buildings/ME_Singles_Floor_Modular_Building_16x16_Ground_Floor_Condo_Modular_4.png" id="1_7mr71"]
+
+[node name="RestaurantPart1" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_7mr71")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]

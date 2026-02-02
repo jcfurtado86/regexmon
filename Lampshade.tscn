@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://ba8scnnhdypn7"]
+
+[ext_resource type="Texture2D" uid="uid://08j1pb4vxx1g" path="res://Assets/Extras/Abajur_Interiors_free_16x16.png" id="1_u7wc4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mtr73"]
+size = Vector2(14, 31)
+
+[node name="Lampshade" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_u7wc4")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(1, -1.5)
+shape = SubResource("RectangleShape2D_mtr73")

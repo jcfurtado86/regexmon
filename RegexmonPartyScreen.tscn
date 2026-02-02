@@ -75,10 +75,10 @@ region_enabled = true
 region_rect = Rect2(30, 10, 63, 20)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="FirstRegexmonSlot"]
-autoplay = "Idle"
 libraries = {
 "": SubResource("AnimationLibrary_jc8y1")
 }
+autoplay = "Idle"
 
 [node name="RegexmonName" type="Sprite2D" parent="FirstRegexmonSlot"]
 position = Vector2(57, 43)
@@ -141,10 +141,10 @@ region_enabled = true
 region_rect = Rect2(30, 10, 63, 20)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="SecondRegexmonSlot"]
-autoplay = "Idle"
 libraries = {
 "": SubResource("AnimationLibrary_jc8y1")
 }
+autoplay = "Idle"
 
 [node name="RegexmonName" type="Sprite2D" parent="SecondRegexmonSlot"]
 position = Vector2(24, 45)
@@ -207,10 +207,10 @@ region_enabled = true
 region_rect = Rect2(30, 10, 63, 20)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="ThirdRegexmonSlot"]
-autoplay = "Idle"
 libraries = {
 "": SubResource("AnimationLibrary_jc8y1")
 }
+autoplay = "Idle"
 
 [node name="RegexmonName" type="Sprite2D" parent="ThirdRegexmonSlot"]
 position = Vector2(24, 45)
@@ -273,10 +273,10 @@ region_enabled = true
 region_rect = Rect2(30, 10, 63, 20)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="FourthRegexmonSlot"]
-autoplay = "Idle"
 libraries = {
 "": SubResource("AnimationLibrary_jc8y1")
 }
+autoplay = "Idle"
 
 [node name="RegexmonName" type="Sprite2D" parent="FourthRegexmonSlot"]
 position = Vector2(24, 45)
@@ -339,10 +339,10 @@ region_enabled = true
 region_rect = Rect2(30, 10, 63, 20)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="FifthRegexmonSlot"]
-autoplay = "Idle"
 libraries = {
 "": SubResource("AnimationLibrary_jc8y1")
 }
+autoplay = "Idle"
 
 [node name="RegexmonName" type="Sprite2D" parent="FifthRegexmonSlot"]
 position = Vector2(24, 45)
@@ -405,10 +405,10 @@ region_enabled = true
 region_rect = Rect2(30, 10, 63, 20)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="SixthRegexmonSlot"]
-autoplay = "Idle"
 libraries = {
 "": SubResource("AnimationLibrary_jc8y1")
 }
+autoplay = "Idle"
 
 [node name="RegexmonName" type="Sprite2D" parent="SixthRegexmonSlot"]
 position = Vector2(24, 45)

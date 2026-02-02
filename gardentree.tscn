@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://cvochasy42aow"]
+
+[ext_resource type="Texture2D" uid="uid://2yue126xg8uo" path="res://Assets/Trees/ME_Singles_City_Props_16x16_Tree_10.png" id="1_qo84m"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7vdhl"]
+size = Vector2(26, 25)
+
+[node name="Gardentree" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_qo84m")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 16.5)
+shape = SubResource("RectangleShape2D_7vdhl")
