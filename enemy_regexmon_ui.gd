@@ -1,0 +1,156 @@
+extends Node2D
+
+var data: Dictionary = {}
+
+@onready var name_label = $NameLabel
+@onready var level_label = $LevelLabel
+@onready var gender_icon = $GenderIcon
+@onready var sprite = $RegexmonPartySprite
+@onready var health_tween = $Tween
+@onready var greenbar = $HealthBar/greenbar
+@onready var yellowbar = $HealthBar/yellowbar
+@onready var redbar = $HealthBar/redbar
+
+var intro_line1: String
+var intro_line2: String
+var attack_intro_line1: String
+var attack_intro_line2: String
+var attack_success_line1: String
+var attack_success_line2: String
+var attack_fail_line1: String
+var attack_fail_line2: String
+var defense_accepted: Array[String] = []
+var defense_rejected: Array[String] = []
+var defense_success_line1: String
+var defense_success_line2: String
+var defense_fail_line1: String
+var defense_fail_line2: String
+var defense_solution: String
+
+const DEFAULT_SPRITE_PATH = "res://Assets/Regexmon/a35pzdl5e5-1.png"
+
+# ---------------------------------------------------------
+# RECEBE OS DADOS COMPLETOS DO REGEXMON
+# ---------------------------------------------------------
+func setup(regexmon_data: Dictionary) -> void:
+	data = regexmon_data
+
+	name_label.text = str(data.get("name", "REGEXMON"))
+	level_label.text = str(data.get("level", 1))
+
+	# -----------------------------------------------------
+	#  CARREGAR TODAS AS FALAS DO DICIONÁRIO
+	# -----------------------------------------------------
+	intro_line1 = data.get("intro_line1", "Um regexmon selvagem apareceu!")
+	intro_line2 = data.get("intro_line2", "Prepare-se para testar sua regex!")
+
+	attack_intro_line1 = data.get("attack_regex", "[a-z]")
+	attack_intro_line2 = data.get("attack_intro_line2", "As listas indicam quais caracteres são aceitos.")
+
+	attack_success_line1 = data.get("attack_success_line1", "Você acertou!")
+	attack_success_line2 = data.get("attack_success_line2", "Argh... isso dói!")
+
+	attack_fail_line1 = data.get("attack_fail_line1", "HAHA!")
+	attack_fail_line2 = data.get("attack_fail_line2", "Você errou seu ataque!")
+
+	defense_solution = data.get("defense_solution", "a")
+	defense_accepted = data.get("defense_accepted", " açaí bacaba abacaxi")
+	defense_rejected = data.get("defense_rejected", "açaí bacaba abacaxi")
+
+	defense_success_line1 = data.get("defense_success_line1", " recua!")
+	defense_success_line2 = data.get("defense_success_line2", "Isso não vai ficar assim!")
+
+	defense_fail_line1 = data.get("defense_fail_line1", "HAHA!")
+	defense_fail_line2 = data.get("defense_fail_line2", "Não conseguiu defender!")
+
+	# -----------------------------------------------------------------------
+	# 1. LÓGICA DO SPRITE
+	# -----------------------------------------------------------------------
+	var sprite_loaded = false
+	
+	if data.has("sprite"):
+		var sp = data["sprite"]
+		if sp is Texture2D:
+			sprite.texture = sp
+			sprite_loaded = true
+		elif sp is String:
+			var tex := load(sp)
+			if tex: 
+				sprite.texture = tex
+				sprite_loaded = true
+	
+	if not sprite_loaded:
+		var default_tex := load(DEFAULT_SPRITE_PATH)
+		if default_tex:
+			sprite.texture = default_tex
+		else:
+			push_error("ERRO: O sprite padrão não pôde ser carregado. Verifique o caminho: " + DEFAULT_SPRITE_PATH)
+
+	# -----------------------------------------------------------------------
+	# 2. LÓGICA DO GÊNERO (POSICIONAMENTO E VISIBILIDADE)
+	# -----------------------------------------------------------------------
+	var gender: String = str(data.get("gender", "M")) 
+
+	var name_width = name_label.get_minimum_size().x
+	var spacing = 4 
+	
+	var new_x_position = name_label.position.x + name_width + spacing
+	gender_icon.position.x = new_x_position
+
+	gender_icon.frame = (0 if gender == "M" else 1)
+
+	_update_hp_bars()
+
+# ---------------------------------------------------------
+# FUNÇÃO PARA APLICAR DANO
+# ---------------------------------------------------------
+func take_damage(damage_percent: float):
+	var current_hp = data.get("hp", 1.0) 
+	var max_hp = data.get("max_hp", 1.0) 
+	
+	var damage_amount = max_hp * damage_percent
+	
+	var new_hp = max(0.0, current_hp - damage_amount)
+	data["hp"] = new_hp
+	
+	_animate_health_bar()
+
+# ---------------------------------------------------------
+# ANIMAÇÃO DA BARRA DE VIDA
+# ---------------------------------------------------------
+func _animate_health_bar():
+	var hp = float(data.get("hp", 1))
+	var max_hp = float(data.get("max_hp", 1))
+	var target_pct = clamp(hp / max_hp, 0.0, 1.0)
+	
+	var bar_to_animate: CanvasItem = redbar
+
+	if greenbar.visible:
+		bar_to_animate = greenbar
+	elif yellowbar.visible:
+		bar_to_animate = yellowbar
+	elif redbar.visible:
+		bar_to_animate = redbar
+
+	if health_tween and health_tween.is_valid():
+		health_tween.stop()
+	health_tween = create_tween()
+	health_tween.tween_property(bar_to_animate, "scale:x", target_pct, 0.5) 
+	health_tween.tween_callback(_update_bar_visibility)
+
+func _update_bar_visibility():
+	var hp := float(data.get("hp", 1))
+	var max_hp := float(data.get("max_hp", 1))
+	var pct = clamp(hp / max_hp, 0.0, 1.0)
+	greenbar.visible = pct > 0.50
+	yellowbar.visible = pct <= 0.50 and pct > 0.25
+	redbar.visible = pct <= 0.25
+	if greenbar.visible:
+		greenbar.scale.x = pct
+	elif yellowbar.visible:
+		yellowbar.scale.x = pct
+	else:
+		redbar.scale.x = pct
+
+func _update_hp_bars() -> void:
+	_update_bar_visibility()

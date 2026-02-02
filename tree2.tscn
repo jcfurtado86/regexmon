@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://bs3l331vtentp"]
+
+[ext_resource type="Texture2D" uid="uid://dlup7818vmpnm" path="res://Assets/Trees/ME_Singles_City_Props_16x16_Tree_6.png" id="1_y0nlk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sf6ao"]
+size = Vector2(28, 27)
+
+[node name="Tree2" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_y0nlk")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 18)
+shape = SubResource("RectangleShape2D_sf6ao")

@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://bw7phm3bg34a8"]
+
+[ext_resource type="Texture2D" uid="uid://dw71waqehkwkh" path="res://Assets/Buildings/ME_Singles_School_16x16_School_1.png" id="1_e7veu"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8u2jv"]
+size = Vector2(368, 137)
+
+[node name="FinalGym" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_e7veu")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 84.5)
+shape = SubResource("RectangleShape2D_8u2jv")

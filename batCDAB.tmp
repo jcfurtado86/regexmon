@@ -1,0 +1,423 @@
+[gd_scene load_steps=23 format=3 uid="uid://cq4ufg7kmnup1"]
+
+[ext_resource type="Texture2D" uid="uid://x6bdm5cgtcmi" path="res://Assets/Battle/Game Boy Advance - Pokemon FireRed _ LeafGreen - Battle Effects - Battle Backgrounds.png" id="1_031vh"]
+[ext_resource type="Texture2D" uid="uid://cif6sv7raklds" path="res://Assets/Battle/Game Boy Advance - Pokemon FireRed _ LeafGreen - Battle Effects - HP Bars & In-battle Menu.png" id="2_150hu"]
+[ext_resource type="Texture2D" uid="uid://01u225gu2xhj" path="res://Assets/Battle/Battle Effects - HP Bars & In-battle Menu png.png" id="2_cdnew"]
+[ext_resource type="Texture2D" uid="uid://bmbyx1hj27rjo" path="res://Assets/UI/menu_box_1.png" id="3_3hieb"]
+[ext_resource type="Texture2D" uid="uid://du84ht8w1qnhi" path="res://Assets/Pokemon/Pikachu.png" id="3_kr11j"]
+[ext_resource type="Script" path="res://BattleMenu.gd" id="3_n88rc"]
+[ext_resource type="FontFile" uid="uid://bi4pfinmax1fa" path="res://Assets/UI/pkmnfl.ttf" id="4_dttd4"]
+[ext_resource type="Texture2D" uid="uid://bf100vnw60uqp" path="res://Assets/UI/ui_arrow_left_right.png" id="5_5mbqn"]
+[ext_resource type="Texture2D" uid="uid://dqof6m3bqjmsu" path="res://Assets/UI/Pokemon Party/gender_icons.png" id="5_n65pd"]
+[ext_resource type="Texture2D" uid="uid://3o8274da7tmh" path="res://Assets/Player/Game Boy Advance - Pokemon FireRed _ LeafGreen - Playable Characters - Player Sprites.png" id="7_2pbfv"]
+[ext_resource type="Script" path="res://battle_menu_control.gd" id="11_ugha5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nm4ax"]
+atlas = ExtResource("1_031vh")
+region = Rect2(248.99, 5.99466, 240.021, 112.015)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3fesq"]
+atlas = ExtResource("2_cdnew")
+region = Rect2(2.99525, 2.98594, 100.02, 29.0211)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tuw7n"]
+atlas = ExtResource("2_150hu")
+region = Rect2(117, 21, 9, 4)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lpe5o"]
+atlas = ExtResource("2_150hu")
+region = Rect2(117, 9, 9, 3)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hckf0"]
+atlas = ExtResource("2_150hu")
+region = Rect2(117, 13, 9, 3)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nudni"]
+atlas = ExtResource("2_150hu")
+region = Rect2(117, 17, 9, 3)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q8r0t"]
+atlas = ExtResource("2_cdnew")
+region = Rect2(3, 44, 104, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ctwqf"]
+atlas = ExtResource("2_cdnew")
+region = Rect2(296.983, 55.9848, 240.022, 48.0256)
+
+[sub_resource type="FontVariation" id="FontVariation_mapho"]
+base_font = ExtResource("4_dttd4")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ldvsb"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_m2e2e"]
+
+[node name="BattleScene" type="Node2D"]
+
+[node name="background" type="TextureRect" parent="."]
+offset_right = 240.0
+offset_bottom = 112.0
+texture = SubResource("AtlasTexture_nm4ax")
+
+[node name="EnemyRegexmon" type="Node2D" parent="."]
+position = Vector2(133, 37)
+
+[node name="Background" type="TextureRect" parent="EnemyRegexmon"]
+offset_left = -119.0
+offset_top = -22.0
+offset_right = -19.0
+offset_bottom = 14.0
+texture = SubResource("AtlasTexture_3fesq")
+
+[node name="RegexmonPartySprite" type="Sprite2D" parent="EnemyRegexmon"]
+position = Vector2(43, 7)
+texture = ExtResource("3_kr11j")
+region_enabled = true
+region_rect = Rect2(0, 34, 64, 64)
+
+[node name="NameLabel" type="Label" parent="EnemyRegexmon"]
+texture_filter = 1
+offset_left = -114.0
+offset_top = -15.0
+offset_right = -72.0
+offset_bottom = -4.0
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "PIKACHU"
+
+[node name="LevelLabel" type="Label" parent="EnemyRegexmon"]
+texture_filter = 1
+offset_left = -36.7027
+offset_top = -15.7838
+offset_right = -11.7027
+offset_bottom = -4.78381
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "4"
+
+[node name="GenderIcon" type="Sprite2D" parent="EnemyRegexmon"]
+position = Vector2(-69, -10)
+texture = ExtResource("5_n65pd")
+hframes = 2
+
+[node name="HealthBar" type="Node2D" parent="EnemyRegexmon"]
+position = Vector2(-76.3704, 2.55644)
+scale = Vector2(1, 1.49944)
+
+[node name="blackbar" type="TextureRect" parent="EnemyRegexmon/HealthBar"]
+offset_left = -3.63902
+offset_top = -2.94934
+offset_right = 44.361
+offset_bottom = 0.0506632
+texture = SubResource("AtlasTexture_tuw7n")
+
+[node name="greenbar" type="TextureRect" parent="EnemyRegexmon/HealthBar"]
+offset_left = -3.639
+offset_top = -2.949
+offset_right = 44.361
+offset_bottom = 0.0510001
+texture = SubResource("AtlasTexture_lpe5o")
+
+[node name="yellowbar" type="TextureRect" parent="EnemyRegexmon/HealthBar"]
+visible = false
+offset_left = -3.639
+offset_top = -2.949
+offset_right = 20.361
+offset_bottom = 0.0510001
+texture = SubResource("AtlasTexture_hckf0")
+
+[node name="redbar" type="TextureRect" parent="EnemyRegexmon/HealthBar"]
+visible = false
+offset_left = -3.639
+offset_top = -2.949
+offset_right = 8.361
+offset_bottom = 0.0510001
+texture = SubResource("AtlasTexture_nudni")
+
+[node name="Player" type="Node2D" parent="."]
+position = Vector2(248.974, 25.9568)
+
+[node name="Background" type="TextureRect" parent="Player"]
+offset_left = -117.949
+offset_top = 48.4175
+offset_right = -13.9493
+offset_bottom = 85.4175
+texture = SubResource("AtlasTexture_q8r0t")
+
+[node name="PlayerSprite" type="Sprite2D" parent="Player"]
+position = Vector2(-184.974, 54.0432)
+texture = ExtResource("7_2pbfv")
+hframes = 5
+region_enabled = true
+region_rect = Rect2(8, 225, 324, 64)
+
+[node name="NameLabel" type="Label" parent="Player"]
+texture_filter = 1
+offset_left = -101.818
+offset_top = 51.8755
+offset_right = -59.8179
+offset_bottom = 62.8755
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "PLAYER"
+
+[node name="LevelLabel" type="Label" parent="Player"]
+texture_filter = 1
+offset_left = -28.1963
+offset_top = 51.5688
+offset_right = -3.19629
+offset_bottom = 62.5688
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "4"
+
+[node name="HealthLabel" type="Label" parent="Player"]
+texture_filter = 1
+offset_left = -53.2142
+offset_top = 70.3888
+offset_right = -28.2142
+offset_bottom = 81.3888
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 10
+text = "30"
+
+[node name="MaxHealthLabel" type="Label" parent="Player"]
+texture_filter = 1
+offset_left = -41.9896
+offset_top = 70.1082
+offset_right = -16.9896
+offset_bottom = 81.1082
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 10
+text = "/30"
+
+[node name="HealthBar" type="Node2D" parent="Player"]
+position = Vector2(-66.0549, 69.2368)
+scale = Vector2(1, 1.49944)
+
+[node name="blackbar" type="TextureRect" parent="Player/HealthBar"]
+offset_left = -3.63902
+offset_top = -2.94934
+offset_right = 44.361
+offset_bottom = 0.0506632
+texture = SubResource("AtlasTexture_tuw7n")
+
+[node name="greenbar" type="TextureRect" parent="Player/HealthBar"]
+offset_left = -3.639
+offset_top = -2.949
+offset_right = 44.361
+offset_bottom = 0.0510001
+texture = SubResource("AtlasTexture_lpe5o")
+
+[node name="yellowbar" type="TextureRect" parent="Player/HealthBar"]
+visible = false
+offset_left = -3.639
+offset_top = -2.949
+offset_right = 20.361
+offset_bottom = 0.0510001
+texture = SubResource("AtlasTexture_hckf0")
+
+[node name="redbar" type="TextureRect" parent="Player/HealthBar"]
+visible = false
+offset_left = -3.639
+offset_top = -2.949
+offset_right = 8.361
+offset_bottom = 0.0510001
+texture = SubResource("AtlasTexture_nudni")
+
+[node name="selector_menu_control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("3_n88rc")
+
+[node name="menu_background" type="TextureRect" parent="selector_menu_control"]
+layout_mode = 0
+offset_top = 112.0
+offset_right = 240.0
+offset_bottom = 160.0
+texture = SubResource("AtlasTexture_ctwqf")
+
+[node name="menu_selector" type="NinePatchRect" parent="selector_menu_control"]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 112.0
+offset_right = 240.0
+offset_bottom = 160.0
+texture = ExtResource("3_3hieb")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="GridContainer" type="GridContainer" parent="selector_menu_control/menu_selector"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 128.0
+offset_bottom = 66.0
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="selector_menu_control/menu_selector/GridContainer"]
+custom_minimum_size = Vector2(50, 11)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/normal_font = SubResource("FontVariation_mapho")
+theme_override_font_sizes/normal_font_size = 12
+text = "LUTAR"
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="selector_menu_control/menu_selector/GridContainer"]
+custom_minimum_size = Vector2(50, 11)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/normal_font = SubResource("FontVariation_mapho")
+theme_override_font_sizes/normal_font_size = 12
+text = "BAG"
+
+[node name="RichTextLabel3" type="RichTextLabel" parent="selector_menu_control/menu_selector/GridContainer"]
+custom_minimum_size = Vector2(50, 11)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/normal_font = SubResource("FontVariation_mapho")
+theme_override_font_sizes/normal_font_size = 12
+text = "REGEXMON"
+
+[node name="RichTextLabel4" type="RichTextLabel" parent="selector_menu_control/menu_selector/GridContainer"]
+custom_minimum_size = Vector2(50, 11)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/normal_font = SubResource("FontVariation_mapho")
+theme_override_font_sizes/normal_font_size = 12
+text = "SAIR"
+
+[node name="select_arrow" type="TextureRect" parent="selector_menu_control/menu_selector"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 10.0
+offset_right = 12.0
+offset_bottom = 20.0
+texture = ExtResource("5_5mbqn")
+
+[node name="battle_menu_control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("11_ugha5")
+
+[node name="left_menu" type="NinePatchRect" parent="battle_menu_control"]
+layout_mode = 0
+offset_top = 112.0
+offset_right = 160.0
+offset_bottom = 160.0
+texture = ExtResource("3_3hieb")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="RichTextLabel" type="RichTextLabel" parent="battle_menu_control/left_menu"]
+texture_filter = 1
+custom_minimum_size = Vector2(50, 11)
+layout_mode = 2
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 152.0
+offset_bottom = 21.0
+theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/normal_font = SubResource("FontVariation_mapho")
+theme_override_font_sizes/normal_font_size = 12
+text = "PIKACHU utilizou: [abc]"
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="battle_menu_control/left_menu"]
+texture_filter = 1
+custom_minimum_size = Vector2(50, 11)
+layout_mode = 2
+offset_left = 10.0
+offset_top = 25.0
+offset_right = 89.0
+offset_bottom = 36.0
+theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/normal_font = SubResource("FontVariation_mapho")
+theme_override_font_sizes/normal_font_size = 12
+text = "Digite o Regex:"
+
+[node name="RichTextLabel3" type="RichTextLabel" parent="battle_menu_control/left_menu"]
+texture_filter = 1
+custom_minimum_size = Vector2(50, 11)
+layout_mode = 2
+offset_left = 96.0
+offset_top = 25.0
+offset_right = 146.0
+offset_bottom = 36.0
+theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/normal_font = SubResource("FontVariation_mapho")
+theme_override_font_sizes/normal_font_size = 12
+text = "________"
+
+[node name="LineEdit" type="LineEdit" parent="battle_menu_control/left_menu"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 96.0
+offset_top = 18.0
+offset_right = 156.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ldvsb")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_m2e2e")
+text = "Teste"
+
+[node name="right_menu" type="NinePatchRect" parent="battle_menu_control"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 112.0
+offset_right = 240.0
+offset_bottom = 160.0
+texture = ExtResource("3_3hieb")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="GridContainer" type="GridContainer" parent="battle_menu_control/right_menu"]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 10.0
+offset_right = 71.0
+offset_bottom = 38.0
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 6
+
+[node name="RichTextLabel" type="RichTextLabel" parent="battle_menu_control/right_menu/GridContainer"]
+custom_minimum_size = Vector2(50, 11)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/normal_font = SubResource("FontVariation_mapho")
+theme_override_font_sizes/normal_font_size = 12
+text = "ATACAR"
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="battle_menu_control/right_menu/GridContainer"]
+custom_minimum_size = Vector2(50, 11)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/normal_font = SubResource("FontVariation_mapho")
+theme_override_font_sizes/normal_font_size = 12
+text = "VOLTAR"
+
+[node name="select_arrow" type="TextureRect" parent="battle_menu_control"]
+layout_mode = 0
+offset_left = 171.0
+offset_top = 138.0
+offset_right = 177.0
+offset_bottom = 148.0
+texture = ExtResource("5_5mbqn")

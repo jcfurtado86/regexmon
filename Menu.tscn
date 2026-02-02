@@ -57,7 +57,7 @@ layout_mode = 2
 theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
 theme_override_fonts/normal_font = SubResource("FontVariation_mtrfq")
 theme_override_font_sizes/normal_font_size = 12
-text = "Arkeve"
+text = "Player"
 
 [node name="RichTextLabel4" type="RichTextLabel" parent="Control/NinePatchRect/VBoxContainer"]
 custom_minimum_size = Vector2(50, 11)

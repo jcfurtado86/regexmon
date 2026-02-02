@@ -1,0 +1,321 @@
+[gd_scene load_steps=17 format=3 uid="uid://cq4ufg7kmnup1"]
+
+[ext_resource type="Texture2D" uid="uid://x6bdm5cgtcmi" path="res://Assets/Battle/Game Boy Advance - Pokemon FireRed _ LeafGreen - Battle Effects - Battle Backgrounds.png" id="1_031vh"]
+[ext_resource type="Script" path="res://battle_scene.gd" id="1_km1j2"]
+[ext_resource type="Texture2D" uid="uid://01u225gu2xhj" path="res://Assets/Battle/Battle Effects - HP Bars & In-battle Menu png.png" id="2_cdnew"]
+[ext_resource type="Texture2D" uid="uid://bmbyx1hj27rjo" path="res://Assets/UI/menu_box_1.png" id="3_3hieb"]
+[ext_resource type="Script" path="res://selector_menu_control.gd" id="3_n88rc"]
+[ext_resource type="FontFile" uid="uid://bi4pfinmax1fa" path="res://Assets/UI/pkmnfl.ttf" id="4_dttd4"]
+[ext_resource type="Texture2D" uid="uid://ddaslc04qfm4b" path="res://Assets/Player/regexplayer.png" id="4_t2sp2"]
+[ext_resource type="Texture2D" uid="uid://bf100vnw60uqp" path="res://Assets/UI/ui_arrow_left_right.png" id="5_5mbqn"]
+[ext_resource type="Script" path="res://dialog_control.gd" id="8_o6l33"]
+[ext_resource type="Script" path="res://battle_menu_control.gd" id="11_ugha5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nm4ax"]
+atlas = ExtResource("1_031vh")
+region = Rect2(248.99, 5.99466, 240.021, 112.015)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q8r0t"]
+atlas = ExtResource("2_cdnew")
+region = Rect2(3, 44, 104, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ctwqf"]
+atlas = ExtResource("2_cdnew")
+region = Rect2(296.983, 55.9848, 240.022, 48.0256)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ldvsb"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_m2e2e"]
+
+[sub_resource type="FontVariation" id="FontVariation_mapho"]
+base_font = ExtResource("4_dttd4")
+
+[node name="BattleScene" type="Node2D"]
+texture_filter = 1
+scale = Vector2(1.333, 1.125)
+script = ExtResource("1_km1j2")
+
+[node name="background" type="TextureRect" parent="."]
+offset_right = 240.0
+offset_bottom = 112.0
+scale = Vector2(1, 0.988087)
+texture = SubResource("AtlasTexture_nm4ax")
+
+[node name="EnemyRegexmon" type="Node2D" parent="."]
+
+[node name="Player" type="Node2D" parent="."]
+position = Vector2(248.974, 25.9568)
+
+[node name="Background" type="TextureRect" parent="Player"]
+offset_left = -117.949
+offset_top = 46.6397
+offset_right = -13.9493
+offset_bottom = 83.6397
+texture = SubResource("AtlasTexture_q8r0t")
+
+[node name="PlayerSprite" type="Sprite2D" parent="Player"]
+position = Vector2(-185, 54.5)
+scale = Vector2(0.06, 0.06)
+texture = ExtResource("4_t2sp2")
+region_enabled = true
+region_rect = Rect2(96, 408, 848, 1016)
+
+[node name="NameLabel" type="Label" parent="Player"]
+texture_filter = 1
+offset_left = -101.818
+offset_top = 51.8755
+offset_right = -59.8179
+offset_bottom = 62.8755
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "PLAYER"
+
+[node name="LevelLabel" type="Label" parent="Player"]
+texture_filter = 1
+offset_left = -28.1963
+offset_top = 50.6799
+offset_right = -3.19629
+offset_bottom = 61.6799
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "4"
+
+[node name="HealthLabel" type="Label" parent="Player"]
+texture_filter = 1
+offset_left = -53.2142
+offset_top = 70.3888
+offset_right = -28.2142
+offset_bottom = 81.3888
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 10
+text = "30"
+
+[node name="MaxHealthLabel" type="Label" parent="Player"]
+texture_filter = 1
+offset_left = -41.9896
+offset_top = 70.1082
+offset_right = -16.9896
+offset_bottom = 81.1082
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 10
+text = "/30"
+
+[node name="selector_menu_control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("3_n88rc")
+
+[node name="menu_background" type="TextureRect" parent="selector_menu_control"]
+layout_mode = 0
+offset_top = 112.0
+offset_right = 240.0
+offset_bottom = 160.0
+texture = SubResource("AtlasTexture_ctwqf")
+
+[node name="Label" type="Label" parent="selector_menu_control"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 121.0
+offset_right = 201.0
+offset_bottom = 149.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/line_spacing = 6
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "Ahh... tente me decifrar se for
+capaz!"
+
+[node name="menu_selector" type="NinePatchRect" parent="selector_menu_control"]
+layout_mode = 0
+offset_left = 180.0
+offset_top = 112.0
+offset_right = 240.0
+offset_bottom = 160.0
+texture = ExtResource("3_3hieb")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="VBoxContainer" type="VBoxContainer" parent="selector_menu_control/menu_selector"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 12.0
+offset_right = 60.0
+offset_bottom = 52.0
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="selector_menu_control/menu_selector/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "LUTAR"
+
+[node name="Label2" type="Label" parent="selector_menu_control/menu_selector/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "SAIR"
+
+[node name="select_arrow" type="TextureRect" parent="selector_menu_control/menu_selector"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 12.0
+offset_right = 16.0
+offset_bottom = 22.0
+texture = ExtResource("5_5mbqn")
+
+[node name="battle_menu_control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("11_ugha5")
+
+[node name="left_menu" type="NinePatchRect" parent="battle_menu_control"]
+layout_mode = 0
+offset_top = 112.0
+offset_right = 180.0
+offset_bottom = 160.0
+texture = ExtResource("3_3hieb")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="Label" type="Label" parent="battle_menu_control/left_menu"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 7.0
+offset_right = 173.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "REGEXMON utilizou:"
+
+[node name="Label2" type="Label" parent="battle_menu_control/left_menu"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 18.0
+offset_right = 173.0
+offset_bottom = 27.0
+theme_override_colors/font_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "[abc]"
+
+[node name="Label3" type="Label" parent="battle_menu_control/left_menu"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 29.0
+offset_right = 84.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "Digite o Regex:"
+
+[node name="Label4" type="Label" parent="battle_menu_control/left_menu"]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 30.0
+offset_right = 174.0
+offset_bottom = 39.0
+theme_override_colors/font_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "_____________"
+
+[node name="LineEdit" type="LineEdit" parent="battle_menu_control/left_menu"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 89.9985
+offset_top = 23.7778
+offset_right = 149.999
+offset_bottom = 43.7778
+theme_override_colors/font_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ldvsb")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_m2e2e")
+text = "Teste"
+
+[node name="right_menu" type="NinePatchRect" parent="battle_menu_control"]
+layout_mode = 0
+offset_left = 180.0
+offset_top = 112.0
+offset_right = 240.0
+offset_bottom = 160.0
+texture = ExtResource("3_3hieb")
+patch_margin_left = 6
+patch_margin_top = 6
+patch_margin_right = 6
+patch_margin_bottom = 6
+
+[node name="VBoxContainer" type="VBoxContainer" parent="battle_menu_control/right_menu"]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 12.0
+offset_right = 55.0
+offset_bottom = 52.0
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="battle_menu_control/right_menu/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "ATACAR"
+
+[node name="Label2" type="Label" parent="battle_menu_control/right_menu/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.435294, 0.435294, 0.533333, 1)
+theme_override_fonts/font = ExtResource("4_dttd4")
+theme_override_font_sizes/font_size = 12
+text = "VOLTAR"
+
+[node name="select_arrow" type="TextureRect" parent="battle_menu_control"]
+layout_mode = 0
+offset_left = 188.0
+offset_top = 124.0
+offset_right = 194.0
+offset_bottom = 134.0
+texture = ExtResource("5_5mbqn")
+
+[node name="dialog_control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("8_o6l33")
+
+[node name="menu_background" type="TextureRect" parent="dialog_control"]
+layout_mode = 0
+offset_top = 112.0
+offset_right = 240.0
+offset_bottom = 160.0
+texture = SubResource("AtlasTexture_ctwqf")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="dialog_control"]
+texture_filter = 1
+clip_contents = false
+layout_mode = 0
+offset_left = 12.0
+offset_top = 121.0
+offset_right = 232.0
+offset_bottom = 156.0
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_constants/line_separation = 2
+theme_override_fonts/normal_font = SubResource("FontVariation_mapho")
+theme_override_font_sizes/normal_font_size = 12
+text = "As listas indicam quais caracteres são aceitos."
+scroll_active = false

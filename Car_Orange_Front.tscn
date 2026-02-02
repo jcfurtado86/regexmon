@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://dno426fb4acsn"]
+
+[ext_resource type="Texture2D" uid="uid://q503ylq1hu4h" path="res://Assets/Extras/ME_Singles_Vehicles_16x16_Car_Up_5.png" id="1_x0lk5"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qbacn"]
+size = Vector2(30, 50)
+
+[node name="CarOrangeFront" type="StaticBody2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_x0lk5")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_qbacn")
