@@ -36,10 +36,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_close_dialog()
 
 func _close_dialog() -> void:
-	var final_dialogs = ["defense_end", "battle_end"]
+	var final_dialogs = ["defense_end" , "player_defeated"]
 	
 	if not current_type in final_dialogs:
-		print(current_type)
 		visible = false
 
 	emit_signal("dialog_finished", current_type)

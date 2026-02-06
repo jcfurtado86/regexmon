@@ -32,9 +32,9 @@ position = Vector2(133, 37)
 script = ExtResource("1_th8b7")
 
 [node name="Background" type="TextureRect" parent="."]
-offset_left = -119.0
+offset_left = -119.5
 offset_top = -22.0
-offset_right = -19.0
+offset_right = -19.5
 offset_bottom = 14.0
 texture = SubResource("AtlasTexture_3fesq")
 
@@ -73,35 +73,35 @@ texture = ExtResource("4_b66qf")
 hframes = 2
 
 [node name="HealthBar" type="Node2D" parent="."]
-position = Vector2(-76.3704, 2.55644)
-scale = Vector2(1, 1.49944)
+position = Vector2(-76.5, -4)
+scale = Vector2(1, 1.5)
 
 [node name="blackbar" type="TextureRect" parent="HealthBar"]
 offset_left = -3.63902
-offset_top = -2.94934
+offset_top = 2.38399
 offset_right = 44.361
-offset_bottom = 0.0506632
+offset_bottom = 6.38399
 texture = SubResource("AtlasTexture_tuw7n")
 
 [node name="greenbar" type="TextureRect" parent="HealthBar"]
 offset_left = -3.639
-offset_top = -2.949
+offset_top = 1.71767
 offset_right = 44.361
-offset_bottom = 0.0510001
+offset_bottom = 4.71767
 texture = SubResource("AtlasTexture_lpe5o")
 
 [node name="yellowbar" type="TextureRect" parent="HealthBar"]
 visible = false
 offset_left = -3.639
-offset_top = -2.949
+offset_top = 1.718
 offset_right = 44.361
-offset_bottom = 0.0510001
+offset_bottom = 4.718
 texture = SubResource("AtlasTexture_hckf0")
 
 [node name="redbar" type="TextureRect" parent="HealthBar"]
 visible = false
 offset_left = -3.639
-offset_top = -2.949
+offset_top = 1.718
 offset_right = 44.361
-offset_bottom = 0.0510001
+offset_bottom = 4.718
 texture = SubResource("AtlasTexture_nudni")

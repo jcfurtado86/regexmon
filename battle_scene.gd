@@ -17,11 +17,6 @@ func setup_enemy(data: Dictionary) -> void:
 
 
 func _ready() -> void:
-	#print(RegexGenerator.generate_regex("league_6"))
-	#var challenge = DefenseGenerator.generate_defense_challenge('league_6')
-	#print(challenge.solution_regex)
-	#print(challenge.accepted)
-	#print(challenge.rejected)
 
 	dialog_control.dialog_finished.connect(_on_dialog_finished)
 	battle_menu.connect("back_to_selector", Callable(self, "_on_battle_menu_back"))
@@ -46,9 +41,6 @@ func _on_battle_menu_back():
 
 	battle_phase = 0
 
-# ----------------------------------------------------------
-# INSTANCIA O REGEXMON INIMIGO
-# ----------------------------------------------------------
 func spawn_enemy(scene_path: String) -> void:
 
 	var packed := load(scene_path)
@@ -65,10 +57,6 @@ func spawn_enemy(scene_path: String) -> void:
 
 	enemy.setup(enemy_data)
 
-
-# ----------------------------------------------------------
-# FASE 1 — ATAQUE INICIAL
-# ----------------------------------------------------------
 func setup_phase_1() -> void:
 	battle_phase = 1
 	dialog_control.show_dialog(
@@ -78,9 +66,6 @@ func setup_phase_1() -> void:
 	)
 	battle_menu.current_mode = "attack_1"
 
-# ----------------------------------------------------------
-# FASE 2 — DEFESA
-# ----------------------------------------------------------
 func setup_phase_2() -> void:
 	battle_phase = 2
 	var accepted_text := ", ".join(enemy.defense_accepted)
@@ -94,11 +79,7 @@ func setup_phase_2() -> void:
 
 	battle_menu.current_mode = "defense"
 
-# ----------------------------------------------------------
-# EVENTOS DO DIALOG CONTROL
-# ----------------------------------------------------------
 func _on_dialog_finished(dialog_type: String) -> void:
-
 	match dialog_type:
 
 		"battle_intro":
@@ -130,15 +111,16 @@ func _on_dialog_finished(dialog_type: String) -> void:
 			else:
 				setup_phase_2() 
 
-		"defense_end", "battle_end":
+		"defense_end":
 			enemy.take_damage(0.5)
 			_end_battle()
+
+		"player_defeated":
+			_end_battle()
+			
 
 		_:
 			pass
 
-# ----------------------------------------------------------
-# SAIR DA BATALHA
-# ----------------------------------------------------------
 func _end_battle() -> void:
 	battle_menu.close_battle_menu()

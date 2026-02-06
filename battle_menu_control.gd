@@ -4,6 +4,9 @@ signal back_to_selector
 
 @export var max_chars: int = 13
 @export var correct_answer: Array = []
+@export var max_errors: int = 3
+var current_errors: int = 0
+
 var current_mode: String = "attack_1"   # attack_1, defense
 
 # Recebido do BattleScene
@@ -18,6 +21,12 @@ var enemy: Node = null
 
 @onready var text_input: LineEdit = $left_menu/LineEdit
 @onready var dialog_control = $"../dialog_control"
+
+@onready var player_greenbar  = $"../Player/HealthBar/greenbar"
+@onready var player_yellowbar = $"../Player/HealthBar/yellowbar"
+@onready var player_redbar    = $"../Player/HealthBar/redbar"
+
+var health_tween: Tween
 
 const POS_INPUT  = Vector2(85, 140)
 const POS_ATACAR = Vector2(188, 124)
@@ -40,9 +49,10 @@ func _ready() -> void:
 	text_input.max_length = max_chars
 
 	_update_underline("")
+	_update_player_hp_bar()
 
-	text_input.connect("text_changed", Callable(self, "_on_typing"))
-	text_input.connect("text_submitted", Callable(self, "_on_line_entered"))
+	text_input.text_changed.connect(_on_typing)
+	text_input.text_submitted.connect(_on_line_entered)
 
 func open_battle_menu() -> void:
 	selected = Option.INPUT
@@ -129,6 +139,9 @@ func try_attack() -> void:
 					"attack_success_round1"
 				)
 			else:
+				if player_take_damage():
+					return
+
 				dialog_control.show_dialog(
 					enemy.attack_fail_line1,
 					enemy.attack_fail_line2,
@@ -152,6 +165,9 @@ func try_attack() -> void:
 					"defense_end"
 				)
 			else:
+				if player_take_damage():
+					return
+
 				dialog_control.show_dialog(
 					enemy.defense_fail_line1,
 					enemy.defense_fail_line2,
@@ -159,6 +175,64 @@ func try_attack() -> void:
 				)
 
 	close_battle_menu()
+
+
+func player_take_damage() -> bool:
+	current_errors += 1
+	_animate_player_hp_bar()
+
+	if current_errors >= max_errors:
+		_player_defeated()
+		return true
+
+	return false
+
+
+func _player_defeated() -> void:
+	dialog_control.show_dialog(
+		"Você falhou vezes demais!",
+		"Seu Regex não resistiu ao combate...",
+		"player_defeated"
+	)
+
+func _animate_player_hp_bar() -> void:
+	var pct : float = clamp(
+		float(max_errors - current_errors) / float(max_errors),
+		0.0,
+		1.0
+	)
+
+	if health_tween:
+		health_tween.kill()
+
+	health_tween = create_tween()
+	health_tween.tween_property(
+		_get_active_bar(),
+		"scale:x",
+		pct,
+		0.4
+	).finished.connect(_update_player_hp_bar)
+
+func _update_player_hp_bar() -> void:
+	var pct := float(max_errors - current_errors) / float(max_errors)
+
+	player_greenbar.visible  = pct > 0.5
+	player_yellowbar.visible = pct <= 0.5 and pct > 0.25
+	player_redbar.visible    = pct <= 0.25
+
+	if player_greenbar.visible:
+		player_greenbar.scale.x = pct
+	elif player_yellowbar.visible:
+		player_yellowbar.scale.x = pct
+	else:
+		player_redbar.scale.x = pct
+
+func _get_active_bar() -> CanvasItem:
+	if player_greenbar.visible:
+		return player_greenbar
+	if player_yellowbar.visible:
+		return player_yellowbar
+	return player_redbar
 
 func _unhandled_input(event: InputEvent) -> void:
 	if input_blocked:

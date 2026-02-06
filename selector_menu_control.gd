@@ -39,7 +39,7 @@ func _on_dialog_finished(dialog_type: String) -> void:
 			battle_menu_control.open_battle_menu()
 			screen_loaded = ScreenLoaded.BATTLE
 
-		"defense_end", "battle_end":
+		"defense_end", "battle_end", "player_defeated":
 			SceneManager.transition_exit_battle(
 				SceneManager.last_overworld,
 				SceneManager.player_location,

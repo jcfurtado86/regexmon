@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://cq4ufg7kmnup1"]
+[gd_scene load_steps=22 format=3 uid="uid://cq4ufg7kmnup1"]
 
 [ext_resource type="Texture2D" uid="uid://x6bdm5cgtcmi" path="res://Assets/Battle/Game Boy Advance - Pokemon FireRed _ LeafGreen - Battle Effects - Battle Backgrounds.png" id="1_031vh"]
 [ext_resource type="Script" path="res://battle_scene.gd" id="1_km1j2"]
@@ -8,6 +8,7 @@
 [ext_resource type="FontFile" uid="uid://bi4pfinmax1fa" path="res://Assets/UI/pkmnfl.ttf" id="4_dttd4"]
 [ext_resource type="Texture2D" uid="uid://ddaslc04qfm4b" path="res://Assets/Player/regexplayer.png" id="4_t2sp2"]
 [ext_resource type="Texture2D" uid="uid://bf100vnw60uqp" path="res://Assets/UI/ui_arrow_left_right.png" id="5_5mbqn"]
+[ext_resource type="Texture2D" uid="uid://cif6sv7raklds" path="res://Assets/Battle/Game Boy Advance - Pokemon FireRed _ LeafGreen - Battle Effects - HP Bars & In-battle Menu.png" id="6_lj2yl"]
 [ext_resource type="Script" path="res://dialog_control.gd" id="8_o6l33"]
 [ext_resource type="Script" path="res://battle_menu_control.gd" id="11_ugha5"]
 
@@ -18,6 +19,22 @@ region = Rect2(248.99, 5.99466, 240.021, 112.015)
 [sub_resource type="AtlasTexture" id="AtlasTexture_q8r0t"]
 atlas = ExtResource("2_cdnew")
 region = Rect2(3, 44, 104, 37)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gkee1"]
+atlas = ExtResource("6_lj2yl")
+region = Rect2(117, 21, 9, 4)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_havpx"]
+atlas = ExtResource("6_lj2yl")
+region = Rect2(117, 9, 9, 3)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pqsh8"]
+atlas = ExtResource("6_lj2yl")
+region = Rect2(117, 13, 9, 3)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fmomp"]
+atlas = ExtResource("6_lj2yl")
+region = Rect2(117, 17, 9, 3)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ctwqf"]
 atlas = ExtResource("2_cdnew")
@@ -103,6 +120,39 @@ theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
 theme_override_fonts/font = ExtResource("4_dttd4")
 theme_override_font_sizes/font_size = 10
 text = "/30"
+
+[node name="HealthBar" type="Node2D" parent="Player"]
+position = Vector2(-66.5, 67)
+
+[node name="blackbar" type="TextureRect" parent="Player/HealthBar"]
+offset_left = -3.63902
+offset_top = -2.94934
+offset_right = 44.361
+offset_bottom = 0.0506632
+texture = SubResource("AtlasTexture_gkee1")
+
+[node name="greenbar" type="TextureRect" parent="Player/HealthBar"]
+offset_left = -3.639
+offset_top = -2.949
+offset_right = 44.361
+offset_bottom = 0.0510001
+texture = SubResource("AtlasTexture_havpx")
+
+[node name="yellowbar" type="TextureRect" parent="Player/HealthBar"]
+visible = false
+offset_left = -3.639
+offset_top = -2.949
+offset_right = 44.361
+offset_bottom = 0.0510001
+texture = SubResource("AtlasTexture_pqsh8")
+
+[node name="redbar" type="TextureRect" parent="Player/HealthBar"]
+visible = false
+offset_left = -3.639
+offset_top = -2.949
+offset_right = 44.361
+offset_bottom = 0.0510001
+texture = SubResource("AtlasTexture_fmomp")
 
 [node name="selector_menu_control" type="Control" parent="."]
 layout_mode = 3
