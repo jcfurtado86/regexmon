@@ -73,9 +73,8 @@ func open_battle_menu() -> void:
 	_phase_started_ms = Time.get_ticks_msec()
 	if get_parent().has_method("show_panel"):
 		get_parent().show_panel(true)
-	await get_tree().create_timer(0.2).timeout
-	input_blocked = false
 
+	# Textos antes da pausa: senão o menu aparecia 0,2 s com o texto antigo.
 	if current_mode == "attack_1":
 		var enemy_name := str(enemy.data.get("name", "Regexmon"))
 		label.text  = enemy_name + " utilizou:"
@@ -93,6 +92,8 @@ func open_battle_menu() -> void:
 		_update_underline("")
 
 	update_arrow()
+	await get_tree().create_timer(0.2).timeout
+	input_blocked = false
 
 
 func close_battle_menu() -> void:
