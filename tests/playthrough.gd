@@ -1,0 +1,207 @@
+extends SceneTree
+# Teste de ponta a ponta: joga a história inteira simulando o teclado.
+# Uso: godot --headless --path . -s res://tests/playthrough.gd
+# Apaga o save local antes de começar.
+
+var sm: Node
+var GS: Node
+var failures := 0
+# Multiplica as pausas entre teclas (1.0 = teste rápido; a demonstração usa mais).
+var pace := 1.0
+
+func _initialize():
+	_run()
+
+func check(ok: bool, msg: String) -> void:
+	print(("  ok   " if ok else "  FALHA ") + msg)
+	if not ok:
+		failures += 1
+
+func press(action: String, hold := 0.05, after := 0.3) -> void:
+	var e := InputEventAction.new(); e.action = action; e.pressed = true
+	Input.parse_input_event(e)
+	await create_timer(hold).timeout
+	var r := InputEventAction.new(); r.action = action; r.pressed = false
+	Input.parse_input_event(r)
+	await create_timer(after * pace).timeout
+
+func key(code: Key) -> void:
+	var e := InputEventKey.new(); e.keycode = code; e.physical_keycode = code; e.pressed = true
+	Input.parse_input_event(e)
+	await create_timer(0.05).timeout
+	var r := InputEventKey.new(); r.keycode = code; r.physical_keycode = code; r.pressed = false
+	Input.parse_input_event(r)
+	await create_timer(0.25 * pace).timeout
+
+func map() -> Node:
+	return sm.current_map()
+
+func player() -> Node:
+	return get_first_node_in_group("player")
+
+func idle() -> bool:
+	var st = root.get_node("Story")
+	return map().name != "BattleScene" and not st.busy and not root.get_node("DialogueBox").active \
+		and not sm.get_node("ScreenTransition/AnimationPlayer").is_playing()
+
+# Avança diálogos e batalhas até a condição valer.
+# wrong = true responde vazio (para testar derrota).
+func pump(cond: Callable, max_iter := 600, wrong := false) -> bool:
+	for i in max_iter:
+		if cond.call():
+			return true
+		var cur := map()
+		if cur.name == "BattleScene":
+			var bm = cur.get_node("battle_menu_control")
+			if bm.arrow.visible and not bm.typing_mode and not bm.input_blocked:
+				if wrong:
+					bm.text_input.text = ""
+					bm.selected = bm.Option.ATACAR
+					bm.update_arrow()
+				else:
+					await key(KEY_F10)
+				await press("z")
+				continue
+		await press("z")
+	return cond.call()
+
+func walk(action: String, seconds: float) -> void:
+	await press(action, seconds, 0.2)
+
+func teleport(pos: Vector2, dir := Vector2(0, -1)) -> void:
+	player().player_spawn(pos, dir)
+	await create_timer(0.2 * pace).timeout
+
+func wait_map(scene_path: String, timeout := 5.0) -> bool:
+	var t := 0.0
+	while t < timeout:
+		if map().scene_file_path == scene_path and idle_transition():
+			return true
+		await create_timer(0.2).timeout
+		t += 0.2
+	return false
+
+func idle_transition() -> bool:
+	return not sm.get_node("ScreenTransition/AnimationPlayer").is_playing()
+
+func enter_building(iid: String) -> bool:
+	var cfg: Dictionary = GS.INTERIORS[iid]
+	await teleport(cfg.exit, Vector2(0, -1))
+	await walk("ui_up", 0.35)
+	return await wait_map(GS.MAP_INTERIOR) and GS.current_interior == iid
+
+func leave_building() -> bool:
+	await teleport(Vector2(80, 192), Vector2(0, 1))
+	await walk("ui_down", 0.35)
+	return await wait_map(GS.MAP_TOWN)
+
+func talk_at(npc_tile: Vector2) -> void:
+	await teleport(npc_tile + Vector2(0, 16), Vector2(0, -1))
+	await press("z")
+
+func grass_battles() -> void:
+	var guard := 0
+	while not GS.pending_grass.is_empty() and guard < 10:
+		guard += 1
+		var before: int = GS.pending_grass.size()
+		sm.transition_to_battle("res://battle_scene.tscn", GS.next_grass_enemy())
+		await pump(func(): return GS.pending_grass.size() < before and idle())
+	check(GS.pending_grass.is_empty(), "encontros roteirizados da grama concluídos")
+
+func _run():
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://telemetria.csv"))
+	GS = root.get_node("GameState")
+	sm = load("res://SceneManager.tscn").instantiate()
+	sm.name = "SceneManager"
+	root.add_child(sm)
+	current_scene = sm
+	await create_timer(1.0).timeout
+	check(sm._title != null and sm._title.visible, "tela inicial aparece")
+	sm.start_new_game("TESTE01")
+	await create_timer(0.5).timeout
+	var S = GS.Step
+
+	print("== Início")
+	check(GS.step == S.START, "começa na etapa START")
+	check(player().global_position == GS.START_POS, "jogadora em frente ao Bloco de CC")
+	await pump(func(): return idle())
+
+	print("== Porta trancada (DEPLA antes da hora)")
+	await teleport(GS.INTERIORS.depla.exit)
+	await walk("ui_up", 0.3)
+	await create_timer(0.5).timeout
+	check(root.get_node("DialogueBox").active, "mensagem de porta trancada aparece")
+	await pump(func(): return idle())
+	check(map().scene_file_path == GS.MAP_TOWN, "continua no Town")
+
+	print("== Bloco de CC e Vô Chico")
+	check(await enter_building("cc"), "entra no Bloco de CC")
+	await pump(func(): return GS.step == S.MET_CHICO and idle())
+	check(GS.step == S.MET_CHICO, "conversa com o Vô Chico concluída")
+	check(await leave_building(), "sai do Bloco de CC")
+	check(player().global_position == GS.INTERIORS.cc.exit, "reaparece na porta do CC")
+
+	print("== Luz no campo")
+	await talk_at(Vector2(2680, 1352))
+	await pump(func(): return GS.step == S.GOT_REP and idle())
+	check(GS.unlocked.has("rep"), "representantes liberados")
+
+	print("== Grama bloqueada antes do treino")
+	check(not GS.grass_enabled(), "sem encontros antes do treino")
+
+	print("== DEPLA e Vó Rita (treino)")
+	check(await enter_building("depla"), "entra no DEPLA")
+	await talk_at(Vector2(96, 112))
+	await pump(func(): return GS.step == S.TRAINED and idle())
+	check(GS.completed.has("treino"), "batalha de treino vencida")
+	check(GS.pending_grass.size() == 2, "2 encontros roteirizados de lista na grama")
+	check(await leave_building(), "sai do DEPLA")
+
+	print("== Rival exige treino na grama")
+	await talk_at(Vector2(984, 1448))
+	await pump(func(): return idle())
+	check(GS.step == S.TRAINED, "rival recusa antes do treino")
+	await grass_battles()
+
+	print("== Derrota na Quadra (3 erros)")
+	await talk_at(Vector2(984, 1448))
+	await pump(func(): return map().name == "BattleScene", 30)
+	await pump(func(): return idle(), 100, true)
+	check(GS.step == S.TRAINED and not GS.completed.has("ginasio1_1"), "derrota não avança a história")
+
+	print("== Ginásio 1 (Quadra)")
+	await talk_at(Vector2(984, 1448))
+	await pump(func(): return GS.step == S.GYM1 and idle())
+	check(GS.unlocked.has("quant"), "quantificadores liberados")
+	await grass_battles()
+
+	print("== Ginásio 2 (RU)")
+	check(await enter_building("ru"), "entra no RU")
+	await talk_at(Vector2(96, 112))
+	await pump(func(): return GS.step == S.GYM2 and idle())
+	check(GS.unlocked.has("anchor"), "âncoras liberadas")
+	check(await leave_building(), "sai do RU")
+	await grass_battles()
+
+	print("== Ginásio 3 (Prédio)")
+	check(await enter_building("predio"), "entra no prédio de Engenharia")
+	await talk_at(Vector2(96, 112))
+	await pump(func(): return GS.step == S.GYM3 and idle())
+	check(GS.unlocked.has("outros"), "símbolos 'outros' entregues pelos avós")
+	check(await leave_building(), "sai do prédio")
+
+	print("== Batalha final (Medicina)")
+	check(await enter_building("medicina"), "entra no Bloco de Medicina")
+	await pump(func(): return GS.step == S.FINISHED and idle())
+	check(GS.step == S.FINISHED, "jogo concluído")
+
+	print("== Save e telemetria")
+	check(GS.has_save(), "save gravado")
+	var csv := FileAccess.get_file_as_string("user://telemetria.csv").split("\n", false)
+	check(csv.size() > 40, "telemetria com %d linhas" % csv.size())
+	check(csv.size() > 1 and csv[1].contains("TESTE01"), "código do participante na telemetria")
+	check(GS.mastery_level("rep") >= 2 and GS.mastery_level("quant") >= 2 and GS.mastery_level("anchor") >= 2, "domínio Lv 2+ nos três grupos")
+
+	print("\n%d falha(s)." % failures)
+	quit(1 if failures > 0 else 0)
