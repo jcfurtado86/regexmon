@@ -1,13 +1,5 @@
 extends Node2D
 
-var ENEMY_POOLS = [
-	{
-		"max_hp": 30,
-	},
-	{
-		"max_hp": 28,
-	}
-]
 @export var battle_scene_path: String = "res://battle_scene.tscn"
 
 @onready var anim_player = $AnimationPlayer
@@ -18,7 +10,9 @@ const GrassStepEffect = preload("res://GrassStepEffect.tscn")
 var grass_overlay: TextureRect = null
 var grass_step = null
 var player_inside: bool = false
-var encounter_chance := 20.00 #0.08
+# Probabilidade (0 a 1) de encontro a cada passo na grama.
+# Use 1.0 para forçar batalhas durante testes.
+@export var encounter_chance := 0.08
 
 func _ready():
 	var player = get_parent().get_parent().get_node("Player")
@@ -42,27 +36,15 @@ func player_in_grass():
 		grass_overlay.position = global_position
 		get_tree().current_scene.get_child(0).get_child(0).add_child(grass_overlay)
 		
-		if randf() < encounter_chance:
-			var base_enemy = ENEMY_POOLS.pick_random()
-			var enemy_data: Dictionary = base_enemy.duplicate(true)
-			
-
-			var level = random_level()
-			enemy_data["level"] = level
-			enemy_data["name"] = RegexGenerator.generate_regex(1)+ "mon"
-			enemy_data["sprite"] = get_random_regexmon_sprite()
-			enemy_data["gender"] = random_gender()
-			enemy_data["hp"] = enemy_data["max_hp"]
-			
-			enemy_data["attack_regex"] = RegexGenerator.generate_regex(level)
-			var defenseRegex = DefenseGenerator.generate_defense_challenge(level)
-			enemy_data["defense_solution"] = defenseRegex.solution_regex
-			enemy_data["defense_accepted"] = defenseRegex.accepted
-			enemy_data["defense_rejected"] = defenseRegex.rejected
-
+		# Sem símbolos ainda (antes do treino com a Vó Rita), a grama não tem encontros.
+		if not GameState.grass_enabled() or Story.busy or DialogueBox.active:
+			return
+		# Encontros roteirizados pendentes aparecem com mais frequência.
+		var chance := encounter_chance * (2.0 if not GameState.pending_grass.is_empty() else 1.0)
+		if randf() < chance:
 			get_node("/root/SceneManager").transition_to_battle(
 				battle_scene_path,
-				enemy_data
+				GameState.next_grass_enemy()
 			)
 
 func _on_area_2d_body_entered(_body):
@@ -75,23 +57,3 @@ func _on_area_2d_body_exited(_body):
 	
 func random_gender() -> String:
 	return "M" if randf() < 0.5 else "F"
-
-func random_level() -> int:
-	return randi_range(1, 6)
-
-func get_random_regexmon_sprite() -> String:
-	var path := "res://Assets/Regexmon"
-	var dir := DirAccess.open(path)
-
-	var sprites: Array[String] = []
-
-	dir.list_dir_begin()
-	var file_name = dir.get_next()
-	while file_name != "":
-		if not dir.current_is_dir():
-			if file_name.ends_with(".png") or file_name.ends_with(".webp"):
-				sprites.append(path + "/" + file_name)
-		file_name = dir.get_next()
-	dir.list_dir_end()
-
-	return sprites.pick_random()

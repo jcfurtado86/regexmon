@@ -1,0 +1,401 @@
+extends Node
+# Estado de progresso do jogo: etapa da história, grupos de metacaracteres
+# liberados, desafios concluídos, encontros roteirizados pendentes na grama
+# e save/load em user://save.json.
+
+signal changed
+signal battle_finished(battle_id: String, won: bool)
+
+enum Step { START, MET_CHICO, GOT_REP, TRAINED, GYM1, GYM2, GYM3, FINISHED }
+
+const SAVE_PATH := "user://save.json"
+const MAP_TOWN := "res://Town.tscn"
+const MAP_INTERIOR := "res://Interior.tscn"
+const SPRITE_DIR := "res://Assets/Regexmon/"
+
+# Coordenadas globais. A raiz do Town fica em (184, 152), então a grade de
+# movimento da jogadora cai em 16k + 8 (e não em múltiplos de 16).
+# Ponto de partida: em frente ao Bloco de Ciência da Computação.
+const START_POS := Vector2(3144, 936)
+
+# Portas dos prédios no Town (tile da porta e tile onde a jogadora reaparece ao sair).
+const INTERIORS := {
+	"cc": {"name": "Bloco de Ciência da Computação", "door": Vector2(3144, 904), "exit": Vector2(3144, 920)},
+	"depla": {"name": "DEPLA - Bloco de Artes", "door": Vector2(1816, 936), "exit": Vector2(1816, 952)},
+	"ru": {"name": "RU - Ginásio dos Quantificadores", "door": Vector2(-1544, 792), "exit": Vector2(-1544, 808)},
+	"predio": {"name": "Prédio de Engenharia - Ginásio das Âncoras", "door": Vector2(3192, 152), "exit": Vector2(3192, 168)},
+	"medicina": {"name": "Bloco de Medicina", "door": Vector2(-600, -1560), "exit": Vector2(-600, -1544)},
+}
+
+const GROUP_LEVEL := {"rep": 1, "quant": 2, "anchor": 3}
+
+# A defesa vira busca (casamento parcial) a partir das âncoras: com casamento
+# completo, ^, $ e \b não fariam diferença justamente quando são ensinados.
+static func defense_mode(group: String) -> String:
+	return "search" if group in ["anchor", "final"] else "full"
+
+var step: int = Step.START
+var unlocked: Array = []
+var pending_grass: Array = []
+var completed: Dictionary = {}
+var flags: Dictionary = {}
+var wins := 0
+# Código do participante (tela inicial), gravado na telemetria.
+var participant := ""
+var current_interior := ""
+var map_path := MAP_TOWN
+var player_pos := START_POS
+var challenges: Dictionary = {}
+
+func _ready() -> void:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/challenges.json"))
+	if parsed is Dictionary:
+		challenges = parsed
+	else:
+		push_error("Não foi possível ler data/challenges.json")
+
+# ---------------------------------------------------------------
+# Progresso
+# ---------------------------------------------------------------
+
+func advance_to(new_step: int) -> void:
+	if new_step > step:
+		step = new_step
+	save_game()
+	changed.emit()
+
+func unlock(group: String, grass_ids: Array) -> void:
+	if not unlocked.has(group):
+		unlocked.append(group)
+	for id in grass_ids:
+		if not completed.has(id) and not pending_grass.has(id):
+			pending_grass.append(id)
+	save_game()
+	changed.emit()
+
+func report_battle(data: Dictionary, won: bool) -> void:
+	var id: String = data.get("battle_id", "")
+	if won:
+		wins += 1
+	if won and id != "" and challenges.has(id):
+		completed[id] = true
+		pending_grass.erase(id)
+	save_game()
+	battle_finished.emit(id, won)
+	changed.emit()
+
+# ---------------------------------------------------------------
+# Maestria por grupo de metacaracteres
+# ---------------------------------------------------------------
+# Cada acerto soma XP no grupo do desafio: ataque de primeira +1, defesa de
+# primeira +2, defesa depois de errar +1. A cada XP_PER_LEVEL o domínio sobe
+# um nível (1 a 5). O domínio:
+#   - deixa os Regexmons da grama daquele grupo mais complexos;
+#   - faz a grama sortear mais o grupo em que a jogadora está mais fraca;
+#   - é exigido pelo rival para abrir o ginásio (GYM_MASTERY).
+# O Lv da jogadora é a soma dos domínios dos grupos liberados.
+
+const GROUPS := ["rep", "quant", "anchor"]
+const GROUP_NAMES := {"rep": "Representantes", "quant": "Quantificadores", "anchor": "Âncoras"}
+const XP_PER_LEVEL := 4
+const MAX_MASTERY := 5
+const GYM_MASTERY := 2
+
+# Requisitos de cada ginásio: ginásio anterior vencido e domínio mínimo.
+# Leves de propósito (é um jogo pedagógico, não pode cansar): os encontros
+# roteirizados da grama já levam perto do Lv 2; só treina mais quem errou muito.
+const GYM_REQUIREMENTS := {
+	"quadra": {"step": Step.TRAINED, "mastery": {"rep": 2}},
+	"ru": {"step": Step.GYM1, "mastery": {"quant": 2}},
+	"predio": {"step": Step.GYM2, "mastery": {"anchor": 2}},
+	"medicina": {"step": Step.GYM3, "mastery": {"rep": 2, "quant": 2, "anchor": 2}},
+}
+const GYM_TITLES := {"quadra": "o ginásio da Quadra", "ru": "o ginásio do RU", "predio": "o ginásio do Prédio", "medicina": "a batalha final"}
+
+# Lista do que falta para o ginásio (vazia = liberado).
+func missing_for(gym: String) -> Array[String]:
+	var req: Dictionary = GYM_REQUIREMENTS[gym]
+	var out: Array[String] = []
+	if step < req.step:
+		out.append("vencer o ginásio anterior")
+	if not pending_grass.is_empty() and step == req.step:
+		var n := pending_grass.size()
+		out.append("vencer o Regexmon novo da grama" if n == 1 else "vencer os %d Regexmons novos da grama" % n)
+	for g in req.mastery:
+		if mastery_level(g) < req.mastery[g]:
+			out.append("%s Lv %d (agora Lv %d)" % [GROUP_NAMES[g], req.mastery[g], mastery_level(g)])
+	return out
+
+func missing_text(gym: String) -> String:
+	var m := missing_for(gym)
+	if m.is_empty():
+		return ""
+	return "Para enfrentar %s, falta: %s." % [GYM_TITLES[gym], ", ".join(m)]
+
+var mastery := {"rep": 0, "quant": 0, "anchor": 0}
+
+func mastery_level(group: String) -> int:
+	return mini(MAX_MASTERY, 1 + int(mastery.get(group, 0)) / XP_PER_LEVEL)
+
+# XP que falta para o próximo nível (0 no nível máximo).
+func xp_to_next(group: String) -> int:
+	if mastery_level(group) >= MAX_MASTERY:
+		return 0
+	return XP_PER_LEVEL - int(mastery.get(group, 0)) % XP_PER_LEVEL
+
+# Registra um acerto. Retorna o novo nível se o domínio subiu, senão 0.
+func add_mastery(group: String, phase: String, first_try: bool) -> int:
+	if not GROUPS.has(group):
+		return 0
+	var attack := phase.begins_with("attack")
+	var gain := (1 if attack else 2) if first_try else (0 if attack else 1)
+	var before := mastery_level(group)
+	mastery[group] = int(mastery.get(group, 0)) + gain
+	var after := mastery_level(group)
+	return after if after > before else 0
+
+func player_level() -> int:
+	var total := 0
+	for g in GROUPS:
+		if unlocked.has(g):
+			total += mastery_level(g)
+	return maxi(1, total)
+
+func mastery_bar(group: String) -> String:
+	var lv := mastery_level(group)
+	return "#".repeat(lv) + "-".repeat(MAX_MASTERY - lv)
+
+func flag(name: String) -> bool:
+	return flags.get(name, false)
+
+func set_flag(name: String) -> void:
+	flags[name] = true
+	save_game()
+
+func can_enter(interior_id: String) -> String:
+	match interior_id:
+		"cc":
+			return ""
+		"depla":
+			return "" if step >= Step.GOT_REP else "A porta do Bloco de Artes está trancada. Talvez o Vô Chico saiba de algo."
+		"ru", "predio":
+			# Depois de vencido, o ginásio continua aberto para visitas.
+			var done_step: int = Step.GYM2 if interior_id == "ru" else Step.GYM3
+			if step >= done_step:
+				return ""
+			var miss := missing_text(interior_id)
+			return "" if miss == "" else "A porta está trancada. " + miss
+		"medicina":
+			if step >= Step.FINISHED:
+				return ""
+			var miss2 := missing_text("medicina")
+			return "" if miss2 == "" else "Uma energia sombria bloqueia a entrada... " + miss2
+	return ""
+
+func objective() -> String:
+	match step:
+		Step.START:
+			return "Entre no Bloco de Ciência da Computação, aqui em frente."
+		Step.MET_CHICO:
+			return "Pegue a luz brilhante no campo de futebol, ao lado do Bloco de CC."
+		Step.GOT_REP:
+			return "Uma luz brilha no Bloco de Artes (DEPLA). Vá até lá."
+		Step.TRAINED:
+			return _train_or("quadra", "Desafie o rival na Quadra Poliesportiva.")
+		Step.GYM1:
+			return _train_or("ru", "Vá ao RU, o ginásio dos quantificadores.")
+		Step.GYM2:
+			return _train_or("predio", "Vá ao prédio de Engenharia (telhado azul), o ginásio das âncoras.")
+		Step.GYM3:
+			return _train_or("medicina", "Vá ao Bloco de Medicina para a batalha final.")
+	return "Jornada concluída! O campus está protegido."
+
+func _train_or(gym: String, text: String) -> String:
+	var m := missing_for(gym)
+	if m.is_empty():
+		return text
+	return "Treine na grama alta. Falta: %s. Depois: %s" % [", ".join(m), text]
+
+func objective_target() -> Vector2:
+	match step:
+		Step.START:
+			return INTERIORS.cc.exit
+		Step.MET_CHICO:
+			return Vector2(2680, 1368)
+		Step.GOT_REP:
+			return INTERIORS.depla.exit
+		Step.TRAINED:
+			return Vector2(984, 1464)
+		Step.GYM1:
+			return INTERIORS.ru.exit
+		Step.GYM2:
+			return INTERIORS.predio.exit
+		Step.GYM3:
+			return INTERIORS.medicina.exit
+	return START_POS
+
+# ---------------------------------------------------------------
+# Grama
+# ---------------------------------------------------------------
+
+func grass_enabled() -> bool:
+	return step >= Step.TRAINED
+
+func next_grass_enemy() -> Dictionary:
+	if not pending_grass.is_empty():
+		return enemy_data_for(pending_grass[0])
+	# Sorteia o grupo com peso maior para os de menor domínio (pratica o ponto fraco).
+	var options: Array = []
+	var weights: Array = []
+	for g in GROUPS:
+		if unlocked.has(g):
+			options.append(g)
+			weights.append(MAX_MASTERY + 1 - mastery_level(g))
+	if options.is_empty():
+		options = ["rep"]
+		weights = [1]
+	var total := 0
+	for w in weights:
+		total += w
+	var roll := randi_range(1, total)
+	var group: String = options[-1]
+	for i in options.size():
+		roll -= weights[i]
+		if roll <= 0:
+			group = options[i]
+			break
+	return procedural_enemy(GROUP_LEVEL[group], mastery_level(group))
+
+# ---------------------------------------------------------------
+# Dados de inimigo para a cena de batalha
+# ---------------------------------------------------------------
+
+func enemy_data_for(id: String) -> Dictionary:
+	var c: Dictionary = challenges[id]
+	var accepted: Array[String] = []
+	accepted.assign(c.accepted)
+	var rejected: Array[String] = []
+	rejected.assign(c.rejected)
+	return {
+		"battle_id": id,
+		"kind": "roteiro",
+		"group": c.group,
+		"max_hp": 30, "hp": 30,
+		"level": int(c.get("level", 1)),
+		"name": c.name,
+		"gender": "M" if hash(id) % 2 == 0 else "F",
+		"sprite": SPRITE_DIR + c.sprite,
+		"intro_line1": c.intro[0],
+		"intro_line2": c.intro[1],
+		"attack_regex": c.attack_regex,
+		"attack_intro_line2": c.attack_hint,
+		"defense_solution": c.solution,
+		"defense_accepted": accepted,
+		"defense_rejected": rejected,
+		"defense_mode": defense_mode(c.group),
+	}
+
+func procedural_enemy(level: int, difficulty := 1) -> Dictionary:
+	var groups := ["rep", "quant", "anchor"]
+	var mode := defense_mode(groups[level - 1])
+	var defense := DefenseGenerator.generate_defense_challenge(level, mode, difficulty)
+	return {
+		"battle_id": "grama_nivel_%d" % level,
+		"kind": "grama",
+		"group": groups[level - 1],
+		"max_hp": 30, "hp": 30,
+		"level": difficulty,
+		"name": RegexGenerator.short_name(),
+		"gender": "M" if randf() < 0.5 else "F",
+		"sprite": _random_sprite(),
+		"attack_regex": RegexGenerator.generate_attack(level, difficulty),
+		"attack_intro_line2": "Digite uma string que case com o padrão.",
+		"defense_solution": defense.solution_regex,
+		"defense_accepted": defense.accepted,
+		"defense_rejected": defense.rejected,
+		"defense_mode": mode,
+	}
+
+func _random_sprite() -> String:
+	var files: Array[String] = []
+	var dir := DirAccess.open(SPRITE_DIR)
+	if dir:
+		for f in dir.get_files():
+			# No export, as imagens aparecem como .png.import / .png.remap.
+			var name := f.trim_suffix(".import").trim_suffix(".remap")
+			if name.ends_with(".png") and not files.has(name):
+				files.append(name)
+	return SPRITE_DIR + (files.pick_random() if not files.is_empty() else "a35pzdl5e5-1.png")
+
+# ---------------------------------------------------------------
+# Save / load
+# ---------------------------------------------------------------
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+func new_game() -> void:
+	step = Step.START
+	unlocked = []
+	pending_grass = []
+	completed = {}
+	flags = {}
+	wins = 0
+	participant = ""
+	mastery = {"rep": 0, "quant": 0, "anchor": 0}
+	current_interior = ""
+	map_path = MAP_TOWN
+	player_pos = START_POS
+	if has_save():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	changed.emit()
+
+func record_position(path: String, pos: Vector2) -> void:
+	map_path = path
+	player_pos = pos
+
+func save_game() -> void:
+	var player = get_tree().get_first_node_in_group("player")
+	var sm = get_node_or_null("/root/SceneManager")
+	if player and sm and sm.has_method("current_map_path"):
+		record_position(sm.current_map_path(), player.global_position)
+	var data := {
+		"step": step,
+		"unlocked": unlocked,
+		"pending_grass": pending_grass,
+		"completed": completed.keys(),
+		"flags": flags,
+		"wins": wins,
+		"participant": participant,
+		"mastery": mastery,
+		"current_interior": current_interior,
+		"map_path": map_path,
+		"player_pos": [player_pos.x, player_pos.y],
+	}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(data))
+
+func load_game() -> bool:
+	if not has_save():
+		return false
+	var data = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if not data is Dictionary:
+		return false
+	step = int(data.get("step", 0))
+	unlocked = data.get("unlocked", [])
+	pending_grass = data.get("pending_grass", [])
+	completed = {}
+	for id in data.get("completed", []):
+		completed[id] = true
+	flags = data.get("flags", {})
+	wins = int(data.get("wins", 0))
+	participant = str(data.get("participant", ""))
+	var m = data.get("mastery", {})
+	mastery = {"rep": int(m.get("rep", 0)), "quant": int(m.get("quant", 0)), "anchor": int(m.get("anchor", 0))}
+	current_interior = data.get("current_interior", "")
+	map_path = data.get("map_path", MAP_TOWN)
+	var p = data.get("player_pos", [START_POS.x, START_POS.y])
+	player_pos = Vector2(p[0], p[1])
+	changed.emit()
+	return true

@@ -76,6 +76,7 @@ func _confirm_option() -> void:
 			elif BattleScene.battle_phase == 2:
 				BattleScene.setup_phase_2()
 		1:
+			BattleScene.report_result(false)  # fugiu
 			SceneManager.transition_exit_battle(
 				SceneManager.last_overworld,
 				SceneManager.player_location,

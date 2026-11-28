@@ -37,8 +37,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _close_dialog() -> void:
 	var final_dialogs = ["defense_end" , "player_defeated"]
-	
-	if not current_type in final_dialogs:
+
+	if current_type in final_dialogs:
+		# Diálogo final fica na tela durante o fade; bloqueia novas
+		# confirmações para não sair da batalha nem dar dano duas vezes.
+		set_process_unhandled_input(false)
+	else:
 		visible = false
 
 	emit_signal("dialog_finished", current_type)

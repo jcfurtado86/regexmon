@@ -45,11 +45,32 @@ func _ready():
 func player_spawn(location: Vector2, direction: Vector2):
 	input_direction = direction
 	global_position = location
+	is_moving = false
+	percent_moved_to_next_tile = 0.0
+	if direction.x > 0: facing_direction = FacingDirection.RIGHT
+	elif direction.x < 0: facing_direction = FacingDirection.LEFT
+	elif direction.y < 0: facing_direction = FacingDirection.UP
+	elif direction.y > 0: facing_direction = FacingDirection.DOWN
 	
 	anim_tree.set("parameters/Walk/blend_position", input_direction)
 	anim_tree.set("parameters/Idle/blend_position", input_direction)
 	anim_tree.set("parameters/Turn/blend_position", input_direction)
 		
+
+func facing_vector() -> Vector2:
+	match facing_direction:
+		FacingDirection.LEFT: return Vector2.LEFT
+		FacingDirection.RIGHT: return Vector2.RIGHT
+		FacingDirection.UP: return Vector2.UP
+	return Vector2.DOWN
+
+func _unhandled_input(event):
+	if not is_physics_processing() or stop_input or is_moving:
+		return
+	if event.is_action_pressed("z"):
+		Story.interact_from(self)
+	elif OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F9:
+		Story.debug_teleport()
 
 func _physics_process(delta):
 	#print(Engine.get_frames_per_second())
@@ -122,6 +143,13 @@ func move(delta):
 	door_ray.force_raycast_update()
 	
 	if door_ray.is_colliding():
+		var door = door_ray.get_collider()
+		if percent_moved_to_next_tile == 0.0 and door and door.has_method("is_locked") and door.is_locked():
+			is_moving = false
+			player_state = PlayerState.IDLE
+			anim_state.travel("Idle")
+			Story.door_locked(door.interior_id)
+			return
 		if percent_moved_to_next_tile == 0.0:
 			emit_signal("player_entering_door_signal")
 			stop_input = true

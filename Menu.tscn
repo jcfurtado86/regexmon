@@ -19,9 +19,9 @@ offset_bottom = 40.0
 
 [node name="NinePatchRect" type="NinePatchRect" parent="Control"]
 layout_mode = 0
-offset_left = 176.0
-offset_right = 240.0
-offset_bottom = 97.0
+offset_left = 226.0
+offset_right = 316.0
+offset_bottom = 84.0
 texture = ExtResource("1_rcq6t")
 patch_margin_left = 6
 patch_margin_top = 6
@@ -32,11 +32,11 @@ patch_margin_bottom = 6
 layout_mode = 0
 offset_left = 12.0
 offset_top = 6.0
-offset_right = 62.0
+offset_right = 86.0
 offset_bottom = 92.0
 
 [node name="RichTextLabel" type="RichTextLabel" parent="Control/NinePatchRect/VBoxContainer"]
-custom_minimum_size = Vector2(50, 11)
+custom_minimum_size = Vector2(72, 11)
 layout_mode = 2
 theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
 theme_override_fonts/normal_font = SubResource("FontVariation_mtrfq")
@@ -44,7 +44,7 @@ theme_override_font_sizes/normal_font_size = 12
 text = "REGEXMON"
 
 [node name="RichTextLabel2" type="RichTextLabel" parent="Control/NinePatchRect/VBoxContainer"]
-custom_minimum_size = Vector2(50, 11)
+custom_minimum_size = Vector2(72, 11)
 layout_mode = 2
 theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
 theme_override_fonts/normal_font = SubResource("FontVariation_mtrfq")
@@ -52,7 +52,7 @@ theme_override_font_sizes/normal_font_size = 12
 text = "BAG"
 
 [node name="RichTextLabel3" type="RichTextLabel" parent="Control/NinePatchRect/VBoxContainer"]
-custom_minimum_size = Vector2(50, 11)
+custom_minimum_size = Vector2(72, 11)
 layout_mode = 2
 theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
 theme_override_fonts/normal_font = SubResource("FontVariation_mtrfq")
@@ -60,7 +60,7 @@ theme_override_font_sizes/normal_font_size = 12
 text = "Player"
 
 [node name="RichTextLabel4" type="RichTextLabel" parent="Control/NinePatchRect/VBoxContainer"]
-custom_minimum_size = Vector2(50, 11)
+custom_minimum_size = Vector2(72, 11)
 layout_mode = 2
 theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
 theme_override_fonts/normal_font = SubResource("FontVariation_mtrfq")
@@ -68,7 +68,7 @@ theme_override_font_sizes/normal_font_size = 12
 text = "SAVE"
 
 [node name="RichTextLabel5" type="RichTextLabel" parent="Control/NinePatchRect/VBoxContainer"]
-custom_minimum_size = Vector2(50, 11)
+custom_minimum_size = Vector2(72, 11)
 layout_mode = 2
 theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
 theme_override_fonts/normal_font = SubResource("FontVariation_mtrfq")
@@ -76,7 +76,7 @@ theme_override_font_sizes/normal_font_size = 12
 text = "OPTION"
 
 [node name="RichTextLabel6" type="RichTextLabel" parent="Control/NinePatchRect/VBoxContainer"]
-custom_minimum_size = Vector2(50, 11)
+custom_minimum_size = Vector2(72, 11)
 layout_mode = 2
 theme_override_colors/default_color = Color(0.435294, 0.435294, 0.533333, 1)
 theme_override_fonts/normal_font = SubResource("FontVariation_mtrfq")

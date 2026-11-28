@@ -15,6 +15,15 @@ var battle_phase: int = 1  # 1 = ataque, 2 = defesa
 func setup_enemy(data: Dictionary) -> void:
 	enemy_data = data
 
+var _reported := false
+
+# Informa o resultado ao GameState uma única vez (vitória, derrota ou fuga).
+func report_result(won: bool) -> void:
+	if _reported:
+		return
+	_reported = true
+	GameState.report_battle(enemy_data, won)
+
 
 func _ready() -> void:
 
@@ -23,6 +32,16 @@ func _ready() -> void:
 	
 	spawn_enemy(enemy_scene_path)
 	battle_menu.enemy = enemy
+	_build_panel()
+	_update_panel(1)
+	_setup_player_box()
+
+	# Câmera fixa: sem ela, a tela herdava o deslocamento da câmera do overworld
+	# e a batalha aparecia em posições diferentes conforme onde a jogadora estava.
+	var cam := Camera2D.new()
+	cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
+	add_child(cam)
+	cam.make_current()
 
 	dialog_control.show_dialog(
 		enemy.intro_line1,
@@ -37,9 +56,9 @@ func _on_battle_menu_back():
 		selector_menu.reset_selector()
 	else:
 		selector_menu.visible = true
-		selector_menu.screen_loaded = 0 
-
-	battle_phase = 0
+		selector_menu.screen_loaded = 0
+	# Mantém a fase atual: voltar ao menu não pode repetir o ataque
+	# (isso aplicava dano ao inimigo duas vezes).
 
 func spawn_enemy(scene_path: String) -> void:
 
@@ -57,23 +76,97 @@ func spawn_enemy(scene_path: String) -> void:
 
 	enemy.setup(enemy_data)
 
+# ---------------------------------------------------------
+# Quadro do desafio: camada de tela no topo, visível enquanto o menu de
+# resposta está aberto. Mostra o feitiço inteiro no ataque e as listas
+# completas na defesa, que não cabem nas linhas do menu.
+# ---------------------------------------------------------
+var _panel: NinePatchRect
+var _panel_label: Label
+
+func _build_panel() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	_panel = NinePatchRect.new()
+	_panel.texture = preload("res://Assets/UI/menu_box_1.png")
+	_panel.patch_margin_left = 6
+	_panel.patch_margin_top = 6
+	_panel.patch_margin_right = 6
+	_panel.patch_margin_bottom = 6
+	_panel.position = Vector2(4, 4)
+	_panel.size = Vector2(312, 46)
+	_panel.visible = false
+	layer.add_child(_panel)
+	_panel_label = Label.new()
+	_panel_label.position = Vector2(7, 5)
+	_panel_label.size = Vector2(298, 44)
+	_panel_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_panel_label.add_theme_font_override("font", preload("res://Assets/UI/pkmnfl.ttf"))
+	_panel_label.add_theme_font_size_override("font_size", 10)
+	_panel_label.add_theme_color_override("font_color", Color(0.24, 0.24, 0.24))
+	_panel_label.add_theme_constant_override("line_spacing", 5)
+	_panel.add_child(_panel_label)
+
+var _hint := ""
+
+# Dica do 2º erro: fica no quadro até o turno mudar.
+func set_hint(text: String) -> void:
+	_hint = text
+	_update_panel(battle_phase)
+
+func show_panel(on: bool) -> void:
+	if _panel:
+		_panel.visible = on
+
+func _update_panel(phase: int) -> void:
+	if _panel_label == null:
+		return
+	_panel.size.y = 46 if _hint == "" else 80
+	_panel_label.size.y = _panel.size.y - 8
+	if phase == 1:
+		_panel_label.text = "ATAQUE: digite uma string que case com\n%s\n%s" % [
+			enemy_data.get("attack_regex", ""), enemy_data.get("attack_intro_line2", "")]
+	else:
+		var acc: Array = enemy_data.get("defense_accepted", [])
+		var rej: Array = enemy_data.get("defense_rejected", [])
+		_panel_label.text = "DEFESA: escreva uma regex que\nACEITE:   %s\nREJEITE:   %s" % [
+			"    ".join(acc), "    ".join(rej)]
+	if _hint != "":
+		_panel_label.text += "\nDICA: " + _hint
+
+# Caixa da jogadora: nome, nível por vitórias e tentativas restantes.
+func _setup_player_box() -> void:
+	$Player/NameLabel.text = "MINI ME"
+	$Player/LevelLabel.text = str(GameState.player_level())
+	update_player_tries(battle_menu.max_errors, battle_menu.max_errors)
+
+func refresh_player_level() -> void:
+	$Player/LevelLabel.text = str(GameState.player_level())
+
+func update_player_tries(left: int, total: int) -> void:
+	$Player/HealthLabel.text = str(left)
+	$Player/MaxHealthLabel.text = "/" + str(total)
+
 func setup_phase_1() -> void:
+	_update_panel(1)
 	battle_phase = 1
 	dialog_control.show_dialog(
-		str(enemy.data.get("name", "Regexmon")) + " utilizou: " + enemy.attack_intro_line1 + "!",
+		# O feitiço inteiro aparece no quadro do topo; aqui só cabem 2 linhas curtas.
+		str(enemy.data.get("name", "Regexmon")) + " lançou um feitiço!",
 		enemy.attack_intro_line2,
 		"initial_attack"
 	)
 	battle_menu.current_mode = "attack_1"
 
 func setup_phase_2() -> void:
+	_hint = ""
+	_update_panel(2)
 	battle_phase = 2
-	var accepted_text := ", ".join(enemy.defense_accepted)
-	var rejected_text := ", ".join(enemy.defense_rejected)
 
 	dialog_control.show_dialog(
 		str(enemy.data.get("name", "Regexmon")) + " desafia você!",
-		"Aceita: " + accepted_text + "\nNão aceita: " + rejected_text,
+		"Escreva a regex pedida no quadro.",
 		"defense_intro"
 	)
 
@@ -113,9 +206,11 @@ func _on_dialog_finished(dialog_type: String) -> void:
 
 		"defense_end":
 			enemy.take_damage(0.5)
+			report_result(true)
 			_end_battle()
 
 		"player_defeated":
+			report_result(false)
 			_end_battle()
 			
 

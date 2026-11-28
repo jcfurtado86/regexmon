@@ -8,6 +8,9 @@ var is_invisible = false
 var spawn_location: Vector2 = Vector2(0,0)
 @export
 var spawn_direction: Vector2 = Vector2(0,0)
+# Prédio para onde a porta leva (chave de GameState.INTERIORS); vazio = porta comum.
+@export
+var interior_id := ""
 @onready
 var sprite = $Sprite
 @onready
@@ -32,8 +35,13 @@ func close_door():
 	if player_entered:
 		anim_player.play("CloseDoor")
 	
+func is_locked() -> bool:
+	return interior_id != "" and GameState.can_enter(interior_id) != ""
+
 func door_closed():
 	if player_entered:
+		if interior_id != "":
+			GameState.current_interior = interior_id
 		get_node("/root/SceneManager").transition_to_scene(next_scene_path, spawn_location, spawn_direction)
 	
 func _on_body_entered(_body):

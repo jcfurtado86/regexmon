@@ -6,7 +6,7 @@ var data: Dictionary = {}
 @onready var level_label = $LevelLabel
 @onready var gender_icon = $GenderIcon
 @onready var sprite = $RegexmonPartySprite
-@onready var health_tween = $Tween
+var health_tween: Tween
 @onready var greenbar = $HealthBar/greenbar
 @onready var yellowbar = $HealthBar/yellowbar
 @onready var redbar = $HealthBar/redbar
@@ -36,7 +36,8 @@ func setup(regexmon_data: Dictionary) -> void:
 	data = regexmon_data
 
 	name_label.text = str(data.get("name", "REGEXMON"))
-	level_label.text = str(data.get("level", 1))
+	level_label.text = str(int(data.get("level", 1)))
+	_fit_name()
 
 	# -----------------------------------------------------
 	#  CARREGAR TODAS AS FALAS DO DICIONÁRIO
@@ -91,15 +92,30 @@ func setup(regexmon_data: Dictionary) -> void:
 	# -----------------------------------------------------------------------
 	var gender: String = str(data.get("gender", "M")) 
 
-	var name_width = name_label.get_minimum_size().x
-	var spacing = 4 
-	
+	var font: Font = name_label.get_theme_font("font")
+	var name_width = min(NAME_MAX_WIDTH, font.get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, name_label.get_theme_font_size("font_size")).x)
+	var spacing = 4
+
 	var new_x_position = name_label.position.x + name_width + spacing
 	gender_icon.position.x = new_x_position
 
 	gender_icon.frame = (0 if gender == "M" else 1)
 
 	_update_hp_bars()
+
+# Nomes longos encostavam no "Lv" da caixa: reduz a fonte e, se ainda não
+# couber, corta com reticências.
+const NAME_MAX_WIDTH := 52.0
+
+func _fit_name() -> void:
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	for size in [12, 11, 10]:
+		name_label.add_theme_font_size_override("font_size", size)
+		var font: Font = name_label.get_theme_font("font")
+		if font.get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= NAME_MAX_WIDTH:
+			break
+	name_label.size.x = NAME_MAX_WIDTH
 
 # ---------------------------------------------------------
 # FUNÇÃO PARA APLICAR DANO
