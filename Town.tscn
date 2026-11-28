@@ -16657,7 +16657,7 @@ position = Vector2(3016, -64)
 [node name="Ginasio5" parent="Node2D/Trees" instance=ExtResource("21_585jk")]
 position = Vector2(3112, -64)
 
-[node name="University" parent="Node2D/Trees" instance=ExtResource("16_x58jc")]
+[node name="BlocoArtes_DEPLA" parent="Node2D/Trees" instance=ExtResource("16_x58jc")]
 position = Vector2(1712, 696)
 
 [node name="Bigtree580" parent="Node2D/Trees" instance=ExtResource("8_rijmu")]
@@ -49964,7 +49964,7 @@ position = Vector2(-1176, 1016)
 
 [node name="Buildings" type="Node2D" parent="Node2D"]
 
-[node name="University" parent="Node2D/Buildings" instance=ExtResource("16_x58jc")]
+[node name="BlocoCC" parent="Node2D/Buildings" instance=ExtResource("16_x58jc")]
 z_index = 1
 position = Vector2(3048, 664)
 

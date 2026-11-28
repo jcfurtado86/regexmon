@@ -112,7 +112,6 @@ script = ExtResource("1_ghop4")
 [node name="CurrentScene" type="Node2D" parent="."]
 
 [node name="Town" parent="CurrentScene" instance=ExtResource("1_7fr0d")]
-position = Vector2(32, 80)
 
 [node name="Menu" parent="." instance=ExtResource("3_2ct8y")]
 
