@@ -28,6 +28,7 @@ GameState="*res://GameState.gd"
 Telemetry="*res://Telemetry.gd"
 DialogueBox="*res://DialogueBox.gd"
 Story="*res://Story.gd"
+HUD="*res://HUD.gd"
 
 [display]
 

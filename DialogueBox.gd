@@ -38,7 +38,7 @@ func _ready() -> void:
 	_name_label = _label(Vector2.ZERO, Vector2(92, 12))
 	_name_box.add_child(_name_label)
 	_name_label.position = Vector2(6, 2)
-	_toast_box = _panel(Rect2(60, 4, 200, 20))
+	_toast_box = _panel(Rect2(60, 50, 200, 20))  # abaixo da faixa de objetivo e da bússola do HUD
 	_toast_label = _label(Vector2.ZERO, Vector2(188, 12))
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_box.add_child(_toast_label)
