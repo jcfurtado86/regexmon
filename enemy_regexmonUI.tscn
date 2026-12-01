@@ -38,6 +38,13 @@ offset_right = -19.5
 offset_bottom = 14.0
 texture = SubResource("AtlasTexture_3fesq")
 
+[node name="CobreLv" type="ColorRect" parent="."]
+offset_left = -47.5
+offset_top = -17
+offset_right = -37.5
+offset_bottom = -5
+color = Color(0.972549, 0.972549, 0.847059, 1)
+
 [node name="RegexmonPartySprite" type="Sprite2D" parent="."]
 position = Vector2(43, 3)
 scale = Vector2(0.5, 0.5)
@@ -57,15 +64,16 @@ theme_override_font_sizes/font_size = 12
 text = "REGEXMON"
 
 [node name="LevelLabel" type="Label" parent="."]
+horizontal_alignment = 2
 texture_filter = 1
-offset_left = -36.7027
+offset_left = -69.5
 offset_top = -15.7838
-offset_right = -11.7027
+offset_right = -31.5
 offset_bottom = -4.78381
 theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
 theme_override_fonts/font = ExtResource("3_5x6t8")
 theme_override_font_sizes/font_size = 12
-text = "4"
+text = "Lv4"
 
 [node name="GenderIcon" type="Sprite2D" parent="."]
 position = Vector2(-63, -10)

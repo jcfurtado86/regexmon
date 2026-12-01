@@ -18,7 +18,7 @@ region = Rect2(248.99, 5.99466, 240.021, 112.015)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_q8r0t"]
 atlas = ExtResource("2_cdnew")
-region = Rect2(3, 44, 104, 37)
+region = Rect2(2.99525, 2.98594, 100.02, 29.0211)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gkee1"]
 atlas = ExtResource("6_lj2yl")
@@ -66,9 +66,16 @@ position = Vector2(248.974, 25.9568)
 [node name="Background" type="TextureRect" parent="Player"]
 offset_left = -117.949
 offset_top = 46.6397
-offset_right = -13.9493
-offset_bottom = 83.6397
+offset_right = -17.949
+offset_bottom = 82.6397
 texture = SubResource("AtlasTexture_q8r0t")
+
+[node name="CobreLv" type="ColorRect" parent="Player"]
+offset_left = -45.949
+offset_top = 51.6397
+offset_right = -35.949
+offset_bottom = 63.6397
+color = Color(0.972549, 0.972549, 0.847059, 1)
 
 [node name="PlayerSprite" type="Sprite2D" parent="Player"]
 position = Vector2(-185, 54.5)
@@ -79,27 +86,29 @@ region_rect = Rect2(96, 408, 848, 1016)
 
 [node name="NameLabel" type="Label" parent="Player"]
 texture_filter = 1
-offset_left = -101.818
-offset_top = 51.8755
-offset_right = -59.8179
-offset_bottom = 62.8755
+offset_left = -112.449
+offset_top = 53.6397
+offset_right = -70.449
+offset_bottom = 64.6397
 theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
 theme_override_fonts/font = ExtResource("4_dttd4")
 theme_override_font_sizes/font_size = 12
 text = "PLAYER"
 
 [node name="LevelLabel" type="Label" parent="Player"]
+horizontal_alignment = 2
 texture_filter = 1
-offset_left = -28.1963
-offset_top = 50.6799
-offset_right = -3.19629
-offset_bottom = 61.6799
+offset_left = -67.949
+offset_top = 52.8559
+offset_right = -29.949
+offset_bottom = 63.8559
 theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
 theme_override_fonts/font = ExtResource("4_dttd4")
 theme_override_font_sizes/font_size = 12
-text = "4"
+text = "Lv4"
 
 [node name="HealthLabel" type="Label" parent="Player"]
+visible = false
 texture_filter = 1
 offset_left = -53.2142
 offset_top = 70.3888
@@ -111,6 +120,7 @@ theme_override_font_sizes/font_size = 10
 text = "30"
 
 [node name="MaxHealthLabel" type="Label" parent="Player"]
+visible = false
 texture_filter = 1
 offset_left = -41.9896
 offset_top = 70.1082
@@ -122,36 +132,37 @@ theme_override_font_sizes/font_size = 10
 text = "/30"
 
 [node name="HealthBar" type="Node2D" parent="Player"]
-position = Vector2(-66.5, 67)
+scale = Vector2(1, 1.5)
+position = Vector2(-74.949, 64.6397)
 
 [node name="blackbar" type="TextureRect" parent="Player/HealthBar"]
 offset_left = -3.63902
-offset_top = -2.94934
+offset_top = 2.38399
 offset_right = 44.361
-offset_bottom = 0.0506632
+offset_bottom = 6.38399
 texture = SubResource("AtlasTexture_gkee1")
 
 [node name="greenbar" type="TextureRect" parent="Player/HealthBar"]
 offset_left = -3.639
-offset_top = -2.949
+offset_top = 1.718
 offset_right = 44.361
-offset_bottom = 0.0510001
+offset_bottom = 4.718
 texture = SubResource("AtlasTexture_havpx")
 
 [node name="yellowbar" type="TextureRect" parent="Player/HealthBar"]
 visible = false
 offset_left = -3.639
-offset_top = -2.949
+offset_top = 1.718
 offset_right = 44.361
-offset_bottom = 0.0510001
+offset_bottom = 4.718
 texture = SubResource("AtlasTexture_pqsh8")
 
 [node name="redbar" type="TextureRect" parent="Player/HealthBar"]
 visible = false
 offset_left = -3.639
-offset_top = -2.949
+offset_top = 1.718
 offset_right = 44.361
-offset_bottom = 0.0510001
+offset_bottom = 4.718
 texture = SubResource("AtlasTexture_fmomp")
 
 [node name="selector_menu_control" type="Control" parent="."]

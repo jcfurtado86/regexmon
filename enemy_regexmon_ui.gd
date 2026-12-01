@@ -36,7 +36,9 @@ func setup(regexmon_data: Dictionary) -> void:
 	data = regexmon_data
 
 	name_label.text = str(data.get("name", "REGEXMON"))
-	level_label.text = str(int(data.get("level", 1)))
+	# O "Lv" desenhado na moldura fica coberto; o texto traz "Lv" e o número,
+	# alinhado à direita (cabem dois dígitos), igual à caixa da jogadora.
+	level_label.text = "Lv%d" % int(data.get("level", 1))
 	_fit_name()
 
 	# -----------------------------------------------------

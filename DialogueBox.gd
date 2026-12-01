@@ -40,15 +40,17 @@ func _ready() -> void:
 	_arrow.text = "v"
 	_box.add_child(_arrow)
 	_arrow.position = Vector2(298, 38)
-	_name_box = _panel(Rect2(4, 106, 100, 18))
+	# Caixa do nome alta o bastante para o texto ficar centrado na área branca
+	# (com 18 px ele encostava na borda de cima). A base continua em y = 124.
+	_name_box = _panel(Rect2(4, 100, 100, 24))
 	_name_label = _label(Vector2.ZERO, Vector2(92, 12))
 	_name_box.add_child(_name_label)
-	_name_label.position = Vector2(6, 2)
-	_toast_box = _panel(Rect2(60, 50, 200, 20))  # abaixo da faixa de objetivo e da bússola do HUD
+	_name_label.position = Vector2(7, 7)   # centrado na vertical da área branca
+	_toast_box = _panel(Rect2(60, 50, 200, 24))  # abaixo da faixa de objetivo e da bússola do HUD
 	_toast_label = _label(Vector2.ZERO, Vector2(188, 12))
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast_box.add_child(_toast_label)
-	_toast_label.position = Vector2(6, 3)
+	_toast_label.position = Vector2(6, 7)   # centrado na vertical da área branca
 	_toast_box.visible = false
 	_choice_box = _panel(Rect2(0, 0, 60, 20))
 	_choice_label = _label(Vector2(8, 4), Vector2(10, 10))
