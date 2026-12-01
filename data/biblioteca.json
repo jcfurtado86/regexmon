@@ -1,0 +1,178 @@
+{
+	"_doc": "Biblioteca Central: cada estante é um livro (páginas de leitura) seguido de exercícios de múltipla escolha. Tipos de exercício: 'string' (qual texto casa com 'pattern'), 'regex' (qual regex aceita 'accepted' e rejeita 'rejected'), 'plain' (pergunta livre, sem validação automática). 'mode': 'full' (texto inteiro) ou 'search' (em qualquer ponto), como nas batalhas. Uma página longa demais continua sozinha na página seguinte. Validado por tests/validate_library.gd.",
+	"estantes": [
+		{
+			"id": "intro",
+			"title": "O que é uma regex",
+			"group": "intro",
+			"pages": [
+				"Uma expressão regular, ou regex, é um jeito compacto de descrever um conjunto de textos.\n\nEm vez de listar todos os CEPs do Brasil, você escreve uma regra que diz como um CEP é feito: cinco dígitos, um hífen e mais três dígitos.",
+				"Com essa regra, o computador responde a uma pergunta simples: este texto segue o padrão ou não?\n\nQuando segue, dizemos que o texto CASA com a regex. É assim que formulários conferem e-mails, editores encontram palavras e programas tiram dados de documentos.",
+				"A ideia nasceu na matemática. Nos anos 1950, Stephen Kleene descreveu os conjuntos regulares para modelar redes de neurônios.\n\nDepois, Ken Thompson levou a ideia para os editores de texto do Unix. Hoje, quase toda linguagem de programação tem regex.",
+				"Uma regex é feita de dois tipos de peça.\n\nOs caracteres literais casam com eles mesmos: a regex gato casa com o texto gato.\n\nOs metacaracteres têm poderes especiais:\n.  [ ]  ^  $  *  +  ?  { }  ( )  |  \\",
+				"A regex é lida da esquerda para a direita, uma peça por vez. Cada peça é comparada com o próximo trecho do texto. Se alguma peça não encontra o que espera, aquela tentativa falha.\n\nAtenção: maiúsculas e minúsculas são diferentes. gato não casa com Gato.",
+				"Casar o texto inteiro ou só um pedaço? Depende do uso.\n\nNuma busca, basta achar o padrão em algum lugar: gato é encontrado em 'o gato dorme'.\n\nNuma validação, o texto todo precisa seguir a regra: 'o gato dorme' não é um gato.",
+				"Nas batalhas é assim:\n\nNo ATAQUE, basta a sua string conter o padrão do Regexmon.\n\nNa DEFESA, a sua regex precisa aceitar todos os textos de Aceita e rejeitar todos os de Rejeita. Nos dois primeiros ginásios, ela precisa casar com o texto inteiro. A partir das âncoras, vale a busca.",
+				"Ordem de estudo sugerida, estante por estante:\n\n1. Representantes: que caractere pode aparecer.\n2. Quantificadores: quantas vezes.\n3. Âncoras: em que posição.\n4. Escape, ou e grupo: para juntar tudo.\n\nBons estudos!"
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "gato", "mode": "search", "options": ["Gato preto", "o gato dorme", "g a t o"], "answer": 1,
+					"why": "Numa busca, gato só precisa aparecer em algum lugar. Gato tem G maiúsculo, e em g a t o há espaços no meio."},
+				{"kind": "plain", "question": "Qual destas linhas só tem metacaracteres?", "options": ["a b c", "* + ?", "1 2 3"], "answer": 1,
+					"why": "*, + e ? são quantificadores, com poderes especiais. Letras e dígitos são literais: casam com eles mesmos."},
+				{"kind": "string", "pattern": "sol", "mode": "full", "options": ["sol", "solar", "girassol"], "answer": 0,
+					"why": "Casar por inteiro quer dizer que o texto todo segue a regra. solar e girassol contêm sol, mas têm letras a mais."}
+			]
+		},
+		{
+			"id": "lista",
+			"title": "Representantes: ponto e lista",
+			"group": "rep",
+			"pages": [
+				"Os representantes ocupam o lugar de UM caractere. Eles respondem à pergunta: que caractere pode aparecer nesta posição?\n\nSão três: o ponto, a lista e a lista negada (na próxima estante).",
+				"O ponto . casa com qualquer caractere: letra, dígito, espaço ou pontuação. Só não casa com a quebra de linha.\n\nEle é um curinga, mas vale por UMA posição.\n\nc.sa casa com casa, cosa, c9sa e 'c sa'. Não casa com csa (falta um) nem com caasa (sobra um).",
+				"Cuidado: o ponto é generoso demais.\n\nA regex 3.14 casa com 3.14, mas também com 3514 e 3a14, porque o ponto aceita qualquer coisa ali.\n\nQuando você quiser um ponto de verdade, use \\. (estante do escape).",
+				"A lista [ ] também vale por um caractere, mas só aceita os que estão dentro dela.\n\n[aeiou] casa com uma vogal minúscula.\nc[ao]sa casa com casa e cosa, mas não com cesa.\n\nA ordem não importa: [ao] e [oa] são a mesma lista.",
+				"Erro comum: achar que [gato] casa com a palavra gato.\n\nNa verdade, ela casa com UM caractere: g, a, t ou o. Para a palavra, escreva gato, sem colchetes.",
+				"Dentro da lista, o hífen cria um intervalo:\n\n[0-9]  um dígito\n[a-z]  uma letra minúscula\n[A-Z]  uma letra maiúscula\n\nDá para combinar: [a-zA-Z0-9] casa com uma letra ou um dígito. Para um hífen comum, ponha-o no começo ou no fim: [-+].",
+				"Os intervalos seguem a tabela de caracteres, e letras acentuadas ficam de fora: [a-z] não casa com á nem com ç.\n\nSe quiser aceitá-las, liste uma por uma: [a-zçáéíóú].",
+				"Juntando peças: um código de turma como A1, B7 ou C3 é [A-Z][0-9].\n\nUma placa antiga, como ABC1234, seria\n[A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9]\n\nComprido, né? Os quantificadores vão encurtar isso."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "[bc]ola", "mode": "full", "options": ["mola", "bola", "bcola"], "answer": 1,
+					"why": "[bc] vale por UMA posição, que pode ser b ou c. mola começa com m, e bcola tem uma letra a mais."},
+				{"kind": "string", "pattern": "c.sa", "mode": "full", "options": ["csa", "c sa", "caasa"], "answer": 1,
+					"why": "O ponto aceita qualquer caractere, inclusive o espaço, mas exatamente um. csa não tem nada entre c e s, e caasa tem dois."},
+				{"kind": "regex", "mode": "full", "accepted": ["a1", "b7", "z0"], "rejected": ["A1", "ab", "1a"], "options": ["[a-z][0-9]", "[a-z0-9][a-z0-9]", ".."], "answer": 0,
+					"why": "A ordem importa: primeiro uma letra minúscula, depois um dígito. As outras regras aceitam ab e 1a, e o ponto aceitaria até A1."}
+			]
+		},
+		{
+			"id": "negada",
+			"title": "Representantes: lista negada",
+			"group": "rep",
+			"pages": [
+				"Às vezes é mais fácil dizer o que NÃO pode aparecer.\n\nA lista negada [^ ] casa com um caractere qualquer, desde que ele não esteja na lista.",
+				"[^aeiou] casa com um caractere que não é vogal minúscula: b, z, 7, um espaço, um ponto...\n\nr[^e]de casa com rode e rade, mas não com rede.",
+				"Lembre: a lista negada ainda ocupa uma posição.\n\nr[^e]de NÃO casa com rde. Entre o r e o d precisa haver um caractere, só que ele não pode ser e.\n\nNegar não é apagar.",
+				"O ^ só nega quando é o primeiro caractere dentro dos colchetes.\n\nEm [a^b] ele é um ^ comum, e a lista aceita a, ^ ou b.\n\nFora dos colchetes, o ^ tem outro papel: marca o início da linha (estante das âncoras).",
+				"Intervalos também podem ser negados:\n\n[^0-9]  qualquer caractere que não seja dígito\n[^a-zA-Z]  qualquer um que não seja letra\n[^ ]  qualquer um que não seja espaço",
+				"Uso prático: um texto entre aspas.\n\nA regex \"[^\"]*\" pega uma aspa, depois qualquer coisa que não seja aspa, depois a aspa que fecha. (O * repete a lista, veja a estante dos quantificadores.)\n\nA lista negada impede que o padrão atravesse para a próxima citação."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "[^aeiou]ato", "mode": "full", "options": ["gato", "oato", "ato"], "answer": 0,
+					"why": "A primeira posição não pode ser vogal: oato começa com o. Em ato falta a posição da lista negada."},
+				{"kind": "string", "pattern": "[^0-9][0-9]", "mode": "full", "options": ["7a", "a7", "77"], "answer": 1,
+					"why": "Primeiro um caractere que NÃO é dígito, depois um dígito. 7a está na ordem trocada, e 77 começa com dígito."},
+				{"kind": "regex", "mode": "full", "accepted": ["bala", "bola", "bula"], "rejected": ["bela", "bila"], "options": ["b[^e]la", "b[^ei]la", "b.la"], "answer": 1,
+					"why": "As duas vogais proibidas precisam estar na lista negada. b[^e]la deixa passar bila, e b.la aceita tudo."}
+			]
+		},
+		{
+			"id": "opcional",
+			"title": "Quantificadores: ? e *",
+			"group": "quant",
+			"pages": [
+				"Até aqui, cada peça valia por um caractere. Os quantificadores mudam isso: eles dizem quantas vezes a peça logo ANTES deles pode se repetir.",
+				"? (opcional): a peça anterior aparece zero ou uma vez.\n\ncolou?r casa com color e colour.\nhttps? casa com http e https.\n[0-9]?[0-9] casa com números de um ou dois dígitos.",
+				"* (asterisco): a peça anterior aparece zero ou mais vezes, sem limite.\n\nba*la casa com bla, bala, baala, baaaala...\n\nComo o * aceita nenhuma ocorrência, bla também casa.",
+				"O quantificador vale só para a peça imediatamente anterior. Em ba*la, o * repete o a, e não o ba.\n\nSe a peça for uma lista, ele repete a lista: [0-9]* casa com zero ou mais dígitos, que podem ser diferentes entre si, como 2025.",
+				"Cuidado com o * : como ele aceita zero ocorrências, [0-9]* casa até com o texto vazio.\n\nNuma busca, isso quer dizer que ele encontra algo em qualquer lugar, mesmo onde não há dígitos. Quando precisar de pelo menos um, use + (próxima estante).",
+				"Combinação famosa: .* quer dizer qualquer coisa, de qualquer tamanho.\n\nA regex Nome: .* casa com 'Nome: Ana' e com 'Nome: ' sem nada depois.\n\nUse com moderação: ela engole tudo o que encontra pela frente."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "go*l", "mode": "full", "options": ["gaol", "gooool", "god"], "answer": 1,
+					"why": "o* aceita quantos o quiser entre g e l. gaol tem um a no meio, e god não termina em l."},
+				{"kind": "string", "pattern": "https?://", "mode": "full", "options": ["http://", "htps://", "httpss://"], "answer": 0,
+					"why": "O ? torna só o s opcional: zero ou um. htps perdeu um t, e httpss tem dois s."},
+				{"kind": "regex", "mode": "full", "accepted": ["ah", "ahh", "ahhhh"], "rejected": ["a", "hh"], "options": ["ah*", "ahh*", "a*h"], "answer": 1,
+					"why": "Precisa de pelo menos um h depois do a: ahh* garante um h e deixa o resto opcional. ah* aceita a sozinho, e a*h só aceita um h."}
+			]
+		},
+		{
+			"id": "chaves",
+			"title": "Quantificadores: + e { }",
+			"group": "quant",
+			"pages": [
+				"+ (mais): a peça anterior aparece uma ou mais vezes. É como o *, mas exige pelo menos uma.\n\nba+la casa com bala e baaala, mas não com bla.\n[0-9]+ casa com qualquer número inteiro: 7, 42, 2025.",
+				"As chaves dão controle exato:\n\n{n}  exatamente n vezes\n{n,m}  de n até m vezes\n{n,}  pelo menos n vezes\n\n[0-9]{3} casa com 123, mas não com 12 nem com 1234.",
+				"Os outros quantificadores são atalhos das chaves:\n\n?  é o mesmo que {0,1}\n*  é o mesmo que {0,}\n+  é o mesmo que {1,}",
+				"Exemplo real: o CEP tem cinco dígitos, um hífen e três dígitos.\n\n[0-9]{5}-[0-9]{3}\n\nCasa com 68903-419, o CEP da UNIFAP. Rejeita 6890-3419 e 68903419.",
+				"Outro exemplo: uma senha de 6 a 12 letras ou dígitos.\n\n[a-zA-Z0-9]{6,12}\n\nAceita regex42, rejeita abc (curta demais) e senha 123 (o espaço não está na lista).",
+				"Erro comum: achar que [0-9]{2} exige dois dígitos iguais.\n\nNão: quem se repete é a lista, não o caractere escolhido. A cada repetição, a lista escolhe de novo. [0-9]{2} casa com 11 e também com 47."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "[0-9]{3}-[0-9]{2}", "mode": "full", "options": ["123-45", "12-345", "1234-5"], "answer": 0,
+					"why": "São exatamente 3 dígitos, um hífen e exatamente 2 dígitos, como no final de um CPF."},
+				{"kind": "string", "pattern": "ba+la", "mode": "full", "options": ["bla", "baala", "bal"], "answer": 1,
+					"why": "O + exige pelo menos um a, e aceita vários. bla não tem nenhum, e bal termina antes do la."},
+				{"kind": "regex", "mode": "full", "accepted": ["68903-419", "01001-000"], "rejected": ["6890-3419", "68903419", "68903-41"], "options": ["[0-9]{5}-[0-9]{3}", "[0-9]+-[0-9]+", "[0-9]{5}-?[0-9]{3}"], "answer": 0,
+					"why": "O CEP tem quantidades fixas. [0-9]+ aceita 6890-3419, e o hífen opcional deixa passar 68903419."}
+			]
+		},
+		{
+			"id": "ancoras",
+			"title": "Âncoras: ^ e $",
+			"group": "anchor",
+			"pages": [
+				"As âncoras são diferentes de tudo o que você viu: elas não casam com nenhum caractere. Elas marcam uma POSIÇÃO no texto.\n\nPor isso dizemos que têm largura zero.",
+				"Sem âncoras, uma busca acha o padrão em qualquer parte: a regex ab é encontrada em abc, cab e cabo.\n\nAs âncoras restringem onde esse encontro pode acontecer.",
+				"^ (circunflexo) marca o início da linha.\n\n^ab casa com abc, mas não com cab.\n^[0-9] encontra linhas que começam com um dígito.",
+				"$ (cifrão) marca o fim da linha.\n\nab$ casa com cab, mas não com abc.\n\\.pdf$ encontra nomes de arquivo terminados em .pdf.",
+				"Juntas, ^ e $ obrigam a linha inteira a seguir o padrão.\n\n[0-9]+ é encontrado em abc123, mas ^[0-9]+$ só aceita linhas feitas apenas de dígitos.\n\nÉ assim que formulários validam um campo inteiro.",
+				"Não confunda os dois papéis do ^ : fora dos colchetes, é início de linha. Logo depois do [, é negação.\n\nEm ^[^0-9], o primeiro marca o início e o segundo nega a lista: linhas que não começam com dígito."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "^gato", "mode": "search", "options": ["o gato", "gatos", "rato gato"], "answer": 1,
+					"why": "^ exige gato logo no início da linha. Em gatos ele está no começo; nas outras, aparece depois."},
+				{"kind": "string", "pattern": "ar$", "mode": "search", "options": ["amar", "arara", "mares"], "answer": 0,
+					"why": "$ exige ar no fim. arara e mares têm ar, mas no começo ou no meio."},
+				{"kind": "regex", "mode": "search", "accepted": ["123", "2025"], "rejected": ["a123", "12b", "1 2"], "options": ["[0-9]+", "^[0-9]+$", "^[0-9]+"], "answer": 1,
+					"why": "Só com as duas âncoras a linha inteira precisa ser de dígitos. Sem o $, 12b passa; sem nenhuma, até a123 passa."}
+			]
+		},
+		{
+			"id": "borda",
+			"title": "Âncoras: borda de palavra",
+			"group": "anchor",
+			"pages": [
+				"\\b também é uma âncora de largura zero. Ela marca uma borda de palavra: o ponto entre um caractere de palavra (letra, dígito ou _) e algo que não é (espaço, pontuação, início ou fim do texto).",
+				"Na frase 'o sol nasceu' há bordas antes e depois de o, de sol e de nasceu.\n\nDentro de uma palavra, como entre o s e o o de sol, não há borda.",
+				"\\bsol casa com sol e com solar: sol no início de uma palavra. Não casa com girassol.\n\nsol\\b casa com girassol: sol no fim de uma palavra. Não casa com solar.",
+				"\\bsol\\b exige as duas bordas: só a palavra sol inteira.\n\nCasa com 'o sol nasceu' e com 'sol!'. Não casa com solar nem com girassol.",
+				"Por que isso importa? Uma busca por mar num texto também acha amar, marte e mares.\n\nCom \\bmar\\b você encontra só a palavra mar.",
+				"Atenção: dependendo do programa, letras acentuadas podem não contar como caractere de palavra. Aí aparece uma borda no meio de ação, entre o ç e o resto.\n\nTeste sempre com os seus próprios exemplos."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "\\bmar\\b", "mode": "search", "options": ["amar", "o mar azul", "marte"], "answer": 1,
+					"why": "As duas bordas exigem mar como palavra inteira. Em amar e marte ele está grudado em outras letras."},
+				{"kind": "string", "pattern": "\\bsol", "mode": "search", "options": ["girassol", "solar", "consolo"], "answer": 1,
+					"why": "\\bsol pede sol no começo de uma palavra. Em girassol e consolo ele vem depois de outras letras."},
+				{"kind": "regex", "mode": "search", "accepted": ["o gato dorme", "gato!"], "rejected": ["gatos", "os gatinhos"], "options": ["gato", "\\bgato\\b", "\\bgato"], "answer": 1,
+					"why": "Sem a borda do fim, gatos e gatinhos também casam. As duas bordas isolam a palavra gato."}
+			]
+		},
+		{
+			"id": "outros",
+			"title": "Escape, ou e grupo",
+			"group": "final",
+			"pages": [
+				"Escape: a barra invertida \\ tira o poder de um metacaractere e o transforma em texto comum.\n\n\\.  casa com um ponto de verdade\n\\$  com um cifrão\n\\*  com um asterisco\n\\(  com um parêntese",
+				"Exemplo: o valor R$10,50.\n\nR\\$[0-9]+,[0-9]{2} casa com ele.\n\nSem a barra, o $ viraria a âncora de fim de linha, e a regex nunca casaria: ela pediria o fim da linha logo depois do R.",
+				"Ou: a barra vertical | separa alternativas.\n\ngato|cão casa com gato ou com cão.\n\nO | tem a menor prioridade de todas: em ab|cd as alternativas são ab e cd inteiros, e não b ou c.",
+				"Grupo: os parênteses ( ) juntam várias peças em uma só. Isso serve para duas coisas.\n\nA primeira: aplicar um quantificador ao bloco todo.\n(ab)+ casa com ab, abab, ababab.\nSem os parênteses, ab+ casaria com abbb.",
+				"A segunda: limitar o alcance do | .\n\n(c|r)asa casa com casa e rasa.\n\nSem os parênteses, c|rasa quer dizer c ou rasa.",
+				"Juntando tudo, um e-mail simples:\n\n[a-z0-9.]+@[a-z]+\\.(com|br)\n\nLeia peça por peça: o nome, a arroba, o domínio, um ponto de verdade e o final, com ou br. E-mails reais são mais variados, mas a ideia é essa.",
+				"Dica de mestre: para ler uma regex longa, separe-a em pedaços, como acima.\n\nPara escrever uma, comece pelos exemplos que devem ser aceitos e rejeitados, e ajuste a regra até ela separar os dois grupos. É o que você faz na defesa das batalhas!"
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "R\\$[0-9]+", "mode": "full", "options": ["R$10", "R10", "$10"], "answer": 0,
+					"why": "\\$ é um cifrão literal: o texto precisa de R, depois $, depois dígitos. R10 não tem o cifrão, e $10 não tem o R."},
+				{"kind": "string", "pattern": "(ha)+!", "mode": "full", "options": ["haha!", "hah!", "h!"], "answer": 0,
+					"why": "O + repete o grupo ha inteiro. hah! termina no meio de uma repetição, e h! não tem nenhum ha completo."},
+				{"kind": "regex", "mode": "full", "accepted": ["casa", "rasa"], "rejected": ["asa", "crasa", "masa"], "options": ["c|rasa", "(c|r)asa", "[cr]?asa"], "answer": 1,
+					"why": "Os parênteses limitam o ou à primeira letra. c|rasa aceita só c ou rasa, e o ? deixaria passar asa."}
+			]
+		}
+	]
+}

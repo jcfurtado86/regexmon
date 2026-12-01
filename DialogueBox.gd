@@ -4,6 +4,7 @@ extends CanvasLayer
 # Quebra o texto em páginas de 3 linhas; Z avança. Congela a jogadora enquanto aberta.
 
 signal _confirmed
+signal _chosen(index: int)
 
 const FONT := preload("res://Assets/UI/pkmnfl.ttf")
 const BOX_TEX := preload("res://Assets/UI/menu_box_1.png")
@@ -22,6 +23,11 @@ var _name_label: Label
 var _text_label: Label
 var _arrow: Label
 var _arrow_tween: Tween
+var _choice_box: NinePatchRect
+var _choice_label: Label
+var _choice_options: Array = []
+var _choice_index := 0
+var _choosing := false
 
 func _ready() -> void:
 	layer = 20
@@ -44,6 +50,11 @@ func _ready() -> void:
 	_toast_box.add_child(_toast_label)
 	_toast_label.position = Vector2(6, 3)
 	_toast_box.visible = false
+	_choice_box = _panel(Rect2(0, 0, 60, 20))
+	_choice_label = _label(Vector2(8, 4), Vector2(10, 10))
+	_choice_box.add_child(_choice_label)
+	_choice_label.position = Vector2(8, 4)
+	_choice_box.visible = false
 	_set_visible(false)
 
 var _toast_box: NinePatchRect
@@ -97,10 +108,7 @@ func _set_visible(v: bool) -> void:
 func say(speaker: String, text: String) -> void:
 	active = true
 	_freeze_player(true)
-	_name_label.text = speaker
-	if speaker != "":
-		_name_label.size = Vector2.ZERO
-		_name_box.size.x = _name_label.get_combined_minimum_size().x + 14
+	_set_speaker(speaker)
 	for page in _paginate(text):
 		_text_label.text = page
 		_set_visible(true)
@@ -110,6 +118,59 @@ func say(speaker: String, text: String) -> void:
 	active = false
 	_freeze_player(false)
 
+func _set_speaker(speaker: String) -> void:
+	_name_label.text = speaker
+	if speaker != "":
+		_name_label.size = Vector2.ZERO
+		_name_box.size.x = _name_label.get_combined_minimum_size().x + 14
+
+# Pergunta com opções: o texto na caixa e as opções num painel acima, à direita.
+# Setas escolhem, Z confirma, ESC cancela. Retorna o índice escolhido ou -1.
+func choose(speaker: String, text: String, options: Array) -> int:
+	active = true
+	_freeze_player(true)
+	_set_speaker(speaker)
+	var pages := _paginate(text)
+	for i in pages.size() - 1:
+		_text_label.text = pages[i]
+		_set_visible(true)
+		_blink_arrow()
+		await _wait_confirm()
+	_text_label.text = pages.back()
+	_set_visible(true)
+	_arrow.modulate.a = 0.0
+	if _arrow_tween:
+		_arrow_tween.kill()
+	_choice_options = options
+	_choice_index = 0
+	_render_choice()
+	_choice_box.visible = true
+	_choosing = true
+	_accept_input = false
+	await get_tree().create_timer(0.2).timeout
+	_accept_input = true
+	var index: int = await _chosen
+	_choosing = false
+	_choice_box.visible = false
+	_set_visible(false)
+	active = false
+	_freeze_player(false)
+	return index
+
+func _render_choice() -> void:
+	var lines: Array[String] = []
+	var widest := 0.0
+	for i in _choice_options.size():
+		var line: String = ("> " if i == _choice_index else "   ") + str(_choice_options[i])
+		lines.append(line)
+		widest = maxf(widest, FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
+	_choice_label.text = "\n".join(lines)
+	_choice_label.size = Vector2.ZERO
+	# A fonte declara altura menor que a das letras (ver LINE_SPACING): sobra embaixo.
+	var h: float = _choice_label.get_combined_minimum_size().y + 14
+	_choice_box.size = Vector2(widest + 20, h)
+	_choice_box.position = Vector2(316 - _choice_box.size.x, 122 - h)
+
 func _wait_confirm() -> void:
 	_accept_input = false
 	await get_tree().create_timer(0.2).timeout
@@ -118,6 +179,25 @@ func _wait_confirm() -> void:
 
 # _input (e não _unhandled_input) para ter prioridade sobre o jogador e o menu.
 func _input(event: InputEvent) -> void:
+	if active and _choosing:
+		if event is InputEventKey:
+			get_viewport().set_input_as_handled()
+		if not _accept_input:
+			return
+		var n := _choice_options.size()
+		if event.is_action_pressed("ui_up"):
+			_choice_index = (_choice_index + n - 1) % n
+			_render_choice()
+		elif event.is_action_pressed("ui_down"):
+			_choice_index = (_choice_index + 1) % n
+			_render_choice()
+		elif event.is_action_pressed("z"):
+			_accept_input = false
+			_chosen.emit(_choice_index)
+		elif event.is_action_pressed("ui_cancel"):
+			_accept_input = false
+			_chosen.emit(-1)
+		return
 	if active and _accept_input and event.is_action_pressed("z"):
 		get_viewport().set_input_as_handled()
 		_accept_input = false

@@ -27,6 +27,7 @@ DefenseGenerator="*res://DefenseGenerator.gd"
 GameState="*res://GameState.gd"
 Telemetry="*res://Telemetry.gd"
 DialogueBox="*res://DialogueBox.gd"
+BookReader="*res://BookReader.gd"
 Story="*res://Story.gd"
 HUD="*res://HUD.gd"
 

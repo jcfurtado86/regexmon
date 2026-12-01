@@ -25,6 +25,8 @@ const INTERIORS := {
 	"ru": {"name": "RU - Ginásio dos Quantificadores", "door": Vector2(-1544, 792), "exit": Vector2(-1544, 808)},
 	"predio": {"name": "Prédio de Engenharia - Ginásio das Âncoras", "door": Vector2(3192, 152), "exit": Vector2(3192, 168)},
 	"medicina": {"name": "Bloco de Medicina", "door": Vector2(-600, -1560), "exit": Vector2(-600, -1544)},
+	# Sala de estudos: prédio amarelo ao lado da Reitoria, sempre aberto.
+	"biblioteca": {"name": "Biblioteca Central - Sala de Estudos", "door": Vector2(-520, 632), "exit": Vector2(-520, 648)},
 }
 
 const GROUP_LEVEL := {"rep": 1, "quant": 2, "anchor": 3}

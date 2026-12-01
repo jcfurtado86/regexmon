@@ -5,6 +5,7 @@ extends Node
 
 const DOOR_SCENE := preload("res://Door.tscn")
 const NPC_SCRIPT := preload("res://NPC.gd")
+const SHELF_TEX := preload("res://Assets/Extras/Estante_Interiors_free_16x16.png")
 
 const TEX := {
 	"chico": preload("res://Assets/NPC/Bob_idle_16x16.png"),
@@ -12,6 +13,7 @@ const TEX := {
 	"rival": preload("res://Assets/NPC/Alex_idle_16x16.png"),
 	"treinador": preload("res://Assets/NPC/Adam_idle_16x16.png"),
 	"vilao": preload("res://Assets/NPC/Bob_idle_16x16.png"),
+	"bibliotecaria": preload("res://Assets/NPC/Amelia_idle_16x16.png"),
 }
 const TINT := {
 	"chico": Color(0.9, 0.9, 0.95),
@@ -19,6 +21,7 @@ const TINT := {
 	"rival": Color.WHITE,
 	"treinador": Color.WHITE,
 	"vilao": Color(0.5, 0.3, 0.6),
+	"bibliotecaria": Color(0.8, 0.95, 0.85),
 }
 
 const INTERIOR_SPAWN := Vector2(80, 192)
@@ -30,6 +33,7 @@ const INTERIOR_TINT := {
 	"ru": Color(1.0, 0.95, 0.82),
 	"predio": Color(0.85, 0.95, 1.0),
 	"medicina": Color(0.88, 1.0, 0.9),
+	"biblioteca": Color(1.0, 0.96, 0.86),
 }
 
 # NPCs do Town: id -> [posição, sprite]
@@ -49,7 +53,18 @@ const INTERIOR_NPCS := {
 		"avo_chico_fim": [Vector2(64, 112), "chico"],
 		"avo_rita_fim": [Vector2(128, 112), "rita"],
 	},
+	"biblioteca": {"bibliotecaria": [Vector2(96, 80), "bibliotecaria"]},
 }
+
+# Estantes da biblioteca (canto superior esquerdo, 2 tiles de largura), na ordem
+# de data/biblioteca.json. Duas fileiras com passagens entre as estantes; a coluna
+# da porta (x = 80) fica livre na fileira de baixo.
+# A fileira de cima fica em y = 112 para a de baixo não cobrir quem lê a de cima,
+# e a última estante dela, em x = 176, para não encostar na mesa.
+const SHELF_POS := [
+	Vector2(16, 112), Vector2(64, 112), Vector2(112, 112), Vector2(176, 112),
+	Vector2(16, 176), Vector2(112, 176), Vector2(144, 176), Vector2(176, 176),
+]
 
 const GRIMORIO := {
 	"rep": ["Representantes", ". (ponto): qualquer caractere\n[abc] (lista): um dos listados\n[^abc] (lista negada): qualquer um, menos os listados\n[a-z] / [0-9]: intervalo dentro da lista"],
@@ -60,12 +75,19 @@ const GRIMORIO := {
 
 var busy := false
 var _npcs: Dictionary = {}
+var _shelves: Array = []   # [Rect2 global, dados da estante]
+var _library: Array = []
 var _blocked_until := 0
 var _faisca_tex: Texture2D
 
 func _ready() -> void:
 	GameState.changed.connect(_refresh_npcs)
 	_faisca_tex = _make_sparkle()
+	var lib = JSON.parse_string(FileAccess.get_file_as_string("res://data/biblioteca.json"))
+	if lib is Dictionary:
+		_library = lib.get("estantes", [])
+	else:
+		push_error("Não foi possível ler data/biblioteca.json")
 
 func sm() -> Node:
 	return get_node("/root/SceneManager")
@@ -76,6 +98,7 @@ func sm() -> Node:
 
 func on_map_loaded(map: Node, entered_by_door := false) -> void:
 	_npcs.clear()
+	_shelves.clear()
 	var holder := map.get_node_or_null("Node2D")
 	if holder == null:
 		return
@@ -98,6 +121,8 @@ func on_map_loaded(map: Node, entered_by_door := false) -> void:
 		var list: Dictionary = INTERIOR_NPCS.get(iid, {})
 		for id in list:
 			_add_npc(holder, id, list[id][0], list[id][1])
+		if iid == "biblioteca":
+			_add_shelves(holder)
 		if entered_by_door:
 			DialogueBox.toast(cfg.name)
 			_on_enter_interior.call_deferred(iid)
@@ -151,6 +176,29 @@ func _add_town_doors(holder: Node) -> void:
 		holder.add_child(door)
 		# Coordenadas globais: o Node2D do Town tem deslocamento próprio.
 		door.global_position = GameState.INTERIORS[iid].door
+
+func _add_shelves(holder: Node) -> void:
+	for i in mini(SHELF_POS.size(), _library.size()):
+		var pos: Vector2 = SHELF_POS[i]
+		var body := StaticBody2D.new()
+		body.name = "Estante_" + str(_library[i].id)
+		body.collision_layer = 2
+		body.collision_mask = 0
+		var sprite := Sprite2D.new()
+		sprite.texture = SHELF_TEX
+		sprite.centered = false
+		# Base da estante alinhada com o fim do tile; o resto sobe como um móvel alto.
+		sprite.offset = Vector2(-1, 16 - SHELF_TEX.get_height())
+		body.add_child(sprite)
+		var cs := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(32, 16)
+		cs.shape = rect
+		cs.position = Vector2(16, 8)
+		body.add_child(cs)
+		holder.add_child(body)
+		body.global_position = pos
+		_shelves.append([Rect2(pos, Vector2(32, 16)), _library[i]])
 
 func _add_npc(holder: Node, id: String, pos: Vector2, kind: String) -> void:
 	var npc := Node2D.new()
@@ -217,6 +265,10 @@ func interact_from(player: Node) -> void:
 			npc.face(-player.facing_vector())
 			_run(id)
 			return
+	for shelf in _shelves:
+		if shelf[0].has_point(target + Vector2(8, 8)):
+			_study(shelf[1])
+			return
 
 func door_locked(interior_id: String) -> void:
 	if not can_interact():
@@ -261,6 +313,10 @@ func _run(id: String) -> void:
 			await _final()
 		"avo_chico_fim", "avo_rita_fim":
 			await _say(_name_of(id), "Estamos muito orgulhosos de você, minha filha. O campus está seguro!")
+		"bibliotecaria":
+			await _say("Bibliotecária", "Bem-vinda à Biblioteca Central! Cada estante ensina um conteúdo de regex.")
+			await _say("Bibliotecária", "Cada estante guarda um livro. Fique de frente para ela e aperte Z para ler. Comece pela primeira, aqui à esquerda: O que é uma regex.")
+			await _say("Bibliotecária", "Depois de ler, você pode fazer os exercícios do livro. Eles não valem pontos: são para você conferir o que aprendeu.")
 	_finish()
 
 func _on_enter_interior(iid: String) -> void:
@@ -284,6 +340,77 @@ func _name_of(id: String) -> String:
 
 func _say(speaker: String, text: String) -> void:
 	await DialogueBox.say(speaker, text)
+
+# Estante da biblioteca: um livro (leitura em tela cheia) e, depois, exercícios
+# de múltipla escolha, registrados na telemetria com o tipo "estudo".
+func _study(shelf: Dictionary) -> void:
+	busy = true
+	var title: String = shelf.title
+	await BookReader.read(title, shelf.pages)
+	var exercises: Array = shelf.get("exercises", [])
+	while true:
+		var options := ["Fazer os %d exercícios" % exercises.size(), "Ler de novo", "Sair"]
+		var pick := await DialogueBox.choose(title, "E agora? Que tal testar o que você leu?", options)
+		if pick == 0:
+			await _exercises(shelf, exercises)
+		elif pick == 1:
+			await BookReader.read(title, shelf.pages)
+		else:
+			break
+	_finish()
+
+func _exercises(shelf: Dictionary, exercises: Array) -> void:
+	var right := 0
+	for i in exercises.size():
+		var ex: Dictionary = exercises[i]
+		var started := Time.get_ticks_msec()
+		var pick := await DialogueBox.choose("Exercício %d de %d" % [i + 1, exercises.size()], _question(ex), ex.options)
+		if pick < 0:
+			return
+		var ok: bool = pick == int(ex.answer)
+		if ok:
+			right += 1
+		_log_study(shelf, i, ex, str(ex.options[pick]), ok, (Time.get_ticks_msec() - started) / 1000.0)
+		var head: String = "Isso mesmo! " if ok else "Ainda não: a resposta é %s. " % ex.options[int(ex.answer)]
+		await _say("Exercício %d de %d" % [i + 1, exercises.size()], head + ex.why)
+	var end := "Você acertou %d de %d." % [right, exercises.size()]
+	if right == exercises.size():
+		end += " Excelente, este conteúdo está dominado!"
+	else:
+		end += " Releia o livro e tente de novo quando quiser."
+	await _say(shelf.title, end)
+
+func _question(ex: Dictionary) -> String:
+	if ex.has("question"):
+		return ex.question
+	var whole: bool = ex.mode == "full"
+	if ex.kind == "regex":
+		return "Qual regex aceita %s e rejeita %s?%s" % [
+			", ".join(ex.accepted), ", ".join(ex.rejected),
+			" (texto inteiro)" if whole else " (busca na linha)"]
+	if whole:
+		return "Qual texto casa por inteiro com  %s ?" % ex.pattern
+	return "Em qual linha a busca por  %s  encontra algo?" % ex.pattern
+
+func _log_study(shelf: Dictionary, i: int, ex: Dictionary, answer: String, ok: bool, seconds: float) -> void:
+	var data := {
+		"battle_id": "biblioteca_%s_%d" % [shelf.id, i + 1],
+		"kind": "estudo",
+		"group": shelf.group,
+		"level": "",
+	}
+	if ex.kind == "regex":
+		var acc: Array[String] = []
+		acc.assign(ex.accepted)
+		var rej: Array[String] = []
+		rej.assign(ex.rejected)
+		data["defense_solution"] = ex.options[int(ex.answer)]
+		data["defense_accepted"] = acc
+		data["defense_rejected"] = rej
+		Telemetry.log_attempt(data, "defense", answer, ok, seconds)
+	else:
+		data["attack_regex"] = ex.get("pattern", ex.get("question", ""))
+		Telemetry.log_attempt(data, "attack", answer, ok, seconds)
 
 # Batalha roteirizada. Retorna true se a jogadora venceu.
 func _battle(id: String) -> bool:
@@ -366,6 +493,7 @@ func _vo_rita() -> void:
 		await _say("Vó Rita", "Muito bem, minha filha! Agora treine na grama alta do campus. Os Regexmons de lá vão testar suas listas.")
 		GameState.unlock("rep", ["grama_lista", "grama_lista_negada"])
 		await _say("Vó Rita", "Quando estiver pronta, desafie o rival na Quadra Poliesportiva.")
+		await _say("Vó Rita", "E se quiser estudar com calma, a Biblioteca Central fica no prédio amarelo ao lado da Reitoria. Cada estante ensina um conteúdo.")
 		GameState.advance_to(S.TRAINED)
 	else:
 		await _say("Vó Rita", GameState.objective())
