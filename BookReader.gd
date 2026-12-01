@@ -1,7 +1,7 @@
 extends CanvasLayer
 # Leitor de livro em tela cheia (autoload), usado pelas estantes da biblioteca.
 # Uso:  await BookReader.read("Título", ["página 1", "página 2", ...])
-# Setas esquerda e direita viram as páginas, Z avança (na última, fecha), ESC fecha.
+# Setas esquerda e direita viram as páginas, ENTER avança (na última, fecha), ESC fecha.
 # Uma página que não cabe continua sozinha na seguinte.
 
 const FONT := preload("res://Assets/UI/pkmnfl.ttf")
@@ -47,7 +47,7 @@ func _ready() -> void:
 	_body = _label(TEXT_POS, TEXT_COLOR)
 	_footer = _label(Vector2(12, PANEL.size.y - 18), HINT_COLOR)
 	_hint = _label(Vector2(0, PANEL.size.y - 18), HINT_COLOR)
-	_hint.text = "Z: avançar   ESC: fechar"
+	_hint.text = "ENTER: avançar   ESC: fechar"
 	_hint.size = Vector2.ZERO
 	_hint.position.x = PANEL.size.x - 12 - _hint.get_combined_minimum_size().x
 	visible = false

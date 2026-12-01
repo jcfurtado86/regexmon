@@ -66,13 +66,6 @@ const SHELF_POS := [
 	Vector2(16, 176), Vector2(112, 176), Vector2(144, 176), Vector2(176, 176),
 ]
 
-const GRIMORIO := {
-	"rep": ["Representantes", ". (ponto): qualquer caractere\n[abc] (lista): um dos listados\n[^abc] (lista negada): qualquer um, menos os listados\n[a-z] / [0-9]: intervalo dentro da lista"],
-	"quant": ["Quantificadores", "? (opcional): zero ou uma vez\n* (asterisco): zero ou mais vezes\n+ (mais): uma ou mais vezes\n{n,m} (chaves): de n até m vezes"],
-	"anchor": ["Âncoras", "^ (circunflexo): início da linha\n$ (cifrão): fim da linha\n\\b (borda): início ou fim de palavra"],
-	"outros": ["Outros", "\\ (escape): torna literal, ex.: \\. casa um ponto\n| (ou): uma alternativa ou outra\n( ) (grupo): junta e repete um bloco"],
-}
-
 var busy := false
 var _npcs: Dictionary = {}
 var _shelves: Array = []   # [Rect2 global, dados da estante]
@@ -82,6 +75,7 @@ var _faisca_tex: Texture2D
 
 func _ready() -> void:
 	GameState.changed.connect(_refresh_npcs)
+	GameState.battle_finished.connect(_on_battle_finished)
 	_faisca_tex = _make_sparkle()
 	var lib = JSON.parse_string(FileAccess.get_file_as_string("res://data/biblioteca.json"))
 	if lib is Dictionary:
@@ -166,16 +160,25 @@ func _add_town_doors(holder: Node) -> void:
 	_add_walls(holder, RU_WALLS, "ParedesRU")
 	_add_walls(holder, GATE_WALLS, "ParedesPortico")
 	for iid in GameState.INTERIORS:
-		var door = DOOR_SCENE.instantiate()
-		door.name = "Porta_" + iid
-		door.interior_id = iid
-		door.is_invisible = true
-		door.next_scene_path = GameState.MAP_INTERIOR
-		door.spawn_location = INTERIOR_SPAWN
-		door.spawn_direction = Vector2(0, -1)
-		holder.add_child(door)
-		# Coordenadas globais: o Node2D do Town tem deslocamento próprio.
-		door.global_position = GameState.INTERIORS[iid].door
+		var rects: Array = GameState.INTERIORS[iid].doors
+		for i in rects.size():
+			var r: Rect2 = rects[i]
+			var door = DOOR_SCENE.instantiate()
+			door.name = "Porta_%s_%d" % [iid, i]
+			door.interior_id = iid
+			door.is_invisible = true
+			door.next_scene_path = GameState.MAP_INTERIOR
+			door.spawn_location = INTERIOR_SPAWN
+			door.spawn_direction = Vector2(0, -1)
+			holder.add_child(door)
+			# A área cobre a porta desenhada inteira (forma própria por porta).
+			var cs: CollisionShape2D = door.get_node("CollisionShape2D")
+			var shape := RectangleShape2D.new()
+			shape.size = r.size
+			cs.shape = shape
+			cs.position = r.size / 2
+			# Coordenadas globais: o Node2D do Town tem deslocamento próprio.
+			door.global_position = r.position
 
 func _add_shelves(holder: Node) -> void:
 	for i in mini(SHELF_POS.size(), _library.size()):
@@ -279,6 +282,41 @@ func door_locked(interior_id: String) -> void:
 	# Pausa maior: se a seta continuar pressionada, não repete a mensagem em seguida.
 	_blocked_until = Time.get_ticks_msec() + 1200
 
+# ---------------------------------------------------------------
+# Biblioteca: para a jogadora não deixar de descobrir a sala de estudos.
+#   - depois da primeira derrota, uma dica aponta a biblioteca;
+#   - na primeira vez que passa em frente ao prédio, um aviso na tela.
+# (A Vó Rita também fala dela no treino, e a Missão lembra quando falta treino.)
+# ---------------------------------------------------------------
+const LIBRARY_TIP := "Perdeu? Sem problema! Na Biblioteca Central, o prédio amarelo ao lado da Reitoria, há livros e exercícios sobre cada símbolo. Estude lá e volte mais forte."
+
+func _on_battle_finished(_id: String, won: bool) -> void:
+	if won or GameState.flag("dica_biblioteca") or GameState.step < GameState.Step.TRAINED:
+		return
+	GameState.set_flag("dica_biblioteca")
+	await sm().overworld_ready
+	# Espera o roteiro (se a derrota foi num desafio da história) terminar.
+	for i in 100:
+		if not busy and not DialogueBox.active:
+			break
+		await get_tree().create_timer(0.2).timeout
+	await get_tree().create_timer(0.4).timeout
+	await _run_text("Dica", LIBRARY_TIP)
+
+func _physics_process(_delta: float) -> void:
+	if GameState.flag("viu_biblioteca") or GameState.current_interior != "":
+		return
+	var player = get_tree().get_first_node_in_group("player")
+	if player == null or not player.is_inside_tree():
+		return
+	var manager := get_node_or_null("/root/SceneManager")
+	if manager == null or not manager.has_method("current_map_path"):
+		return
+	var door: Vector2 = GameState.INTERIORS.biblioteca.exit
+	if player.global_position.distance_to(door) <= 48 and manager.current_map_path() == GameState.MAP_TOWN:
+		GameState.set_flag("viu_biblioteca")
+		DialogueBox.toast("Biblioteca Central: sala de estudos aberta", 3.5)
+
 func _run_text(speaker: String, text: String) -> void:
 	busy = true
 	await DialogueBox.say(speaker, text)
@@ -315,7 +353,7 @@ func _run(id: String) -> void:
 			await _say(_name_of(id), "Estamos muito orgulhosos de você, minha filha. O campus está seguro!")
 		"bibliotecaria":
 			await _say("Bibliotecária", "Bem-vinda à Biblioteca Central! Cada estante ensina um conteúdo de regex.")
-			await _say("Bibliotecária", "Cada estante guarda um livro. Fique de frente para ela e aperte Z para ler. Comece pela primeira, aqui à esquerda: O que é uma regex.")
+			await _say("Bibliotecária", "Cada estante guarda um livro. Fique de frente para ela e aperte ENTER para ler. Comece pela primeira, aqui à esquerda: O que é uma regex.")
 			await _say("Bibliotecária", "Depois de ler, você pode fazer os exercícios do livro. Eles não valem pontos: são para você conferir o que aprendeu.")
 	_finish()
 
@@ -437,7 +475,7 @@ func intro() -> void:
 	await get_tree().create_timer(0.6).timeout
 	await _say("Mini me", "QUÊ? Que lugar é esse?? Como eu vim parar aqui??? TEM ALGUÉM AÍ??")
 	await _say("Mini me", "Calma... acho que conheço esse lugar. É o Bloco de Ciência da Computação da UNIFAP!")
-	await _say("", "Setas: andar.  Z: conversar e confirmar.  ENTER: menu (Grimório, Missão, Salvar).")
+	await _say("", "Setas: andar.  ENTER: conversar e confirmar.  ESC: menu (Grimório, Missão, Salvar).")
 	_finish()
 
 func _vo_chico() -> void:
@@ -467,7 +505,7 @@ func _vo_chico() -> void:
 func _faisca() -> void:
 	await _say("", "Você encontrou a luz brilhante!")
 	GameState.unlock("rep", [])
-	await _say("", "Você obteve os símbolos dos REPRESENTANTES:   .   [ ]   [^ ]\nConsulte no menu: ENTER > Grimório.")
+	await _say("", "Você obteve os símbolos dos REPRESENTANTES:   .   [ ]   [^ ]\nConsulte no menu: ESC > Grimório.")
 	GameState.advance_to(GameState.Step.GOT_REP)
 	await _say("", "Ao longe, uma luz pisca no Bloco de Artes (DEPLA)...")
 
@@ -594,19 +632,7 @@ func _final() -> void:
 
 func show_grimorio() -> void:
 	busy = true
-	var any := false
-	for g in ["rep", "quant", "anchor", "outros"]:
-		if GameState.unlocked.has(g):
-			any = true
-			var title: String = "Grimório: " + GRIMORIO[g][0]
-			if GameState.GROUPS.has(g):
-				var nxt := GameState.xp_to_next(g)
-				title += "  Lv %d [%s]" % [GameState.mastery_level(g), GameState.mastery_bar(g)]
-				await _say(title, GRIMORIO[g][1] + ("\nPróximo nível: %d ponto(s) de experiência." % nxt if nxt > 0 else "\nDomínio máximo!"))
-			else:
-				await _say(title, GRIMORIO[g][1])
-	if not any:
-		await _say("Grimório", "Seu grimório está vazio. Converse com o Vô Chico no Bloco de CC.")
+	await Grimorio.open()
 	_finish()
 
 func show_objective() -> void:

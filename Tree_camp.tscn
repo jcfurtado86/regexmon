@@ -8,8 +8,9 @@ size = Vector2(51, 20)
 [node name="TreeCamp" type="StaticBody2D"]
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -31)
 texture = ExtResource("1_4emyi")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(-6.5, 37)
+position = Vector2(-6.5, 6)
 shape = SubResource("RectangleShape2D_xy5pn")

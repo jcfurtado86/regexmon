@@ -1,7 +1,7 @@
 [gd_scene load_steps=44 format=3 uid="uid://b0r8k3rrt33ju"]
 
 [ext_resource type="Script" path="res://Player.gd" id="1_0yqew"]
-[ext_resource type="Texture2D" uid="uid://6wgw0riq37mk" path="res://Assets/Player/Male_Spritesheet.png" id="1_531vw"]
+[ext_resource type="Texture2D" path="res://Assets/Player/Jogadora_Spritesheet_rosa.png" id="1_531vw"]
 [ext_resource type="Texture2D" uid="uid://c4uxqulqpyew" path="res://Assets/Player/player_shadow.png" id="2_ht73m"]
 [ext_resource type="Script" path="res://Camera2D.gd" id="3_b7ky7"]
 

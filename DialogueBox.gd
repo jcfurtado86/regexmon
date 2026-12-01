@@ -1,7 +1,7 @@
 extends CanvasLayer
 # Caixa de diálogo do overworld (autoload).
 # Uso:  await DialogueBox.say("Vô Chico", "Texto longo...")
-# Quebra o texto em páginas de 3 linhas; Z avança. Congela a jogadora enquanto aberta.
+# Quebra o texto em páginas de 3 linhas; ENTER (ação "z") avança. Congela a jogadora enquanto aberta.
 
 signal _confirmed
 signal _chosen(index: int)
@@ -125,7 +125,7 @@ func _set_speaker(speaker: String) -> void:
 		_name_box.size.x = _name_label.get_combined_minimum_size().x + 14
 
 # Pergunta com opções: o texto na caixa e as opções num painel acima, à direita.
-# Setas escolhem, Z confirma, ESC cancela. Retorna o índice escolhido ou -1.
+# Setas escolhem, ENTER confirma, ESC cancela. Retorna o índice escolhido ou -1.
 func choose(speaker: String, text: String, options: Array) -> int:
 	active = true
 	_freeze_player(true)

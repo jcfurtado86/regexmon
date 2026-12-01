@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bmbyx1hj27rjo" path="res://Assets/UI/menu_box_1.png" id="3_3hieb"]
 [ext_resource type="Script" path="res://selector_menu_control.gd" id="3_n88rc"]
 [ext_resource type="FontFile" uid="uid://bi4pfinmax1fa" path="res://Assets/UI/pkmnfl.ttf" id="4_dttd4"]
-[ext_resource type="Texture2D" uid="uid://ddaslc04qfm4b" path="res://Assets/Player/regexplayer.png" id="4_t2sp2"]
+[ext_resource type="Texture2D" path="res://Assets/Player/regexplayer_rosa.png" id="4_t2sp2"]
 [ext_resource type="Texture2D" uid="uid://bf100vnw60uqp" path="res://Assets/UI/ui_arrow_left_right.png" id="5_5mbqn"]
 [ext_resource type="Texture2D" uid="uid://cif6sv7raklds" path="res://Assets/Battle/Game Boy Advance - Pokemon FireRed _ LeafGreen - Battle Effects - HP Bars & In-battle Menu.png" id="6_lj2yl"]
 [ext_resource type="Script" path="res://dialog_control.gd" id="8_o6l33"]

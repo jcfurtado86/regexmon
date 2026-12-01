@@ -25,6 +25,23 @@ const PLAN := {
 	6: ["medicina", "vilao", Vector2.ZERO, "medicina"],
 }
 
+# Pontos intermediários da bússola para prédios aonde a linha reta não leva.
+# Da Engenharia, a Medicina fica ao norte, mas a mata está no meio: o caminho
+# real (683 passos) dá a volta pelo sul e pelo oeste e sobe na calçada alta pela
+# escada da esquerda. Os pontos são as viradas do menor caminho a pé,
+# simplificadas sem se afastar mais de 16 px dele (gerados com tests/route.gd).
+# A bússola aponta para o fim do trecho mais próximo da jogadora; o último ponto
+# é o tile em frente às portas.
+const ROUTES := {
+	"medicina": [
+		Vector2(3192, 168), Vector2(2872, 168), Vector2(2872, 1048), Vector2(-328, 1048),
+		Vector2(-328, 936), Vector2(-1912, 936), Vector2(-1912, 840), Vector2(-2312, 840),
+		Vector2(-2344, 808), Vector2(-2392, 808), Vector2(-2392, 584), Vector2(-2424, 584),
+		Vector2(-2424, -600), Vector2(-2392, -1128), Vector2(-648, -1144), Vector2(-648, -1544),
+		Vector2(-600, -1560),
+	],
+}
+
 var _banner: NinePatchRect
 var _banner_label: Label
 var _compass: Control
@@ -41,10 +58,10 @@ func _ready() -> void:
 	for m in ["patch_margin_left", "patch_margin_top", "patch_margin_right", "patch_margin_bottom"]:
 		_banner.set(m, 6)
 	_banner.position = Vector2(4, 4)
-	_banner.size = Vector2(200, 18)
+	_banner.size = Vector2(200, 22)   # alta o bastante para o texto não encostar na borda
 	add_child(_banner)
 	_banner_label = _label(10)
-	_banner_label.position = Vector2(7, 3)
+	_banner_label.position = Vector2(7, 8)   # centrado na vertical da área branca
 	_banner.add_child(_banner_label)
 
 	# Bússola pequena, sem contagem de passos; só no mapa aberto (Town).
@@ -79,6 +96,24 @@ func _process(delta: float) -> void:
 		_refresh(sm, player)
 	_compass.visible = sm.current_map_path() == GameState.MAP_TOWN
 	_compass.queue_redraw()
+	# Personagem embaixo da faixa (o Vô Chico no final ficava escondido): a
+	# faixa fica quase transparente enquanto alguém estiver atrás dela.
+	var covered := _covers_someone(player)
+	_banner.modulate.a = move_toward(_banner.modulate.a, 0.25 if covered else 1.0, delta * 6.0)
+
+# Algum personagem visível (jogadora ou NPC) aparece na tela sob a faixa?
+func _covers_someone(player: Node2D) -> bool:
+	var area := Rect2(_banner.position, _banner.size)
+	var people: Array = [player]
+	for npc in Story._npcs.values():
+		if is_instance_valid(npc) and npc.is_visible_in_tree():
+			people.append(npc)
+	for n in people:
+		# Corpo de 16 px de largura com a cabeça até 16 px acima do tile.
+		var r: Rect2 = n.get_global_transform_with_canvas() * Rect2(0, -16, 16, 32)
+		if area.intersects(r):
+			return true
+	return false
 
 # ---------------------------------------------------------------
 # Objetivo e alvo da bússola
@@ -114,6 +149,8 @@ func _refresh(sm: Node, player: Node) -> void:
 		elif in_town:
 			text = "Vá ao " + bname
 			_target = GameState.INTERIORS[building].door
+			if ROUTES.has(building):
+				_target = route_target(ROUTES[building], player.global_position)
 		else:
 			text = "Saia e vá ao " + bname
 			_target = INTERIOR_EXIT
@@ -121,6 +158,17 @@ func _refresh(sm: Node, player: Node) -> void:
 		text = "Pegue a luz no campo de futebol" if step == GameState.Step.MET_CHICO else "Desafie o rival na Quadra"
 		_target = plan[2] if in_town else INTERIOR_EXIT
 	_set_banner(text)
+
+# Fim do trecho da rota mais próximo de pos (no empate, o trecho seguinte).
+static func route_target(route: Array, pos: Vector2) -> Vector2:
+	var best := 0
+	var best_d := INF
+	for i in route.size() - 1:
+		var d := pos.distance_squared_to(Geometry2D.get_closest_point_to_segment(pos, route[i], route[i + 1]))
+		if d <= best_d:
+			best_d = d
+			best = i
+	return route[best + 1]
 
 func _set_banner(text: String) -> void:
 	_banner_label.text = "> " + text

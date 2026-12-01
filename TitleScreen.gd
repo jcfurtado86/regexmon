@@ -10,10 +10,10 @@ const BOX_TEX := preload("res://Assets/UI/menu_box_1.png")
 const TEXT_COLOR := Color(0.24, 0.24, 0.24)
 
 const HOW_TO := [
-	"Você é Mini me, herdeira de dois mestres de regex. Proteja o campus da UNIFAP dos Regexmons!\n\nSetas: andar\nZ: conversar e confirmar\nENTER: menu",
+	"Você é Mini me, herdeira de dois mestres de regex. Proteja o campus da UNIFAP dos Regexmons!\n\nSetas: andar\nENTER: conversar e confirmar\nESC: menu",
 	"Cada batalha tem dois turnos.\n\nATAQUE: digite uma string que case com o feitiço do Regexmon.\n\nDEFESA: escreva uma regex que aceite as strings de ACEITE e rejeite as de REJEITE.",
 	"Você pode errar 3 vezes por batalha. A partir do 2º erro, uma dica aparece no quadro.\n\nAcertar de primeira aumenta seu domínio em cada grupo de símbolos. Os ginásios pedem um domínio mínimo.",
-	"No menu (ENTER):\nGrimório: símbolos aprendidos e seu domínio.\nMissão: o que fazer agora.\n\nO jogo salva sozinho a cada avanço.",
+	"No menu (ESC):\nGrimório: símbolos aprendidos e seu domínio.\nMissão: o que fazer agora.\n\nO jogo salva sozinho a cada avanço.",
 ]
 const CREDITS := [
 	"RegexMon: um jogo de apoio ao ensino-aprendizagem de Expressões Regulares.\n\nTCC de Lorena Roberta Nunes Guimarães\nCiência da Computação - UNIFAP, 2026\n\nOrientação: Prof. Dr. Julio Cezar Costa Furtado",
@@ -147,7 +147,7 @@ func _show_pages(list: Array) -> void:
 	_render_page()
 
 func _render_page() -> void:
-	var footer := "\n\n(Z: próxima   ESC: voltar)" if page < pages.size() - 1 else "\n\n(Z / ESC: voltar)"
+	var footer := "\n\n(ENTER: próxima   ESC: voltar)" if page < pages.size() - 1 else "\n\n(ENTER / ESC: voltar)"
 	_info_label.text = pages[page] + footer
 	_debounce()
 
@@ -202,7 +202,7 @@ func _choose(option: String) -> void:
 				mode = Mode.CONFIRM
 				_menu_box.visible = false
 				_info_box.visible = true
-				_info_label.text = "Já existe um jogo salvo. Começar de novo apaga o progresso.\n\nZ: confirmar   ESC: voltar"
+				_info_label.text = "Já existe um jogo salvo. Começar de novo apaga o progresso.\n\nENTER: confirmar   ESC: voltar"
 				_debounce()
 			else:
 				_ask_code()

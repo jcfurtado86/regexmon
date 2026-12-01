@@ -83,6 +83,7 @@ const TURN_TIME_MS := 120
 var _turn_started_ms := 0
 
 func _physics_process(delta):
+	_update_held()
 	if player_state == PlayerState.TURNING:
 		if Time.get_ticks_msec() - _turn_started_ms >= TURN_TIME_MS:
 			finished_turning()
@@ -96,12 +97,27 @@ func _physics_process(delta):
 	else:
 		is_moving = false
 
+# Setas seguradas, na ordem em que foram apertadas: vale a última. Antes a
+# direção antiga só era trocada quando a tecla dela era solta; segurando a seta
+# para cima contra uma árvore e apertando a esquerda, a jogadora continuava
+# empurrando a árvore e parecia travada.
+const DIRS := {"ui_up": Vector2.UP, "ui_down": Vector2.DOWN, "ui_left": Vector2.LEFT, "ui_right": Vector2.RIGHT}
+var _held: Array[String] = []
+
+func _update_held() -> void:
+	for a in DIRS:
+		if Input.is_action_just_pressed(a):
+			_held.erase(a)
+			_held.append(a)
+	_held = _held.filter(func(a): return Input.is_action_pressed(a))
+	# Teclas que já estavam seguradas (por exemplo, ao sair de um diálogo).
+	for a in DIRS:
+		if Input.is_action_pressed(a) and not _held.has(a):
+			_held.push_front(a)
+
 func process_player_input():
-	if input_direction.y == 0:
-		input_direction.x = int(Input.is_action_pressed("ui_right")) - int(Input.is_action_pressed("ui_left")) 
-	if input_direction.x == 0:
-		input_direction.y = int(Input.is_action_pressed("ui_down")) - int(Input.is_action_pressed("ui_up")) 
-		
+	input_direction = DIRS[_held.back()] if not _held.is_empty() else Vector2.ZERO
+
 	if input_direction != Vector2.ZERO:
 		anim_tree.set("parameters/Walk/blend_position", input_direction)
 		anim_tree.set("parameters/Idle/blend_position", input_direction)

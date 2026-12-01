@@ -55,6 +55,10 @@ func _ready() -> void:
 	for l in [label, label2]:
 		l.clip_text = true
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		# Com clip_text o recorte é a caixa do Label (9 px na cena), que cortava
+		# a perna do g, j, p, q, y ("ing" virava "ina"). 13 px cabem a perna e
+		# ainda não encostam na linha de baixo.
+		l.custom_minimum_size.y = 13
 
 	_update_underline("")
 	_update_player_hp_bar()

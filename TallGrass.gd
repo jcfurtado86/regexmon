@@ -10,14 +10,19 @@ const GrassStepEffect = preload("res://GrassStepEffect.tscn")
 var grass_overlay: TextureRect = null
 var grass_step = null
 var player_inside: bool = false
+var _player: Node2D
+# Quadro do último sorteio: há tufos duplicados no mapa, e um passo só pode
+# sortear uma vez.
+static var _rolled_frame := -1
 # Probabilidade (0 a 1) de encontro a cada passo na grama.
 # Use 1.0 para forçar batalhas durante testes.
 @export var encounter_chance := 0.08
 
 func _ready():
-	var player = get_parent().get_parent().get_node("Player")
-	player.player_moving_signal.connect(player_exiting_grass)
-	player.player_stopped_signal.connect(player_in_grass)
+	# A grama fica fora do Node2D (desenhada antes dele, sempre por baixo).
+	_player = owner.get_node("Node2D/Player")
+	_player.player_moving_signal.connect(player_exiting_grass)
+	_player.player_stopped_signal.connect(player_in_grass)
 	
 
 func player_exiting_grass():
@@ -36,6 +41,17 @@ func player_in_grass():
 		grass_overlay.position = global_position
 		get_tree().current_scene.get_child(0).get_child(0).add_child(grass_overlay)
 		
+		# A maior parte da grama está na grade 16k e a jogadora na 16k + 8: ela
+		# encosta em até 4 tufos ao mesmo tempo, e cada um sorteava o encontro
+		# (perto de 50% por passo em vez de 16%). Só sorteia o tufo sob o centro
+		# dela; o centro cai na borda entre 4 tufos, e a borda esquerda/superior
+		# pertence ao tufo.
+		var center := _player.global_position + Vector2(8, 8)
+		if not Rect2(global_position, Vector2(16, 16)).has_point(center):
+			return
+		if _rolled_frame == Engine.get_physics_frames():
+			return
+		_rolled_frame = Engine.get_physics_frames()
 		# Sem símbolos ainda (antes do treino com a Vó Rita), a grama não tem encontros.
 		if not GameState.grass_enabled() or Story.busy or DialogueBox.active:
 			return

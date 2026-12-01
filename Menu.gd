@@ -1,5 +1,5 @@
 extends CanvasLayer
-# Menu do overworld (ENTER): Grimório, Missão, Salvar, Tela inicial, Sair.
+# Menu do overworld (ESC): Grimório, Missão, Salvar, Tela inicial, Sair.
 
 const RegexmonPartyScreen = preload("res://RegexmonPartyScreen.tscn")
 

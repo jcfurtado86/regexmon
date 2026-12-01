@@ -18,15 +18,28 @@ const SPRITE_DIR := "res://Assets/Regexmon/"
 # Ponto de partida: em frente ao Bloco de Ciência da Computação.
 const START_POS := Vector2(3144, 936)
 
-# Portas dos prédios no Town (tile da porta e tile onde a jogadora reaparece ao sair).
+# Portas dos prédios no Town, na grade da jogadora (bordas dos tiles em 16k + 8).
+#   doors: áreas que levam para dentro: a porta desenhada inteira (as duas
+#          folhas, nas duplas), na última fileira do prédio. A jogadora entra
+#          andando para cima a partir de qualquer tile logo abaixo dela.
+#          Só a porta principal de cada prédio tem uso; a Medicina tem duas.
+#   door:  canto do tile de referência da porta (alvo da bússola).
+#   exit:  tile onde a jogadora reaparece ao sair (logo abaixo da porta).
 const INTERIORS := {
-	"cc": {"name": "Bloco de Ciência da Computação", "door": Vector2(3144, 904), "exit": Vector2(3144, 920)},
-	"depla": {"name": "DEPLA - Bloco de Artes", "door": Vector2(1816, 936), "exit": Vector2(1816, 952)},
-	"ru": {"name": "RU - Ginásio dos Quantificadores", "door": Vector2(-1544, 792), "exit": Vector2(-1544, 808)},
-	"predio": {"name": "Prédio de Engenharia - Ginásio das Âncoras", "door": Vector2(3192, 152), "exit": Vector2(3192, 168)},
-	"medicina": {"name": "Bloco de Medicina", "door": Vector2(-600, -1560), "exit": Vector2(-600, -1544)},
+	"cc": {"name": "Bloco de Ciência da Computação", "doors": [Rect2(3144, 888, 32, 16)],
+		"door": Vector2(3160, 888), "exit": Vector2(3160, 904)},
+	"depla": {"name": "DEPLA - Bloco de Artes", "doors": [Rect2(1800, 920, 32, 16)],
+		"door": Vector2(1816, 920), "exit": Vector2(1816, 936)},
+	"ru": {"name": "RU - Ginásio dos Quantificadores", "doors": [Rect2(-1544, 792, 16, 16)],
+		"door": Vector2(-1544, 792), "exit": Vector2(-1544, 808)},
+	"predio": {"name": "Prédio de Engenharia - Ginásio das Âncoras", "doors": [Rect2(3192, 152, 32, 16)],
+		"door": Vector2(3192, 152), "exit": Vector2(3192, 168)},
+	# Medicina: as portas ficam numa calçada alta; sobe-se pelas escadas laterais.
+	"medicina": {"name": "Bloco de Medicina", "doors": [Rect2(-616, -1576, 48, 16), Rect2(-520, -1576, 48, 16)],
+		"door": Vector2(-600, -1576), "exit": Vector2(-600, -1560)},
 	# Sala de estudos: prédio amarelo ao lado da Reitoria, sempre aberto.
-	"biblioteca": {"name": "Biblioteca Central - Sala de Estudos", "door": Vector2(-520, 632), "exit": Vector2(-520, 648)},
+	"biblioteca": {"name": "Biblioteca Central - Sala de Estudos", "doors": [Rect2(-520, 632, 16, 16)],
+		"door": Vector2(-520, 632), "exit": Vector2(-520, 648)},
 }
 
 const GROUP_LEVEL := {"rep": 1, "quant": 2, "anchor": 3}
@@ -40,6 +53,8 @@ var step: int = Step.START
 var unlocked: Array = []
 var pending_grass: Array = []
 var completed: Dictionary = {}
+# Regexmons da história já encontrados (vencidos ou não), para o Grimório.
+var seen: Dictionary = {}
 var flags: Dictionary = {}
 var wins := 0
 # Código do participante (tela inicial), gravado na telemetria.
@@ -77,6 +92,8 @@ func unlock(group: String, grass_ids: Array) -> void:
 
 func report_battle(data: Dictionary, won: bool) -> void:
 	var id: String = data.get("battle_id", "")
+	if challenges.has(id):
+		seen[id] = true
 	if won:
 		wins += 1
 	if won and id != "" and challenges.has(id):
@@ -216,7 +233,7 @@ func _train_or(gym: String, text: String) -> String:
 	var m := missing_for(gym)
 	if m.is_empty():
 		return text
-	return "Treine na grama alta. Falta: %s. Depois: %s" % [", ".join(m), text]
+	return "Treine na grama alta. Falta: %s. Depois: %s\nDica: na Biblioteca Central (prédio amarelo ao lado da Reitoria) há livros e exercícios de cada símbolo." % [", ".join(m), text]
 
 func objective_target() -> Vector2:
 	match step:
@@ -341,6 +358,7 @@ func new_game() -> void:
 	unlocked = []
 	pending_grass = []
 	completed = {}
+	seen = {}
 	flags = {}
 	wins = 0
 	participant = ""
@@ -366,6 +384,7 @@ func save_game() -> void:
 		"unlocked": unlocked,
 		"pending_grass": pending_grass,
 		"completed": completed.keys(),
+		"seen": seen.keys(),
 		"flags": flags,
 		"wins": wins,
 		"participant": participant,
@@ -390,6 +409,9 @@ func load_game() -> bool:
 	completed = {}
 	for id in data.get("completed", []):
 		completed[id] = true
+	seen = {}
+	for id in data.get("seen", data.get("completed", [])):
+		seen[id] = true
 	flags = data.get("flags", {})
 	wins = int(data.get("wins", 0))
 	participant = str(data.get("participant", ""))

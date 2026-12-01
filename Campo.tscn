@@ -7,8 +7,9 @@ collision_layer = 2
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(72, -16)
+position = Vector2(72, 153)
 scale = Vector2(1.52941, 1.43158)
 texture = ExtResource("1_gcpev")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 169)

@@ -22,7 +22,7 @@ A progressão segue os grupos de metacaracteres: **representantes** (ginásio da
 godot --path .
 ```
 
-Controles: setas para andar, **Z** para conversar e confirmar, **ENTER** para o menu (Grimório, Missão, Salvar, Tela inicial).
+Controles: setas para andar, **ENTER** para conversar e confirmar, **ESC** para o menu (Grimório, Missão, Salvar, Tela inicial).
 
 Atalhos de teste, só ao rodar pelo editor (builds de debug):
 

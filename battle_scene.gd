@@ -140,11 +140,33 @@ func _update_panel(phase: int) -> void:
 # Caixa da jogadora: nome, nível por vitórias e tentativas restantes.
 func _setup_player_box() -> void:
 	$Player/NameLabel.text = "MINI ME"
-	$Player/LevelLabel.text = str(GameState.player_level())
+	_show_level(GameState.player_level())
 	update_player_tries(battle_menu.max_errors, battle_menu.max_errors)
 
 func refresh_player_level() -> void:
-	$Player/LevelLabel.text = str(GameState.player_level())
+	_show_level(GameState.player_level())
+
+# O "Lv" fazia parte da textura da caixa e o número vinha logo depois; com dois
+# dígitos ("Lv10" ou mais) ele passava da borda. Agora um retângulo da cor da
+# caixa cobre o "Lv" da textura e o Label mostra "Lv15" inteiro, alinhado à
+# direita, terminando antes da borda.
+const BOX_COLOR := Color(248 / 255.0, 248 / 255.0, 216 / 255.0)
+var _level_ready := false
+
+func _show_level(level: int) -> void:
+	var lv: Label = $Player/LevelLabel
+	if not _level_ready:
+		_level_ready = true
+		var cover := ColorRect.new()
+		cover.color = BOX_COLOR
+		cover.position = Vector2(-37, 50)
+		cover.size = Vector2(9, 10)
+		$Player.add_child(cover)
+		$Player.move_child(cover, lv.get_index())
+		lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		lv.offset_left = -52.0
+		lv.offset_right = -20.5
+	lv.text = "Lv%d" % level
 
 func update_player_tries(left: int, total: int) -> void:
 	$Player/HealthLabel.text = str(left)

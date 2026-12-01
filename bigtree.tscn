@@ -10,8 +10,9 @@ collision_layer = 2
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -15)
 texture = ExtResource("1_g70gx")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 16.5)
+position = Vector2(0, 1.5)
 shape = SubResource("RectangleShape2D_hq2wh")

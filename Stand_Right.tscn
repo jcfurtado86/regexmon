@@ -3,14 +3,16 @@
 [ext_resource type="Texture2D" uid="uid://mrn2m0me5nji" path="res://Assets/Extras/ME_Singles_School_16x16_Stands_2.png" id="1_oa6yc"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_oijp8"]
-size = Vector2(26, 40)
+size = Vector2(32, 48)
 
 [node name="StandRight" type="StaticBody2D"]
 collision_layer = 2
 collision_mask = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -4)
 texture = ExtResource("1_oa6yc")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(3, -8)
 shape = SubResource("RectangleShape2D_oijp8")
