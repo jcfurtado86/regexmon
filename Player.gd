@@ -45,7 +45,11 @@ func _ready():
 func player_spawn(location: Vector2, direction: Vector2):
 	input_direction = direction
 	global_position = location
+	# Encaixa na grade do mapa (a posição local do Player é múltipla de 16).
+	position = position.snapped(Vector2(TILE_SIZE, TILE_SIZE))
+	initial_position = position
 	is_moving = false
+	jumping_over_ledge = false
 	percent_moved_to_next_tile = 0.0
 	if direction.x > 0: facing_direction = FacingDirection.RIGHT
 	elif direction.x < 0: facing_direction = FacingDirection.LEFT
@@ -72,9 +76,18 @@ func _unhandled_input(event):
 	elif OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F9:
 		Story.debug_teleport()
 
+# A animação de virar chama finished_turning() no último instante (0,1 s), mas
+# o AnimationTree às vezes pula a chave que cai bem no fim: a jogadora ficava
+# presa no estado TURNING e as setas paravam de responder. O tempo garante a saída.
+const TURN_TIME_MS := 120
+var _turn_started_ms := 0
+
 func _physics_process(delta):
-	#print(Engine.get_frames_per_second())
-	if player_state == PlayerState.TURNING or stop_input:
+	if player_state == PlayerState.TURNING:
+		if Time.get_ticks_msec() - _turn_started_ms >= TURN_TIME_MS:
+			finished_turning()
+		return
+	if stop_input:
 		return
 	elif is_moving == false:
 		process_player_input()
@@ -97,6 +110,7 @@ func process_player_input():
 		var teste = need_to_turn()
 		if teste and player_state != PlayerState.WALKING:
 			player_state = PlayerState.TURNING
+			_turn_started_ms = Time.get_ticks_msec()
 			anim_state.travel("Turn")
 		else:
 			player_state = PlayerState.WALKING
@@ -181,7 +195,10 @@ func move(delta):
 			var input = input_direction.y * TILE_SIZE * percent_moved_to_next_tile
 			position.y = initial_position.y + (-0.96 - 0.53 * input + 0.05 * pow(input, 2))
 			
-	elif !ray.is_colliding():
+	# O bloqueio é decidido uma vez, no início do passo, olhando o tile de destino.
+	# Antes o raio era refeito a cada quadro: um objeto que ocupava só parte do
+	# tile (poste, carro) parava a jogadora no meio do caminho, fora da grade.
+	elif percent_moved_to_next_tile > 0.0 or not _tile_blocked(input_direction):
 		
 		if percent_moved_to_next_tile == 0.0:
 			emit_signal("player_moving_signal")
@@ -197,9 +214,25 @@ func move(delta):
 		is_moving = false
 		percent_moved_to_next_tile = 0.0
 
+# Há algo sólido (World ou Ledge) na parte central do tile vizinho?
+func _tile_blocked(dir: Vector2) -> bool:
+	var query := PhysicsShapeQueryParameters2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(8, 8)
+	query.shape = rect
+	query.transform = Transform2D(0.0, global_position + Vector2(8, 8) + dir * TILE_SIZE)
+	query.collision_mask = ray.collision_mask
+	query.exclude = [get_rid()]
+	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
 func freeze():
 	set_physics_process(false)
 	velocity = Vector2.ZERO
+	# Congelar no meio de um passo deixava a jogadora fora da grade: volta ao tile de origem.
+	if is_moving and not jumping_over_ledge and percent_moved_to_next_tile > 0.0:
+		position = initial_position
+		percent_moved_to_next_tile = 0.0
+		is_moving = false
 	input_direction = Vector2.ZERO
 
 func unfreeze():
