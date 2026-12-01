@@ -4,7 +4,7 @@ Branch `mapa-telas`. É só uma proposta: o jogo ainda não foi alterado.
 
 ![Mapa por telas](mapa_telas/mapa_telas.png)
 
-Imagens: `mapa_telas/mapa_telas.png` (visão geral), `mapa_telas/mapa_telas_completo.png` (escala real) e `mapa_telas/tela_XX.png` (uma por tela). Geradas por `tests/tools_mapa_telas.py` a partir de recortes do mapa atual.
+Imagens: `mapa_telas/mapa_telas.png` (visão geral), `mapa_telas/mapa_telas_completo.png` (escala real) e `mapa_telas/tela_XX.png` (uma por tela). Geradas por `tests/tools_mapa_telas.py` a partir de recortes do mapa atual e dos tiles andáveis dele (`tests/reach.gd`).
 
 ## Por que o mapa precisa mudar
 
@@ -23,7 +23,7 @@ A alternativa seria manter a câmera atual com telas de 320x176. Para isso, todo
 
 ## As telas
 
-A grade tem 6 colunas e 8 linhas, com a mesma proporção do mapa atual. Cada lugar fica na célula que corresponde à sua posição real no mapa de scroll contínuo, e as telas se ligam pelas mesmas ruas, então o formato do campus se mantém. As células que eram só mata ficam de fora, e os prédios podem ficar cortados. São 25 telas. Só há mata nas bordas onde o mapa acaba, para não sair dele; entre telas vizinhas a passagem é livre.
+A grade tem 6 colunas e 8 linhas, com a mesma proporção do mapa atual. Cada lugar fica na célula que corresponde à sua posição real no mapa de scroll contínuo, e as telas se ligam pelas mesmas ruas, então o formato do campus se mantém. As células que eram só mata ficam de fora, e os prédios podem ficar cortados. São 25 telas. Há mata nas bordas onde o mapa acaba e, entre telas vizinhas, onde a mesma fronteira no mapa atual tinha mata ou bloqueio (calculado a partir dos tiles andáveis, `mapa_telas/alcance_mapa_atual.json`). As ruas que ligam as telas ficam sempre abertas.
 
 Linhas: A ao norte, H ao sul. Colunas: 1 a oeste, 6 a leste.
 

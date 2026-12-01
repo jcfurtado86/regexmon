@@ -3,11 +3,15 @@
 # dele no mapa atual (de scroll contínuo), e as telas se ligam pelas mesmas ruas.
 # Telas de 640x352 px (40x22 tiles), vistas com a câmera a 0,5.
 # Monta a imagem com recortes reais do mapa atual. Não altera o jogo.
-# Uso: python tests/tools_mapa_telas.py <mapa.png de tests/render_map.gd com SCALE=1> <pasta de saída>
-import sys, glob
+# Uso: python tests/tools_mapa_telas.py <mapa.png de tests/render_map.gd com SCALE=1> <pasta de saída> <alcance.json de tests/reach.gd>
+import sys, glob, json
 from PIL import Image, ImageDraw, ImageFont
 Image.MAX_IMAGE_PIXELS = None
 SRC, OUT = sys.argv[1], sys.argv[2]
+# Tiles andáveis do mapa atual (canto de cada tile), para saber onde havia mata
+# entre dois lugares vizinhos.
+WALK = {tuple(p) for p in json.load(open(sys.argv[3]))}
+CELL_W, CELL_H = 1120, 526        # célula do mapa atual que cada tela representa (6x8)
 MAP = Image.open(SRC).convert('RGB')
 ORIGIN = (-3096, -1992)          # canto do mapa renderizado (coordenadas do mundo)
 TW, TH = 640, 352                 # tamanho de uma tela
@@ -83,20 +87,70 @@ for code, t in T.items():
         if side in 'NS':   # a rua norte-sul tem de estar na mesma coluna dos dois lados
             assert t.get('vx', {}).get(side, VX) == T[n].get('vx', {}).get(OPP[side], VX), (code, side, n)
 
+def origin(code):
+    r, c = ROWS.index(code[0]), int(code[1]) - 1
+    return -3096 + c * CELL_W, -1992 + r * CELL_H
+
+def edge_blocked(code, side):
+    """Trechos (em px da tela) da borda que eram bloqueados no mapa atual."""
+    x0, y0 = origin(code)
+    horiz = side in 'NS'
+    line = {'N': y0, 'S': y0 + CELL_H, 'W': x0, 'E': x0 + CELL_W}[side]
+    span = CELL_W if horiz else CELL_H
+    L = TW if horiz else TH
+    open_at = []
+    step = 16
+    for k in range(0, span, step):
+        a = (x0 if horiz else y0) + k
+        ok = False
+        for d in range(-32, 33, 16):
+            tile = (a - (a - 8) % 16, line + d - (line + d - 8) % 16) if horiz else \
+                   (line + d - (line + d - 8) % 16, a - (a - 8) % 16)
+            ok = ok or tile in WALK
+        open_at.append(ok)
+    runs, start = [], None
+    for i, ok in enumerate(open_at + [True]):
+        if not ok and start is None:
+            start = i
+        elif ok and start is not None:
+            runs.append((int(start * step / span * L), int(i * step / span * L)))
+            start = None
+    return [(a, b) for a, b in runs if b - a >= 40]   # ignora trechos curtos (ruído)
+
+def cut_out(runs, a, b):
+    out = []
+    for x, y in runs:
+        if y <= a or x >= b:
+            out.append((x, y))
+        else:
+            if x < a: out.append((x, a))
+            if y > b: out.append((b, y))
+    return [(x, y) for x, y in out if y - x >= 24]   # sem pontas finas depois do corte
+
 def screen(code):
     t = T[code]
     ry = ROW_Y[code[0]]
     img = Image.new('RGB', (TW, TH))
     fill(img, (0, 0, TW, TH), LAWN)
     ex = t['exits']
-    # mata só onde o mapa acaba (borda sem tela vizinha), para não cair do mapa;
-    # entre duas telas vizinhas a passagem é livre
+    # mata nas bordas onde o mapa acaba e, entre telas vizinhas, onde a mesma
+    # fronteira no mapa atual não era andável (mata, prédio, cerca). A rua que
+    # liga as telas fica sempre aberta.
     for side in 'NSEW':
-        if neighbor(code, side) in T:
-            continue
-        r = {'N': (0, 0, TW, FOREST), 'S': (0, TH - FOREST, TW, FOREST),
-             'W': (0, 0, FOREST, TH), 'E': (TW - FOREST, 0, FOREST, TH)}[side]
-        fill(img, r, WOOD)
+        horiz = side in 'NS'
+        L = TW if horiz else TH
+        if neighbor(code, side) not in T:
+            blocked = [(0, L)]
+        else:
+            blocked = edge_blocked(code, side)
+            if side in ex:
+                p = t.get('vx', {}).get(side, VX) if horiz else ry
+                blocked = cut_out(blocked, p - PATH_W, p + PATH_W)
+        th = FOREST if neighbor(code, side) not in T else FOREST // 2
+        for a0, b0 in blocked:
+            r = {'N': (a0, 0, b0 - a0, th), 'S': (a0, TH - th, b0 - a0, th),
+                 'W': (0, a0, th, b0 - a0), 'E': (TW - th, a0, th, b0 - a0)}[side]
+            fill(img, r, WOOD)
     hw = PATH_W // 2
     # prédios: centralizados no alto da tela
     placed = []
