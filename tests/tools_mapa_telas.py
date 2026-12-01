@@ -11,7 +11,7 @@ SRC, OUT = sys.argv[1], sys.argv[2]
 MAP = Image.open(SRC).convert('RGB')
 ORIGIN = (-3096, -1992)          # canto do mapa renderizado (coordenadas do mundo)
 TW, TH = 640, 352                 # tamanho de uma tela
-PATH_W, GAP, FOREST = 48, 96, 48  # largura do caminho, vão nas bordas, faixa de mata
+PATH_W, FOREST = 48, 48           # largura do caminho, faixa de mata nas bordas do mapa
 VX = 80                           # coluna dos caminhos norte-sul (à esquerda, longe dos prédios)
 ROW_Y = {'A': 320, 'B': 176, 'C': 176, 'D': 300, 'E': 300, 'F': 300, 'G': 316, 'H': 176}   # linha dos caminhos leste-oeste
 ROWS, COLS = 'ABCDEFGH', 6
@@ -65,7 +65,7 @@ T = {
  # G: sul
  'G3': dict(name='Estacionamento sul', exits='NES', build=[(-1000, 1060, 520, 270)], door=False, vx={'S': 360}),
  'G4': dict(name='Quadra (ginásio 1)', exits='WNE', build=[(872, 1300, 304, 244)]),
- 'G5': dict(name='Piscina', exits='WNE', build=[(1500, 1255, 332, 165)], door=False),
+ 'G5': dict(name='Piscina', exits='WNE', build=[(1500, 1255, 332, 165)], door=False, pos=(154, 72)),
  'G6': dict(name='Campo de futebol', exits='WN', build=[(2472, 1224, 416, 272)], door=False),
  # H: extremo sul
  'H3': dict(name='Entrada sul (pórtico)', exits='N', build=[(-200, 2060, 272, 156)], door=False,
@@ -89,17 +89,14 @@ def screen(code):
     img = Image.new('RGB', (TW, TH))
     fill(img, (0, 0, TW, TH), LAWN)
     ex = t['exits']
-    # mata nas bordas fechadas e dos lados dos vãos
+    # mata só onde o mapa acaba (borda sem tela vizinha), para não cair do mapa;
+    # entre duas telas vizinhas a passagem é livre
     for side in 'NSEW':
-        horiz = side in 'NS'
-        L = TW if horiz else TH
-        p = t.get('vx', {}).get(side, VX) if horiz else ry
-        segs = [(0, max(0, p - GAP // 2)), (min(L, p + GAP // 2), L)] if side in ex else [(0, L)]
-        for a, b in segs:
-            if b <= a: continue
-            r = {'N': (a, 0, b - a, FOREST), 'S': (a, TH - FOREST, b - a, FOREST),
-                 'W': (0, a, FOREST, b - a), 'E': (TW - FOREST, a, FOREST, b - a)}[side]
-            fill(img, r, WOOD)
+        if neighbor(code, side) in T:
+            continue
+        r = {'N': (0, 0, TW, FOREST), 'S': (0, TH - FOREST, TW, FOREST),
+             'W': (0, 0, FOREST, TH), 'E': (TW - FOREST, 0, FOREST, TH)}[side]
+        fill(img, r, WOOD)
     hw = PATH_W // 2
     # prédios: centralizados no alto da tela
     placed = []
