@@ -23,6 +23,20 @@ func _run():
 		await process_frame
 		await process_frame
 		root.get_texture().get_image().save_png(OS.get_environment("SHOTS") + "/mapa_menu.png")
+	# Zoom (Z): 2x e 4x centrados na jogadora; as setas movem a vista.
+	for z in [2, 4]:
+		await press("z")
+		await create_timer(0.2).timeout
+		check(M._zoom_label.text == "%dx" % z, "zoom %dx" % z)
+		if OS.get_environment("SHOTS") != "":
+			await process_frame
+			root.get_texture().get_image().save_png(OS.get_environment("SHOTS") + "/mapa_menu_%dx.png" % z)
+	var before: Vector2 = M._img.position
+	await press("ui_left")
+	await create_timer(0.1).timeout
+	check(M._img.position != before or M._img.position.x == 0, "seta move o mapa aproximado")
+	await press("z")
+	check(M._zoom_label.text == "1x", "Z volta ao mapa inteiro")
 	await press("ui_cancel")
 	await create_timer(0.4).timeout
 	check(not M.active and not St().busy, "ESC fecha o mapa")

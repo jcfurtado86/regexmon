@@ -69,11 +69,11 @@ region_rect = Rect2(147, 391, 25, 20)
 [node name="Chao" type="Node2D" parent="."]
 
 [node name="tapete_azul_peq_0" type="Sprite2D" parent="Chao"]
-position = Vector2(148, 156)
+position = Vector2(148, 152)
 texture = ExtResource("moveis")
 centered = false
 region_enabled = true
-region_rect = Rect2(211, 334, 24, 14)
+region_rect = Rect2(211, 334, 24, 18)
 
 [node name="Paredes" type="StaticBody2D" parent="."]
 collision_layer = 2

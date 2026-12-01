@@ -35,6 +35,7 @@ var _banner: NinePatchRect
 var _banner_label: Label
 var _compass: Control
 var _target = null
+var _side := ""   # saída da tela atual rumo ao objetivo ("" = objetivo nesta tela)
 var _grass: Array = []
 var _grass_map: Node = null
 var _refresh_timer := 0.0
@@ -113,6 +114,7 @@ func _refresh(sm: Node, player: Node) -> void:
 	var here: String = "" if in_town else GameState.current_interior
 	var text := ""
 	_target = null
+	_side = ""
 
 	if step >= GameState.Step.FINISHED or not PLAN.has(step):
 		text = "Jornada concluída! Treine na grama alta"
@@ -124,7 +126,7 @@ func _refresh(sm: Node, player: Node) -> void:
 	if not goal.is_empty() and in_town:
 		_target = goal[1]
 		_set_banner(goal[2])
-		_target = compass_point(player.global_position, _target)
+		_side = compass_side(player.global_position, _target)
 		return
 	elif not goal.is_empty():
 		_target = INTERIOR_EXIT
@@ -157,16 +159,23 @@ func _refresh(sm: Node, player: Node) -> void:
 		text = "Pegue a luz no campo de futebol" if step == GameState.Step.MET_CHICO else "Desafie o rival na Quadra"
 		_target = plan[2] if in_town else INTERIOR_EXIT
 	if in_town and _target != null:
-		_target = compass_point(player.global_position, _target)
+		_side = compass_side(player.global_position, _target)
 	_set_banner(text)
 
-static func compass_point(from: Vector2, target: Vector2) -> Vector2:
+# Lado da tela atual (N, S, E, W) por onde seguir até o objetivo; "" se o
+# objetivo está nesta tela. A bússola não gira dentro da tela: só aponta a saída.
+static func compass_side(from: Vector2, target: Vector2) -> String:
 	var a: String = MAPA.code_of(from)
 	var b: String = MAPA.code_of(target)
 	if a == b or not MAPA.SCREENS.has(a) or not MAPA.SCREENS.has(b):
-		return target
-	var side := _best_side(a, from, b, target)
-	return MAPA.exit_point(a, side) if side != "" else target
+		return ""
+	# Parte do centro da tela, para a seta não trocar de lado enquanto se anda nela.
+	return _best_side(a, MAPA.origin_of(a) + MAPA.SCREEN / 2, b, target)
+
+# Ponto para onde a seta leva: a passagem da saída apontada, ou o próprio alvo.
+static func compass_point(from: Vector2, target: Vector2) -> Vector2:
+	var side := compass_side(from, target)
+	return MAPA.exit_point(MAPA.code_of(from), side) if side != "" else target
 
 # Menor caminho a pé (aproximado) entre telas: os nós são os pontos de passagem
 # nas bordas; dentro de uma tela, o custo é a distância (em L) entre a entrada e
@@ -278,12 +287,12 @@ func _draw_compass() -> void:
 	if _target == null or player == null:
 		_compass.draw_circle(c, 1.5, Color(0.8, 0.8, 0.8))
 		return
-	var to: Vector2 = (_target as Vector2) + Vector2(8, 8) - (player.global_position + Vector2(8, 8))
-	if to.length() < 8.0:
-		_compass.draw_circle(c, r * 0.4, Color(0.45, 0.95, 0.5))   # chegou
+	# Objetivo nesta tela: só o pontinho, sem seta.
+	if _side == "":
+		_compass.draw_circle(c, 1.5, Color(0.8, 0.8, 0.8))
 		return
-	# Agulha: ponta vermelha para o alvo, cauda cinza para trás.
-	var dir := to.normalized()
+	var dir: Vector2 = {"N": Vector2.UP, "S": Vector2.DOWN, "E": Vector2.RIGHT, "W": Vector2.LEFT}[_side]
+	# Agulha: ponta vermelha para a saída da tela, cauda cinza para trás.
 	var side := Vector2(-dir.y, dir.x) * (r * 0.32)
 	_compass.draw_colored_polygon(PackedVector2Array([c + dir * (r - 2.0), c + side, c - side]), Color(0.95, 0.25, 0.25))
 	_compass.draw_colored_polygon(PackedVector2Array([c - dir * (r - 3.0), c + side, c - side]), Color(0.7, 0.7, 0.75))

@@ -1,12 +1,18 @@
 extends CanvasLayer
 # Mapa do campus (autoload), aberto pelo menu: a imagem do mapa por telas
-# (Assets/UI/mapa_campus.png, gerada por tests/tools_minimapa.py), com um ponto
-# piscando onde a jogadora está e uma marca no objetivo atual.
-# Uso:  await MapaCampus.open()      ESC ou ENTER fecham.
+# (Assets/UI/mapa_campus.png, gerada por tests/tools_minimapa.py), com a grade
+# das telas, a tela atual piscando, um ponto onde a jogadora está e uma marca
+# no objetivo atual. Como no Zelda, dá para aproximar: Z troca o zoom (1x, 2x,
+# 4x, centrado na jogadora) e as setas movem o mapa aproximado.
+# Uso:  await MapaCampus.open()      ESC ou MENU fecham.
 
 const FONT := preload("res://Assets/UI/pkmnfl.ttf")
 const MAP_TEX := preload("res://Assets/UI/mapa_campus.png")
+const MAPA := preload("res://MapaTelas.gd")
 const WORLD := Rect2(8, 8, 3840, 2816)   # área do mapa (Town.tscn): 6x8 telas de 640x352
+const AREA := Rect2(6, 16, 308, 146)     # onde o mapa aparece na tela
+const ZOOMS := [1.0, 2.0, 4.0]
+const PAN_STEP := 24.0
 const FRAME := Color(0.40, 0.11, 0.15)
 const GOLD := Color(0.85, 0.66, 0.28)
 const TEXT := Color(0.95, 0.80, 0.40)
@@ -16,11 +22,20 @@ signal _closed
 var active := false
 var _accept := false
 var _root: Control
+var _view: Control      # recorte do mapa (clip)
 var _img: TextureRect
+var _grid: Control
 var _you: ColorRect
 var _goal: Control
 var _legend: Label
+var _zoom_label: Label
 var _blink := 0.0
+var _zoom := 0
+var _fit := Vector2.ZERO
+var _center := Vector2.ZERO   # ponto do mapa (em coordenadas do mundo) no meio da vista
+var _me := Vector2.ZERO
+var _target := Vector2.ZERO
+var _show_goal := false
 
 func _ready() -> void:
 	layer = 22
@@ -51,60 +66,105 @@ func _build() -> void:
 	sb.set_border_width_all(2)
 	frame.add_theme_stylebox_override("panel", sb)
 	_root.add_child(frame)
-	_label(frame, Vector2(12, 4), "MAPA DO CAMPUS", TEXT)
-	# Imagem do mapa, do maior tamanho que cabe mantendo a proporção.
-	var area := Rect2(8, 22, 304, 136)
+	_label(frame, Vector2(8, 1), "MAPA DO CAMPUS", TEXT)
+	_zoom_label = _label(frame, Vector2(250, 1), "", TEXT)
+	_zoom_label.size = Vector2(62, 14)
+	_zoom_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	# Fundo e moldura da área do mapa.
+	var back := ColorRect.new()
+	back.position = AREA.position
+	back.size = AREA.size
+	back.color = Color(0.12, 0.25, 0.14)
+	frame.add_child(back)
+	_view = Control.new()
+	_view.position = AREA.position
+	_view.size = AREA.size
+	_view.clip_contents = true
+	frame.add_child(_view)
 	var aspect := WORLD.size.x / WORLD.size.y
-	var size := Vector2(area.size.y * aspect, area.size.y)
-	if size.x > area.size.x:
-		size = Vector2(area.size.x, area.size.x / aspect)
+	_fit = Vector2(AREA.size.y * aspect, AREA.size.y)
+	if _fit.x > AREA.size.x:
+		_fit = Vector2(AREA.size.x, AREA.size.x / aspect)
 	_img = TextureRect.new()
 	_img.texture = MAP_TEX
 	_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_img.stretch_mode = TextureRect.STRETCH_SCALE
 	_img.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_img.position = area.position + (area.size - size) / 2
-	_img.size = size
-	frame.add_child(_img)
+	_view.add_child(_img)
+	# Grade das telas e tela atual (piscando).
+	_grid = Control.new()
+	_grid.draw.connect(_draw_grid)
+	_img.add_child(_grid)
 	var border := Panel.new()
-	border.position = _img.position - Vector2(1, 1)
-	border.size = _img.size + Vector2(2, 2)
+	border.position = AREA.position - Vector2(1, 1)
+	border.size = AREA.size + Vector2(2, 2)
 	var bsb := StyleBoxFlat.new()
 	bsb.draw_center = false
 	bsb.border_color = GOLD
 	bsb.set_border_width_all(1)
 	border.add_theme_stylebox_override("panel", bsb)
 	frame.add_child(border)
-	# Objetivo: losango amarelo; jogadora: ponto rosa.
+	# Objetivo: losango amarelo; jogadora: ponto rosa. Tamanho fixo em qualquer zoom.
 	_goal = Control.new()
 	_goal.size = Vector2(9, 9)
 	_goal.draw.connect(func():
 		var c := Vector2(4.5, 4.5)
 		_goal.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4.5), c + Vector2(4.5, 0), c + Vector2(0, 4.5), c + Vector2(-4.5, 0)]), Color(0.15, 0.1, 0.05))
 		_goal.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -3.5), c + Vector2(3.5, 0), c + Vector2(0, 3.5), c + Vector2(-3.5, 0)]), Color(1, 0.85, 0.2)))
-	frame.add_child(_goal)
+	_img.add_child(_goal)
 	_you = ColorRect.new()
 	_you.size = Vector2(5, 5)
 	_you.color = Color(1, 0.35, 0.65)
-	frame.add_child(_you)
-	_legend = _label(frame, Vector2(12, 162), "", TEXT)
+	_img.add_child(_you)
+	_legend = _label(frame, Vector2(8, 163), "", TEXT)
 
-func _to_map(p: Vector2) -> Vector2:
-	var f := (p - WORLD.position) / WORLD.size
-	return _img.position + f * _img.size
+func _draw_grid() -> void:
+	var here := MAPA.code_of(_me - Vector2(8, 8))
+	for code in MAPA.SCREENS:
+		var r := Rect2(_to_img(MAPA.origin_of(code)), MAPA.SCREEN / WORLD.size * _img.size)
+		_grid.draw_rect(r, Color(0, 0, 0, 0.35), false, 1.0)
+	if MAPA.SCREENS.has(here) and fmod(_blink, 0.8) < 0.55:
+		var r2 := Rect2(_to_img(MAPA.origin_of(here)), MAPA.SCREEN / WORLD.size * _img.size)
+		_grid.draw_rect(r2.grow(-0.5), GOLD, false, 1.5)
+
+# Ponto do mundo -> posição dentro da imagem (no tamanho atual).
+func _to_img(p: Vector2) -> Vector2:
+	return (p - WORLD.position) / WORLD.size * _img.size
+
+func _layout() -> void:
+	var z: float = ZOOMS[_zoom]
+	_img.size = _fit * z
+	_grid.size = _img.size
+	# Centra a vista em _center; sem passar das bordas da imagem (ou centra a imagem, se couber).
+	var pos := AREA.size / 2 - _to_img(_center)
+	for axis in 2:
+		if _img.size[axis] <= AREA.size[axis]:
+			pos[axis] = (AREA.size[axis] - _img.size[axis]) / 2
+		else:
+			pos[axis] = clampf(pos[axis], AREA.size[axis] - _img.size[axis], 0.0)
+	_img.position = pos.round()
+	# Volta _center para o ponto que de fato ficou no meio (para o pan não "acumular" na borda).
+	_center = WORLD.position + (AREA.size / 2 - _img.position) / _img.size * WORLD.size
+	_you.position = (_to_img(_me) - _you.size / 2).round()
+	_goal.visible = _show_goal
+	_goal.position = (_to_img(_target) - _goal.size / 2).round()
+	_zoom_label.text = "%dx" % int(z)
+	_grid.queue_redraw()
 
 func open() -> void:
 	_build()
 	var player = get_tree().get_first_node_in_group("player")
-	var me: Vector2 = player.global_position if player else GameState.START_POS
+	_me = (player.global_position if player else GameState.START_POS) + Vector2(8, 8)
 	if GameState.current_interior != "" and GameState.INTERIORS.has(GameState.current_interior):
-		me = GameState.INTERIORS[GameState.current_interior].exit
-	_you.position = _to_map(me + Vector2(8, 8)) - _you.size / 2
+		_me = GameState.INTERIORS[GameState.current_interior].exit + Vector2(8, 8)
 	var finished: bool = GameState.step >= GameState.Step.FINISHED
-	_goal.visible = not finished
-	if not finished:
-		_goal.position = _to_map(GameState.objective_target() + Vector2(8, 8)) - _goal.size / 2
-	_legend.text = "Rosa: você.  Amarelo: objetivo." if not finished else "Rosa: você. Jornada concluída!"
+	_show_goal = not finished
+	if _show_goal:
+		_target = GameState.objective_target() + Vector2(8, 8)
+	_legend.text = ("Rosa: você  Amarelo: objetivo" if _show_goal else "Rosa: você") + "   Z: zoom  ESC: sair"
+	_zoom = 0
+	_center = _me
+	_layout()
 	active = true
 	visible = true
 	if player:
@@ -123,12 +183,25 @@ func _process(delta: float) -> void:
 		return
 	_blink += delta
 	_you.visible = fmod(_blink, 0.8) < 0.55
+	_grid.queue_redraw()
 
 func _input(event: InputEvent) -> void:
 	if not active:
 		return
 	if event is InputEventKey or event is InputEventAction:
 		get_viewport().set_input_as_handled()
-	if _accept and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("menu") or event.is_action_pressed("z")):
+	if not _accept:
+		return
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("menu"):
 		_accept = false
 		_closed.emit()
+	elif event.is_action_pressed("z") or event.is_action_pressed("ui_accept"):
+		_zoom = (_zoom + 1) % ZOOMS.size()
+		_center = _me
+		_layout()
+	elif _zoom > 0:
+		var step: float = PAN_STEP / (_fit.x * ZOOMS[_zoom]) * WORLD.size.x
+		for dir in [["ui_left", Vector2.LEFT], ["ui_right", Vector2.RIGHT], ["ui_up", Vector2.UP], ["ui_down", Vector2.DOWN]]:
+			if event.is_action_pressed(dir[0], true):
+				_center += dir[1] * step
+				_layout()
