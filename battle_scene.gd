@@ -109,10 +109,12 @@ func _build_panel() -> void:
 	_panel.add_child(_panel_label)
 
 var _hint := ""
+var _hint_phase := 0
 
 # Dica do 2º erro: fica no quadro até o turno mudar.
 func set_hint(text: String) -> void:
 	_hint = text
+	_hint_phase = battle_phase
 	_update_panel(battle_phase)
 
 func show_panel(on: bool) -> void:
@@ -149,8 +151,12 @@ func update_player_tries(left: int, total: int) -> void:
 	$Player/MaxHealthLabel.text = "/" + str(total)
 
 func setup_phase_1() -> void:
-	_update_panel(1)
+	# A dica vale para o turno inteiro: só some quando o turno muda
+	# (voltar pelo LUTAR chama setup de novo e apagava a dica).
+	if _hint_phase != 1:
+		_hint = ""
 	battle_phase = 1
+	_update_panel(1)
 	dialog_control.show_dialog(
 		# O feitiço inteiro aparece no quadro do topo; aqui só cabem 2 linhas curtas.
 		str(enemy.data.get("name", "Regexmon")) + " lançou um feitiço!",
@@ -160,9 +166,10 @@ func setup_phase_1() -> void:
 	battle_menu.current_mode = "attack_1"
 
 func setup_phase_2() -> void:
-	_hint = ""
-	_update_panel(2)
+	if _hint_phase != 2:
+		_hint = ""
 	battle_phase = 2
+	_update_panel(2)
 
 	dialog_control.show_dialog(
 		str(enemy.data.get("name", "Regexmon")) + " desafia você!",

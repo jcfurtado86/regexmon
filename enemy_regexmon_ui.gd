@@ -87,6 +87,8 @@ func setup(regexmon_data: Dictionary) -> void:
 		else:
 			push_error("ERRO: O sprite padrão não pôde ser carregado. Verifique o caminho: " + DEFAULT_SPRITE_PATH)
 
+	_keep_sprite_on_screen()
+
 	# -----------------------------------------------------------------------
 	# 2. LÓGICA DO GÊNERO (POSICIONAMENTO E VISIBILIDADE)
 	# -----------------------------------------------------------------------
@@ -102,6 +104,23 @@ func setup(regexmon_data: Dictionary) -> void:
 	gender_icon.frame = (0 if gender == "M" else 1)
 
 	_update_hp_bars()
+
+# Regexmons altos ficavam com a cabeça cortada no topo da tela: desce o
+# sprite até a parte visível começar dentro da tela.
+func _keep_sprite_on_screen() -> void:
+	if sprite.texture == null:
+		return
+	var img: Image = sprite.texture.get_image()
+	if img == null:
+		return
+	if img.is_compressed():
+		img.decompress()
+	var used := img.get_used_rect()
+	var rect: Rect2 = sprite.get_global_transform() * sprite.get_rect()
+	var scale_y: float = rect.size.y / float(img.get_height())
+	var visible_top: float = rect.position.y + used.position.y * scale_y
+	if visible_top < 2.0:
+		sprite.global_position.y += 2.0 - visible_top
 
 # Nomes longos encostavam no "Lv" da caixa: reduz a fonte e, se ainda não
 # couber, corta com reticências.

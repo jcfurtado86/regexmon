@@ -79,7 +79,7 @@ func open_battle_menu() -> void:
 		var enemy_name := str(enemy.data.get("name", "Regexmon"))
 		label.text  = enemy_name + " utilizou:"
 		label2.text = enemy.attack_intro_line1
-		label3.text = "Digite o Regex:"
+		label3.text = "Digite a string:"
 		_update_underline("")
 
 	elif current_mode == "defense":
