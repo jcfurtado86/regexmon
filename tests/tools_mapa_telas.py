@@ -63,12 +63,13 @@ T = {
  'F5': dict(name='DEPLA', exits='WES', build=[(1767, 700, 228, 243)]),
  'F6': dict(name='Bloco de CC (início)', exits='WNS', build=[(3111, 668, 228, 243)]),
  # G: sul
- 'G3': dict(name='Estacionamento sul', exits='NES', build=[(-1000, 1060, 520, 270)], door=False),
+ 'G3': dict(name='Estacionamento sul', exits='NES', build=[(-1000, 1060, 520, 270)], door=False, vx={'S': 360}),
  'G4': dict(name='Quadra (ginásio 1)', exits='WNE', build=[(872, 1300, 304, 244)]),
  'G5': dict(name='Piscina', exits='WNE', build=[(1500, 1255, 332, 165)], door=False),
  'G6': dict(name='Campo de futebol', exits='WN', build=[(2472, 1224, 416, 272)], door=False),
  # H: extremo sul
- 'H3': dict(name='Entrada sul (pórtico)', exits='N', build=[(-200, 2060, 272, 172)], door=False),
+ 'H3': dict(name='Entrada sul (pórtico)', exits='N', build=[(-200, 2060, 272, 156)], door=False,
+            vx={'N': 360}, pos=(224, 196)),   # rua de cima direto até o portal
 }
 OPP = {'N': 'S', 'S': 'N', 'E': 'W', 'W': 'E'}
 def neighbor(code, side):
@@ -79,6 +80,8 @@ for code, t in T.items():
     for side in t['exits']:
         n = neighbor(code, side)
         assert n in T and OPP[side] in T[n]['exits'], (code, side, n)
+        if side in 'NS':   # a rua norte-sul tem de estar na mesma coluna dos dois lados
+            assert t.get('vx', {}).get(side, VX) == T[n].get('vx', {}).get(OPP[side], VX), (code, side, n)
 
 def screen(code):
     t = T[code]
@@ -90,7 +93,7 @@ def screen(code):
     for side in 'NSEW':
         horiz = side in 'NS'
         L = TW if horiz else TH
-        p = VX if horiz else ry
+        p = t.get('vx', {}).get(side, VX) if horiz else ry
         segs = [(0, max(0, p - GAP // 2)), (min(L, p + GAP // 2), L)] if side in ex else [(0, L)]
         for a, b in segs:
             if b <= a: continue
@@ -105,9 +108,12 @@ def screen(code):
         ly = 8 if h <= ry - 40 else max(0, ry - 40 - h)
         if code == 'A3':
             lx, ly = 128, 0
+        if 'pos' in t:
+            lx, ly = t['pos']
         placed.append((wx, wy, w, h, lx, ly))
     # caminho leste-oeste na linha da tela, do ponto mais a oeste ao mais a leste
-    xs = [VX]
+    vxs = {sd: t.get('vx', {}).get(sd, VX) for sd in 'NS' if sd in ex}
+    xs = list(vxs.values()) or [VX]
     if 'W' in ex: xs.append(0)
     if 'E' in ex: xs.append(TW)
     doors = [lx + w // 2 for (_, _, w, h, lx, ly) in placed] if t.get('door', True) else []
@@ -115,8 +121,8 @@ def screen(code):
     if len(xs) > 1 or 'N' in ex or 'S' in ex:
         fill(img, (min(xs) - hw, ry - hw, max(xs) - min(xs) + PATH_W, PATH_W), SAND)
     # caminho norte-sul na coluna VX
-    if 'N' in ex: fill(img, (VX - hw, 0, PATH_W, ry + hw), SAND)
-    if 'S' in ex: fill(img, (VX - hw, ry - hw, PATH_W, TH - ry + hw), SAND)
+    if 'N' in ex: fill(img, (vxs['N'] - hw, 0, PATH_W, ry + hw), SAND)
+    if 'S' in ex: fill(img, (vxs['S'] - hw, ry - hw, PATH_W, TH - ry + hw), SAND)
     # da porta de cada prédio até o caminho
     for (wx, wy, w, h, lx, ly) in placed:
         if t.get('door', True):
