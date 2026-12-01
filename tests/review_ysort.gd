@@ -7,7 +7,7 @@ extends "res://tests/playthrough.gd"
 # aparece atrás; se está abaixo (pés abaixo da base), aparece na frente. A base
 # é onde o objeto toca o chão: o fim da colisão; sem colisão, o fim do desenho.
 # Chão plano (campo, quadra, bancos, grama) fica sempre por baixo da jogadora,
-# e o pórtico da entrada e os telhados girados do prédio em X, sempre por cima.
+# e o pórtico da entrada, sempre por cima.
 #
 # Só conta tiles onde a jogadora consegue ficar (sem colisão) e cujo desenho
 # dela encosta no do objeto. Confere todas as instâncias com a ordem do motor
@@ -112,9 +112,8 @@ func free_tile(pos: Vector2) -> bool:
 func expect_over(o: Node2D, k: String, feet: float, base: float) -> bool:
 	if k in FLAT:
 		return true
-	# O pórtico e os telhados girados do prédio em X ficam sempre por cima:
-	# uma borda diagonal não tem uma base só.
-	if k in ALWAYS_OVER or (k == "Gym_roof" and o.rotation != 0):
+	# O pórtico fica sempre por cima.
+	if k in ALWAYS_OVER:
 		return false
 	return feet > base
 

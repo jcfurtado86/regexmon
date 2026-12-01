@@ -24,7 +24,7 @@ func mark(holder: Node, r: Rect2, color: Color, filled: bool) -> Node2D:
 func try_enter(iid: String, pos: Vector2) -> bool:
 	await teleport(pos, Vector2(0, -1))
 	await walk("ui_up", 0.35)
-	var ok: bool = await wait_map(GS.MAP_INTERIOR, 2.0) and GS.current_interior == iid
+	var ok: bool = await wait_map(GS.interior_scene(iid), 2.0) and GS.current_interior == iid
 	if ok:
 		await create_timer(0.6).timeout
 		await pump(func(): return idle(), 40)
@@ -83,20 +83,26 @@ func _run():
 		print("%s: portas %s, saída %s" % [iid, cfg.doors, cfg.exit])
 	# Medicina: calçada alta. De frente, o degrau bloqueia; sobe-se pelas
 	# escadas laterais (da esquerda e da direita) e, lá em cima, anda-se livre.
+	# Posições relativas às portas (valem em qualquer mapa).
 	var p := player()
-	p.global_position = Vector2(-600, -1512)
+	var d0: Rect2 = GS.INTERIORS.medicina.doors[0]
+	var d1: Rect2 = GS.INTERIORS.medicina.doors[1]
+	var ex: Vector2 = GS.INTERIORS.medicina.exit
+	var left_stair := Vector2(d0.position.x - 32, ex.y + 16)
+	var right_stair := Vector2(d1.end.x + 16, ex.y + 16)
+	p.global_position = ex + Vector2(0, 48)
 	check(p._tile_blocked(Vector2.UP), "medicina: o degrau da frente bloqueia a subida")
-	p.global_position = Vector2(-648, -1544)
+	p.global_position = left_stair
 	check(not p._tile_blocked(Vector2.RIGHT), "medicina: a escada da esquerda leva à calçada")
-	p.global_position = Vector2(-456, -1544)
+	p.global_position = right_stair
 	check(not p._tile_blocked(Vector2.LEFT), "medicina: a escada da direita leva à calçada")
 	# Ao lado da calçada, junto à parede, é bloqueado: só se sobe pela escada.
-	p.global_position = Vector2(-648, -1544)
+	p.global_position = left_stair
 	check(p._tile_blocked(Vector2.UP), "medicina: junto à parede, ao lado da calçada, não se passa")
-	p.global_position = Vector2(-456, -1544)
+	p.global_position = right_stair
 	check(p._tile_blocked(Vector2.UP), "medicina: idem do lado direito")
-	for x in range(-632, -456, 16):
-		p.global_position = Vector2(x, -1560)
-		check(not p._tile_blocked(Vector2.ZERO), "medicina: calçada andável em (%d, -1560)" % x)
+	for x in range(int(d0.position.x) - 16, int(d1.end.x), 16):
+		p.global_position = Vector2(x, ex.y)
+		check(not p._tile_blocked(Vector2.ZERO), "medicina: calçada andável em (%d, %d)" % [x, ex.y])
 	print("\n%d falha(s)." % failures)
 	quit(1 if failures > 0 else 0)

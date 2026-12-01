@@ -52,12 +52,6 @@ func _ready() -> void:
 	title.add_theme_constant_override("shadow_offset_y", 2)
 	add_child(title)
 
-	var sub := _label("Expressões regulares no campus da UNIFAP", 10, Color(1, 1, 1))
-	sub.position = Vector2(0, 50)
-	sub.size = Vector2(320, 12)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(sub)
-
 	_menu_box = _panel(Rect2(105, 74, 110, 76))
 	_info_box = _panel(Rect2(10, 66, 300, 108))
 	_info_label = _label("", 10, TEXT_COLOR)

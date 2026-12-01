@@ -29,13 +29,11 @@ func _run():
 	await pump(func(): return idle())
 	var p := player()
 
-	# Procura tiles com árvore ao norte e livres a oeste (na Trees, perto do início).
+	# Procura tiles com árvore ao norte e livres a oeste (árvores com colisão, na Trees).
 	var spots: Array = []
 	for t in map().get_node("Node2D/Trees").get_children():
 		if spots.size() >= 6:
 			break
-		if not str(t.scene_file_path).ends_with("bigtree.tscn"):
-			continue
 		for c in t.get_children():
 			if c is CollisionShape2D:
 				var r: Rect2 = c.get_global_transform() * Rect2(-c.shape.size / 2, c.shape.size)

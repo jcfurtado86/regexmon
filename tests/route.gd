@@ -1,7 +1,7 @@
 extends "res://tests/playthrough.gd"
 # Ferramenta: menor caminho a pé no Town entre dois tiles (busca em largura com o
 # mesmo teste de bloqueio da jogadora) e os pontos de virada desse caminho.
-# Usada para montar os pontos intermediários da bússola (HUD.ROUTES).
+# Usada para medir o caminho mínimo entre dois pontos (por exemplo, no teste da bússola).
 # Uso: FROM=x,y TO=x,y godot --headless --path . -s res://tests/route.gd
 # Apaga o save e a telemetria locais.
 

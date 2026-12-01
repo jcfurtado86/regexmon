@@ -17,30 +17,19 @@ const COMPASS_SIZE := 24.0
 # Etapa -> [prédio (ou ""), NPC dentro dele, ponto no Town, ginásio cujos requisitos valem]
 const PLAN := {
 	0: ["cc", "vo_chico", Vector2.ZERO, ""],
-	1: ["", "", Vector2(2680, 1352), ""],
+	1: ["", "", Vector2(3528, 2248), ""],
 	2: ["depla", "vo_rita", Vector2.ZERO, ""],
-	3: ["", "", Vector2(984, 1448), "quadra"],
+	3: ["", "", Vector2(2312, 2296), "quadra"],
 	4: ["ru", "rival_ru", Vector2.ZERO, "ru"],
 	5: ["predio", "rival_predio", Vector2.ZERO, "predio"],
 	6: ["medicina", "vilao", Vector2.ZERO, "medicina"],
 }
 
-# Pontos intermediários da bússola para prédios aonde a linha reta não leva.
-# Da Engenharia, a Medicina fica ao norte, mas a mata está no meio: o caminho
-# real (683 passos) dá a volta pelo sul e pelo oeste e sobe na calçada alta pela
-# escada da esquerda. Os pontos são as viradas do menor caminho a pé,
-# simplificadas sem se afastar mais de 16 px dele (gerados com tests/route.gd).
-# A bússola aponta para o fim do trecho mais próximo da jogadora; o último ponto
-# é o tile em frente às portas.
-const ROUTES := {
-	"medicina": [
-		Vector2(3192, 168), Vector2(2872, 168), Vector2(2872, 1048), Vector2(-328, 1048),
-		Vector2(-328, 936), Vector2(-1912, 936), Vector2(-1912, 840), Vector2(-2312, 840),
-		Vector2(-2344, 808), Vector2(-2392, 808), Vector2(-2392, 584), Vector2(-2424, 584),
-		Vector2(-2424, -600), Vector2(-2392, -1128), Vector2(-648, -1144), Vector2(-648, -1544),
-		Vector2(-600, -1560),
-	],
-}
+# Bússola no mapa por telas: se o alvo está em outra tela, aponta para a saída
+# da tela atual que começa o caminho a pé mais curto até ele (pelas ruas que
+# ligam as telas, dados do plano do mapa em MapaTelas.gd); na mesma tela,
+# aponta direto para o alvo.
+const MAPA := preload("res://MapaTelas.gd")
 
 var _banner: NinePatchRect
 var _banner_label: Label
@@ -130,6 +119,18 @@ func _refresh(sm: Node, player: Node) -> void:
 		_set_banner(text)
 		return
 
+	# Depois do ginásio 3: o próximo passo da trilha antes da Medicina.
+	var goal: Array = GameState.trail_goal()
+	if not goal.is_empty() and in_town:
+		_target = goal[1]
+		_set_banner(goal[2])
+		_target = compass_point(player.global_position, _target)
+		return
+	elif not goal.is_empty():
+		_target = INTERIOR_EXIT
+		_set_banner(goal[2])
+		return
+
 	var plan: Array = PLAN[step]
 	var building: String = plan[0]
 	var gym: String = plan[3]
@@ -149,26 +150,71 @@ func _refresh(sm: Node, player: Node) -> void:
 		elif in_town:
 			text = "Vá ao " + bname
 			_target = GameState.INTERIORS[building].door
-			if ROUTES.has(building):
-				_target = route_target(ROUTES[building], player.global_position)
 		else:
 			text = "Saia e vá ao " + bname
 			_target = INTERIOR_EXIT
 	else:
 		text = "Pegue a luz no campo de futebol" if step == GameState.Step.MET_CHICO else "Desafie o rival na Quadra"
 		_target = plan[2] if in_town else INTERIOR_EXIT
+	if in_town and _target != null:
+		_target = compass_point(player.global_position, _target)
 	_set_banner(text)
 
-# Fim do trecho da rota mais próximo de pos (no empate, o trecho seguinte).
-static func route_target(route: Array, pos: Vector2) -> Vector2:
-	var best := 0
-	var best_d := INF
-	for i in route.size() - 1:
-		var d := pos.distance_squared_to(Geometry2D.get_closest_point_to_segment(pos, route[i], route[i + 1]))
-		if d <= best_d:
-			best_d = d
-			best = i
-	return route[best + 1]
+static func compass_point(from: Vector2, target: Vector2) -> Vector2:
+	var a: String = MAPA.code_of(from)
+	var b: String = MAPA.code_of(target)
+	if a == b or not MAPA.SCREENS.has(a) or not MAPA.SCREENS.has(b):
+		return target
+	var side := _best_side(a, from, b, target)
+	return MAPA.exit_point(a, side) if side != "" else target
+
+# Menor caminho a pé (aproximado) entre telas: os nós são os pontos de passagem
+# nas bordas; dentro de uma tela, o custo é a distância (em L) entre a entrada e
+# a saída. Devolve a saída da tela atual que começa esse caminho.
+static func _best_side(a: String, from: Vector2, b: String, target: Vector2) -> String:
+	var dist := {}
+	var first := {}
+	var open_list: Array = []
+	for side in MAPA.SCREENS[a].exits:
+		var n: String = MAPA.neighbor(a, side)
+		if not MAPA.SCREENS.has(n):
+			continue
+		var p: Vector2 = MAPA.exit_point(a, side)
+		var key: String = n + ":" + side
+		dist[key] = _l1(from, p) + 16.0
+		first[key] = side
+		open_list.append(key)
+	var best := INF
+	var best_side := ""
+	while not open_list.is_empty():
+		open_list.sort_custom(func(x, y): return dist[x] < dist[y])
+		var key: String = open_list.pop_front()
+		var code := key.split(":")[0]
+		var came: String = key.split(":")[1]
+		var entry: Vector2 = MAPA.exit_point(code, {"N": "S", "S": "N", "E": "W", "W": "E"}[came])
+		if dist[key] >= best:
+			continue
+		if code == b:
+			var total: float = dist[key] + _l1(entry, target)
+			if total < best:
+				best = total
+				best_side = first[key]
+			continue
+		for side in MAPA.SCREENS[code].exits:
+			var n: String = MAPA.neighbor(code, side)
+			if not MAPA.SCREENS.has(n):
+				continue
+			var nk: String = n + ":" + side
+			var d: float = dist[key] + _l1(entry, MAPA.exit_point(code, side)) + 16.0
+			if d < dist.get(nk, INF):
+				dist[nk] = d
+				first[nk] = first[key]
+				if not open_list.has(nk):
+					open_list.append(nk)
+	return best_side
+
+static func _l1(p: Vector2, q: Vector2) -> float:
+	return absf(p.x - q.x) + absf(p.y - q.y)
 
 func _set_banner(text: String) -> void:
 	_banner_label.text = "> " + text

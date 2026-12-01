@@ -1,5 +1,6 @@
 extends SceneTree
-# Validação dos livros da biblioteca (data/biblioteca.json).
+# Validação dos livros da biblioteca (data/biblioteca.json) e dos exercícios da
+# Trilha dos Laboratórios e das missões (data/missoes.json).
 # Uso: godot --headless --path . -s res://tests/validate_library.gd
 #
 # Para cada estante: o livro tem páginas e há exercícios. Em cada exercício,
@@ -22,7 +23,16 @@ func _initialize():
 		for i in s.exercises.size():
 			count += 1
 			_check("%s #%d" % [s.id, i + 1], s.exercises[i])
-	print("\n%d estantes, %d exercícios verificados, %d falha(s)." % [shelves.size(), count, failures])
+	# Trilha dos Laboratórios e missões opcionais (data/missoes.json), mesmo formato.
+	var mis = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))
+	var items: Array = mis.labs + mis.missions
+	for it in items:
+		if (it.get("exercises", []) as Array).is_empty():
+			_fail(it.id, "sem exercícios")
+		for i in it.exercises.size():
+			count += 1
+			_check("%s #%d" % [it.id, i + 1], it.exercises[i])
+	print("\n%d estantes, %d itens da trilha e missões, %d exercícios verificados, %d falha(s)." % [shelves.size(), items.size(), count, failures])
 	quit(1 if failures > 0 else 0)
 
 func _fail(id: String, msg: String) -> void:

@@ -201,7 +201,7 @@
 
   "final_1": {
     "name": "Cepmon", "group": "final", "level": 5, "sprite": "fwr4zk9ovc-1.png",
-    "intro": ["Vilão: Eu domino cada padrão,", "cada repetição!"],
+    "intro": ["Guardião: Esta estrada é minha!", "Mostre que domina os padrões!"],
     "attack_regex": "^([a-z]{1,2}[0-9]+){2,3}$",
     "attack_hint": "1-2 letras + dígitos, repetido 2 ou 3 vezes.",
     "attack_examples": ["ab11cd34de11", "aa0987zz1234"],
@@ -212,7 +212,7 @@
 
   "final_2": {
     "name": "Emailmon", "group": "final", "level": 5, "sprite": "ji5bmp3ygz-1.png",
-    "intro": ["Vilão: Seus avós falharam...", "e você também vai!"],
+    "intro": ["Guardião: Ninguém chega à", "Medicina sem passar por mim!"],
     "attack_regex": "^[a-z]{2,4}(-[a-z]{2,}){2,4}$",
     "attack_hint": "Palavras separadas por hífen.",
     "attack_examples": ["mago-poder-vitoria", "mar-chuva-ar-vento"],
@@ -223,12 +223,33 @@
 
   "final_3": {
     "name": "Cpfmon", "group": "final", "level": 5, "sprite": "a35pzdl5e5-1.png",
-    "intro": ["Vilão: Este é o meu", "verdadeiro poder!"],
+    "intro": ["Guardião: Sou o último", "guardião. Prepare-se!"],
     "attack_regex": "^([0-9][a-z]{1,2}[0-9]{2,3}){2}$",
     "attack_hint": "Dígito, 1-2 letras, 2-3 dígitos; duas vezes.",
     "attack_examples": ["1aa1111aa111", "9z116d33"],
     "accepted": ["041.234.885-00", "180.778.253-08", "140.594.925-06"],
     "rejected": ["041.234.885-0", "04123488500", "041x234x885-00"],
     "solution": "^[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}$"
+  },
+  "rival_revisao": {
+    "name": "Revismon", "group": "final", "level": 4, "sprite": "kp15nhalma-1.png",
+    "intro": ["Rival: Treinei muito! Vamos ver", "quem lembra mais de tudo!"],
+    "attack_regex": "^[a-z]{3}[0-9]+$",
+    "attack_hint": "Três letras e depois só dígitos, do início ao fim.",
+    "attack_examples": ["abc1", "rex42"],
+    "accepted": ["ola2", "sol99"],
+    "rejected": ["2ola", "sol", "so9"],
+    "solution": "^[a-z]{3}[0-9]+$"
+  },
+
+  "final_vilao": {
+    "name": "Corrompemon", "group": "final", "level": 6, "sprite": "o9omgodxum-1.png",
+    "intro": ["Vilão: Agora você enfrenta", "meu verdadeiro poder!"],
+    "attack_regex": "^(ab|cd)+\\.$",
+    "attack_hint": "Pares ab ou cd repetidos, terminando num ponto.",
+    "attack_examples": ["abcd.", "ab."],
+    "accepted": ["v1.0", "v2.5"],
+    "rejected": ["v10", "v1,0", "x1.0"],
+    "solution": "^v[0-9]\\.[0-9]$"
   }
 }

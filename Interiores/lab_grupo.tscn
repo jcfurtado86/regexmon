@@ -1,0 +1,319 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Interiores/sala_lab_grupo.png" id="sala"]
+[ext_resource type="Texture2D" path="res://Assets/Interiores/Interiors_free_16x16.png" id="moveis"]
+[ext_resource type="PackedScene" uid="uid://b0r8k3rrt33ju" path="res://Player.tscn" id="player"]
+[ext_resource type="PackedScene" uid="uid://damqjvt8j4h7g" path="res://Door.tscn" id="door"]
+
+[sub_resource type="RectangleShape2D" id="r_320x32"]
+size = Vector2(320, 32)
+
+[sub_resource type="RectangleShape2D" id="r_16x144"]
+size = Vector2(16, 144)
+
+[sub_resource type="RectangleShape2D" id="r_128x16"]
+size = Vector2(128, 16)
+
+[sub_resource type="RectangleShape2D" id="r_48x32"]
+size = Vector2(48, 32)
+
+[sub_resource type="RectangleShape2D" id="r_16x16"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="r_32x16"]
+size = Vector2(32, 16)
+
+[node name="Interior" type="Node2D"]
+
+[node name="Fundo" type="ColorRect" parent="."]
+offset_left = -160.0
+offset_top = -90.0
+offset_right = 480.0
+offset_bottom = 270.0
+color = Color(0, 0, 0, 1)
+
+[node name="Sala" type="Sprite2D" parent="."]
+texture = ExtResource("sala")
+centered = false
+
+[node name="Parede" type="Node2D" parent="."]
+
+[node name="janela_cinza_0" type="Sprite2D" parent="Parede"]
+position = Vector2(60, 5)
+texture = ExtResource("moveis")
+centered = false
+region_enabled = true
+region_rect = Rect2(147, 391, 25, 20)
+
+[node name="lousa_1" type="Sprite2D" parent="Parede"]
+position = Vector2(145, 4)
+texture = ExtResource("moveis")
+centered = false
+region_enabled = true
+region_rect = Rect2(210, 647, 28, 23)
+
+[node name="tabela_2" type="Sprite2D" parent="Parede"]
+position = Vector2(200, 7)
+texture = ExtResource("moveis")
+centered = false
+region_enabled = true
+region_rect = Rect2(208, 616, 31, 21)
+
+[node name="janela_cinza_3" type="Sprite2D" parent="Parede"]
+position = Vector2(252, 5)
+texture = ExtResource("moveis")
+centered = false
+region_enabled = true
+region_rect = Rect2(147, 391, 25, 20)
+
+[node name="Chao" type="Node2D" parent="."]
+
+[node name="tapete_azul_peq_0" type="Sprite2D" parent="Chao"]
+position = Vector2(148, 156)
+texture = ExtResource("moveis")
+centered = false
+region_enabled = true
+region_rect = Rect2(211, 334, 24, 14)
+
+[node name="Paredes" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Parede0" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(160, 16)
+shape = SubResource("r_320x32")
+
+[node name="Parede1" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(8, 104)
+shape = SubResource("r_16x144")
+
+[node name="Parede2" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(312, 104)
+shape = SubResource("r_16x144")
+
+[node name="Parede3" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(80, 168)
+shape = SubResource("r_128x16")
+
+[node name="Parede4" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(240, 168)
+shape = SubResource("r_128x16")
+
+[node name="Node2D" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="Node2D" instance=ExtResource("player")]
+position = Vector2(144, 144)
+
+[node name="Door" parent="Node2D" instance=ExtResource("door")]
+position = Vector2(144, 160)
+next_scene_path = "res://Town.tscn"
+is_invisible = true
+spawn_direction = Vector2(0, 1)
+
+[node name="Door2" parent="Node2D" instance=ExtResource("door")]
+position = Vector2(160, 160)
+next_scene_path = "res://Town.tscn"
+is_invisible = true
+spawn_direction = Vector2(0, 1)
+
+[node name="Mesa_roxa0" type="StaticBody2D" parent="Node2D"]
+position = Vector2(48, 96)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Mesa_roxa0"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(5, -21)
+region_enabled = true
+region_rect = Rect2(117, 730, 38, 37)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Mesa_roxa0"]
+position = Vector2(24, 0)
+shape = SubResource("r_48x32")
+
+[node name="Mesa_roxa1" type="StaticBody2D" parent="Node2D"]
+position = Vector2(224, 96)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Mesa_roxa1"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(5, -21)
+region_enabled = true
+region_rect = Rect2(117, 730, 38, 37)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Mesa_roxa1"]
+position = Vector2(24, 0)
+shape = SubResource("r_48x32")
+
+[node name="Cadeira_r2" type="StaticBody2D" parent="Node2D"]
+position = Vector2(32, 96)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Cadeira_r2"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(1, -9)
+region_enabled = true
+region_rect = Rect2(113, 342, 13, 25)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Cadeira_r2"]
+position = Vector2(8, 8)
+shape = SubResource("r_16x16")
+
+[node name="Cadeira_l3" type="StaticBody2D" parent="Node2D"]
+position = Vector2(96, 96)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Cadeira_l3"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(1, -9)
+region_enabled = true
+region_rect = Rect2(98, 342, 13, 25)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Cadeira_l3"]
+position = Vector2(8, 8)
+shape = SubResource("r_16x16")
+
+[node name="Cadeira_r4" type="StaticBody2D" parent="Node2D"]
+position = Vector2(208, 96)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Cadeira_r4"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(1, -9)
+region_enabled = true
+region_rect = Rect2(113, 342, 13, 25)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Cadeira_r4"]
+position = Vector2(8, 8)
+shape = SubResource("r_16x16")
+
+[node name="Cadeira_l5" type="StaticBody2D" parent="Node2D"]
+position = Vector2(272, 96)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Cadeira_l5"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(1, -9)
+region_enabled = true
+region_rect = Rect2(98, 342, 13, 25)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Cadeira_l5"]
+position = Vector2(8, 8)
+shape = SubResource("r_16x16")
+
+[node name="Geladeira6" type="StaticBody2D" parent="Node2D"]
+position = Vector2(16, 32)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Geladeira6"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(0, -15)
+region_enabled = true
+region_rect = Rect2(191, 641, 16, 31)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Geladeira6"]
+position = Vector2(8, 8)
+shape = SubResource("r_16x16")
+
+[node name="Globo7" type="StaticBody2D" parent="Node2D"]
+position = Vector2(192, 32)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Globo7"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(1, -5)
+region_enabled = true
+region_rect = Rect2(209, 577, 13, 21)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Globo7"]
+position = Vector2(8, 8)
+shape = SubResource("r_16x16")
+
+[node name="Planta_alta8" type="StaticBody2D" parent="Node2D"]
+position = Vector2(288, 32)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Planta_alta8"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(-1, -15)
+region_enabled = true
+region_rect = Rect2(167, 713, 18, 31)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Planta_alta8"]
+position = Vector2(8, 8)
+shape = SubResource("r_16x16")
+
+[node name="Armario9" type="StaticBody2D" parent="Node2D"]
+position = Vector2(32, 32)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Armario9"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(2, -23)
+region_enabled = true
+region_rect = Rect2(114, 772, 27, 39)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Armario9"]
+position = Vector2(16, 8)
+shape = SubResource("r_32x16")
+
+[node name="Planta10" type="StaticBody2D" parent="Node2D"]
+position = Vector2(16, 144)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Planta10"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(1, -7)
+region_enabled = true
+region_rect = Rect2(193, 722, 14, 23)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Planta10"]
+position = Vector2(8, 8)
+shape = SubResource("r_16x16")
+
+[node name="Planta11" type="StaticBody2D" parent="Node2D"]
+position = Vector2(288, 144)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Node2D/Planta11"]
+texture = ExtResource("moveis")
+centered = false
+offset = Vector2(1, -7)
+region_enabled = true
+region_rect = Rect2(193, 722, 14, 23)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Node2D/Planta11"]
+position = Vector2(8, 8)
+shape = SubResource("r_16x16")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -2)
+anchor_mode = 0
+
+[node name="Camera2D" parent="Node2D/Player"]
+enabled = false
+
+[editable path="Node2D/Player"]

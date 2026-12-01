@@ -1,0 +1,342 @@
+{
+ "_doc": "Trilha dos Laboratórios (símbolos 'outros'), missões opcionais e dicas dos moradores. Exercícios no formato de data/biblioteca.json (kind string/regex/plain; mode full = texto inteiro, search = busca na linha). Validado por tests/validate_library.gd.",
+ "labs": [
+  {
+   "id": "escape",
+   "npc": "prof_escape",
+   "title": "Laboratório: o escape \\",
+   "symbol": "\\  (escape)",
+   "lines": [
+    "Olá, Mini me! Aqui no laboratório a gente estuda os símbolos que mudam de sentido.",
+    "Às vezes você quer o próprio símbolo, e não o poder dele. O ponto, por exemplo: . casa com qualquer caractere.",
+    "Para dizer 'quero um ponto de verdade', ponha uma barra antes: \\. casa só com um ponto. Isso é o ESCAPE.",
+    "Vale para todos os símbolos especiais: \\$ é o cifrão, \\? é a interrogação, \\( é o parêntese. Vamos praticar?"
+   ],
+   "exercises": [
+    {
+     "kind": "string",
+     "mode": "full",
+     "pattern": "3\\.14",
+     "options": [
+      "3.14",
+      "3,14",
+      "3214"
+     ],
+     "answer": 0,
+     "why": "\\. é um ponto de verdade: só 3.14 tem o ponto entre o 3 e o 14."
+    },
+    {
+     "kind": "regex",
+     "mode": "full",
+     "accepted": [
+      "R$5",
+      "R$9"
+     ],
+     "rejected": [
+      "R5",
+      "RS5"
+     ],
+     "options": [
+      "R$[0-9]",
+      "R\\$[0-9]",
+      "R.[0-9]"
+     ],
+     "answer": 1,
+     "why": "Sem a barra, $ vira âncora de fim. E o ponto aceitaria o S de RS5. Só R\\$ pede o cifrão de verdade."
+    }
+   ],
+   "done": "Muito bem! O escape está no seu grimório. O próximo laboratório, a oeste, ensina o OU."
+  },
+  {
+   "id": "ou",
+   "npc": "prof_ou",
+   "title": "Laboratório: o ou |",
+   "symbol": "|  (ou)",
+   "lines": [
+    "Que bom que você veio! Meu símbolo é a barra em pé: | quer dizer OU.",
+    "gato|rato casa gato ou rato. É uma escolha entre caminhos.",
+    "Cuidado: o | separa tudo à volta dele. ab|cd é ab OU cd, e não a, depois b ou c, depois d. Vamos ver se ficou claro?"
+   ],
+   "exercises": [
+    {
+     "kind": "string",
+     "mode": "full",
+     "pattern": "sim|não",
+     "options": [
+      "sim",
+      "talvez",
+      "simnão"
+     ],
+     "answer": 0,
+     "why": "sim|não aceita uma palavra OU a outra, e não as duas juntas nem outra qualquer."
+    },
+    {
+     "kind": "regex",
+     "mode": "full",
+     "accepted": [
+      "azul",
+      "verde"
+     ],
+     "rejected": [
+      "roxo",
+      "azulverde"
+     ],
+     "options": [
+      "azul|verde",
+      "[azulverde]+",
+      "az|ul|verde"
+     ],
+     "answer": 0,
+     "why": "A lista [azulverde]+ aceita qualquer mistura daquelas letras, e az|ul|verde separa azul em dois pedaços. azul|verde é exatamente uma das duas cores."
+    }
+   ],
+   "done": "Perfeito! O ou está no seu grimório. Falta o último laboratório, mais a oeste: os grupos."
+  },
+  {
+   "id": "grupo",
+   "npc": "prof_grupo",
+   "title": "Laboratório: o grupo ( )",
+   "symbol": "( )  (grupo)",
+   "lines": [
+    "Você chegou ao último laboratório! Aqui moram os parênteses.",
+    "Eles juntam um pedaço para tratá-lo como uma peça só: (ab)+ repete o par ab, como em ab, abab, ababab. Sem eles, ab+ repetiria só o b.",
+    "E o grupo limita o ou: a(b|c)d casa abd e acd. Último desafio da trilha!"
+   ],
+   "exercises": [
+    {
+     "kind": "string",
+     "mode": "full",
+     "pattern": "(ha)+!",
+     "options": [
+      "hahaha!",
+      "haaa!",
+      "ha"
+     ],
+     "answer": 0,
+     "why": "(ha)+ repete o par ha inteiro, e o ! tem de vir no fim."
+    },
+    {
+     "kind": "regex",
+     "mode": "full",
+     "accepted": [
+      "bom dia",
+      "boa tarde"
+     ],
+     "rejected": [
+      "bom tarde",
+      "boa dia"
+     ],
+     "options": [
+      "(bom|boa) (dia|tarde)",
+      "bo(m dia|a tarde)",
+      "bo[am] [dt][ia]"
+     ],
+     "answer": 1,
+     "why": "(bom|boa) (dia|tarde) mistura as metades e aceita bom tarde. O grupo bo(m dia|a tarde) só aceita as duas saudações certas."
+    }
+   ],
+   "done": "Você completou a Trilha dos Laboratórios! Escape, ou e grupo estão no seu grimório. Agora siga para a estrada oeste."
+  }
+ ],
+ "missions": [
+  {
+   "id": "placas",
+   "npc": "vigia",
+   "title": "Placas do estacionamento",
+   "requires": "quant",
+   "reward": "quant",
+   "locked": "Ando ocupado conferindo placas... Volte quando conhecer os quantificadores.",
+   "intro": [
+    "Ufa, ainda bem que você apareceu! Sou o vigia do estacionamento.",
+    "As placas novas têm o formato ABC1D23: três letras, um dígito, uma letra e dois dígitos. Me ajuda a conferir?"
+   ],
+   "exercises": [
+    {
+     "kind": "regex",
+     "mode": "full",
+     "accepted": [
+      "BRA2E19",
+      "QWE1R23"
+     ],
+     "rejected": [
+      "BRA2019",
+      "BR2E19"
+     ],
+     "options": [
+      "[A-Z]{3}[0-9][A-Z][0-9]{2}",
+      "[A-Z]{3}[0-9]{4}",
+      "[A-Z]+[0-9][A-Z][0-9]+"
+     ],
+     "answer": 0,
+     "why": "As chaves contam certinho: {3} letras, um dígito, uma letra, {2} dígitos. O + aceitaria BR2E19, com só duas letras."
+    },
+    {
+     "kind": "string",
+     "mode": "full",
+     "pattern": "[A-Z]{3}[0-9][A-Z][0-9]{2}",
+     "options": [
+      "ABC1D23",
+      "ABC1234",
+      "AB1C234"
+     ],
+     "answer": 0,
+     "why": "Só ABC1D23 tem a letra no quinto lugar, como nas placas novas."
+    }
+   ],
+   "done": "Placas conferidas! Obrigado, Mini me."
+  },
+  {
+   "id": "horarios",
+   "npc": "motorista",
+   "title": "Horários do ônibus",
+   "requires": "quant",
+   "reward": "quant",
+   "locked": "O ônibus está atrasado... Volte quando conhecer os quantificadores.",
+   "intro": [
+    "Bom dia! Sou o motorista do circular do campus.",
+    "O painel mostra horários como 07:30 e 18:05, sempre com dois dígitos de cada lado. Mas tem horário errado misturado..."
+   ],
+   "exercises": [
+    {
+     "kind": "regex",
+     "mode": "full",
+     "accepted": [
+      "07:30",
+      "18:05"
+     ],
+     "rejected": [
+      "7:30",
+      "18h05",
+      "1805"
+     ],
+     "options": [
+      "[0-9]{2}:[0-9]{2}",
+      "[0-9]+:[0-9]+",
+      "[0-9]{4}"
+     ],
+     "answer": 0,
+     "why": "{2} exige exatamente dois dígitos. Com o +, 7:30 passaria."
+    },
+    {
+     "kind": "string",
+     "mode": "full",
+     "pattern": "[0-2][0-9]:[0-5][0-9]",
+     "options": [
+      "23:59",
+      "24:60",
+      "9:15"
+     ],
+     "answer": 0,
+     "why": "Os minutos começam com 0 a 5, então 60 não passa. E 9:15 tem um dígito só na hora."
+    }
+   ],
+   "done": "Painel consertado! Agora ninguém perde o circular."
+  },
+  {
+   "id": "cracha",
+   "npc": "porteiro",
+   "title": "Crachás da portaria",
+   "requires": "anchor",
+   "reward": "anchor",
+   "locked": "Só confiro crachás de quem conhece as âncoras. Volte depois!",
+   "intro": [
+    "Alto lá! Sou o porteiro do campus.",
+    "O crachá tem de trazer só a matrícula: 4 dígitos, um hífen e 2 dígitos, sem nada antes nem depois. O leitor faz uma busca na linha."
+   ],
+   "exercises": [
+    {
+     "kind": "regex",
+     "mode": "search",
+     "accepted": [
+      "2026-15",
+      "1999-01"
+     ],
+     "rejected": [
+      "X2026-15",
+      "2026-150",
+      "2026-1"
+     ],
+     "options": [
+      "^[0-9]{4}-[0-9]{2}$",
+      "[0-9]{4}-[0-9]{2}",
+      "^[0-9]+-[0-9]+$"
+     ],
+     "answer": 0,
+     "why": "Sem as âncoras, a busca acha a matrícula dentro de X2026-15. E com + passaria 2026-150. ^ e $ prendem o começo e o fim."
+    },
+    {
+     "kind": "string",
+     "mode": "search",
+     "pattern": "^[0-9]{4}-[0-9]{2}$",
+     "options": [
+      "2024-07",
+      "2024-07!",
+      "a2024-07"
+     ],
+     "answer": 0,
+     "why": "Com ^ e $, nada pode vir antes nem depois da matrícula."
+    }
+   ],
+   "done": "Crachás em ordem! Pode passar quando quiser."
+  },
+  {
+   "id": "radio",
+   "npc": "locutor",
+   "title": "A rádio corrompida",
+   "requires": "outros",
+   "reward": "anchor",
+   "locked": "A rádio está recebendo mensagens estranhas... Volte quando conhecer os símbolos da Trilha dos Laboratórios.",
+   "intro": [
+    "Socorro! Sou a locutora da Rádio do campus.",
+    "O vilão invadiu a transmissão e misturou mensagens falsas com as verdadeiras.",
+    "As verdadeiras começam com RX: e terminam com um ponto. Me ajuda a filtrar?"
+   ],
+   "exercises": [
+    {
+     "kind": "regex",
+     "mode": "search",
+     "accepted": [
+      "RX: Campus seguro.",
+      "RX: Tudo bem."
+     ],
+     "rejected": [
+      "RX: Fuja!",
+      "Campus seguro.",
+      "Aviso RX: falso."
+     ],
+     "options": [
+      "^RX: .*\\.$",
+      "RX: .*\\.",
+      "^RX:.*$"
+     ],
+     "answer": 0,
+     "why": "^ garante que RX: abre a mensagem, e \\.$ pede um ponto de verdade no fim. Sem o ^, 'Aviso RX: falso.' passaria."
+    },
+    {
+     "kind": "string",
+     "mode": "search",
+     "pattern": "^(sim|não)\\.$",
+     "options": [
+      "sim.",
+      "talvez.",
+      "sim. não."
+     ],
+     "answer": 0,
+     "why": "O grupo escolhe sim OU não, o \\. é o ponto, e as âncoras não deixam sobrar nada."
+    }
+   ],
+   "done": "A transmissão voltou ao normal! Obrigada, Mini me. O vilão não vai mais nos enganar."
+  }
+ ],
+ "tips": {
+  "estudante1": [
+   "Dica de veterana: numa defesa, escreva primeiro uma regex que aceite tudo da lista verde. Depois vá apertando até rejeitar a vermelha."
+  ],
+  "estudante2": [
+   "Sabia que a Biblioteca Central tem um livro para cada símbolo? Fica na faixa central, entre a Quadra e o RU."
+  ],
+  "morador": [
+   "Moro aqui do lado da rádio. Ultimamente ela anda transmitindo umas mensagens muito estranhas..."
+  ]
+ }
+}

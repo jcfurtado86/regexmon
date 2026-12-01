@@ -9,7 +9,21 @@
 
 Todos resolvidos em 01/12/2026 (ver "Feito").
 
-## Feito
+## Feito (v2.0, branch mapa-telas)
+
+- **Mapa por telas** no estilo Zelda de Game Boy: 25 telas de 40x22 tiles, numa grade 6x8 no formato do campus, com câmera que desliza entre as telas (ver `docs/MAPA_TELAS.md`). O mapa contínuo antigo e as ferramentas dele saíram do projeto.
+- **Movimento de um tile por passo**: vira e anda no mesmo toque.
+- **Interiores próprios** para cada prédio (uma tela cada, com o pacote Modern Interiors), no lugar da sala única com tom por prédio. As estantes da biblioteca estão gravadas na cena.
+- **Trilha dos Laboratórios** (depois do ginásio 3): três salas, cada uma com um professor que ensina `\`, `|` e `( )`, com exercícios. No fim, os símbolos "outros" são liberados.
+- **Rival na estrada oeste** (revisão), **três guardiões na estrada norte** e **final só contra o vilão** (Corrompemon).
+- **Missões opcionais repetíveis**: vigia (placas), motorista (horários), porteiro (crachá) e locutora (rádio). A primeira vez vale +2 de domínio e as outras, +1 (`data/missoes.json`).
+- **Dicas dos moradores**.
+- **Menu MAPA**: visão geral do campus, com a jogadora e o objetivo marcados (`MapaCampus.gd`).
+- **Bússola** aponta para a próxima tela no caminho mais curto até o objetivo.
+- **Decoração** com o Modern Exteriors (pombos, fonte, bandeira, canteiros, lixeiras e placas), além de mais postes e bancos.
+- Tela de grupo (Pokémon) removida.
+
+## Feito (v1)
 
 - **Bússola até a Medicina** com pontos intermediários (`HUD.ROUTES`): da Engenharia, a linha reta atravessava a mata. Os pontos são as viradas do menor caminho a pé (683 passos, subindo a calçada alta pela escada da esquerda), gerados por `tests/route.gd`. Quem só segue a bússola chega à porta pelo caminho mínimo (`tests/test_compass_route.gd`).
 - **Seletor da batalha** sempre abre em LUTAR e ignora as setas enquanto houver fala. A fala do seletor muda conforme o momento ("X quer lutar!", "Agora X ataca!", "X resistiu.", "A defesa falhou.").

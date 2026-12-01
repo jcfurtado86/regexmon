@@ -2,11 +2,11 @@ extends SceneTree
 # Ferramenta: imagem do mapa inteiro do Town (sem jogo, sem save), na escala
 # SCALE (padrão 0.5), e um JSON com os limites do mapa e os retângulos dos
 # prédios e objetos grandes (para estudar telas/zonas).
-# Uso: OUT=<pasta> [SCALE=0.5] godot --path . -s res://tests/render_map.gd
+# Uso: OUT=<pasta> [SCALE=0.5] [MAPA=res://Town.tscn] godot --path . -s res://tests/render_map.gd
 func _initialize():
 	await process_frame
 	var scale := float(OS.get_environment("SCALE")) if OS.get_environment("SCALE") != "" else 0.5
-	var town: Node2D = load("res://Town.tscn").instantiate()
+	var town: Node2D = load(OS.get_environment("MAPA") if OS.get_environment("MAPA") != "" else "res://Town.tscn").instantiate()
 	var tm: TileMap = town.get_node("OverworldTileMap")
 	var used := tm.get_used_rect()
 	var vp := SubViewport.new()
@@ -36,7 +36,7 @@ func _initialize():
 			for c in n.get_children():
 				if c is Sprite2D and c.texture:
 					var sr: Rect2 = c.get_global_transform() * c.get_rect()
-					if sr.size.x >= 40 and sr.size.y >= 40 and not str(n.scene_file_path).ends_with("bigtree.tscn"):
+					if sr.size.x >= 40 and sr.size.y >= 40 and not str(n.name).begins_with("Bigtree"):
 						items.append({"name": str(n.name), "scene": str(n.scene_file_path).get_file(),
 							"rect": [sr.position.x, sr.position.y, sr.size.x, sr.size.y]})
 	var gs = root.get_node("GameState")

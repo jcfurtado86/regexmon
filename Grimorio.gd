@@ -48,6 +48,8 @@ const SYMBOLS := [
 	["( )", "Grupo", "outros", "Junta um bloco para repetir.", "(ab)+", "ab, abab"],
 ]
 
+const LAB_FLAG := {"\\": "lab_escape", "|": "lab_ou", "( )": "lab_grupo"}
+
 signal _closed
 
 var active := false
@@ -232,6 +234,9 @@ func _refresh() -> void:
 
 func _known(idx: int) -> bool:
 	if _tab == 0:
+		# Os símbolos "outros" chegam um a um, na Trilha dos Laboratórios.
+		if SYMBOLS[idx][2] == "outros" and LAB_FLAG.has(SYMBOLS[idx][0]):
+			return GameState.flag(LAB_FLAG[SYMBOLS[idx][0]]) or GameState.unlocked.has("outros")
 		return GameState.unlocked.has(SYMBOLS[idx][2])
 	var id: String = _monsters[idx][0]
 	return GameState.seen.has(id) or GameState.completed.has(id)

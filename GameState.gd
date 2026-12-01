@@ -9,14 +9,23 @@ signal battle_finished(battle_id: String, won: bool)
 enum Step { START, MET_CHICO, GOT_REP, TRAINED, GYM1, GYM2, GYM3, FINISHED }
 
 const SAVE_PATH := "user://save.json"
-const MAP_TOWN := "res://Town.tscn"
-const MAP_INTERIOR := "res://Interior.tscn"
+const MAP_TOWN := "res://Town.tscn"   # o campus, em telas (ver MapaTelas.gd)
+# Cada prédio tem a sua sala (uma tela): res://Interiores/<id>.tscn.
+const INTERIOR_DIR := "res://Interiores/"
+# Onde a jogadora aparece ao entrar (logo acima da porta, igual em todas as salas).
+const INTERIOR_SPAWN := Vector2(144, 144)
+
+static func interior_scene(iid: String) -> String:
+	return INTERIOR_DIR + iid + ".tscn"
+
+static func is_interior(path: String) -> bool:
+	return path.begins_with(INTERIOR_DIR)
 const SPRITE_DIR := "res://Assets/Regexmon/"
 
 # Coordenadas globais. A raiz do Town fica em (184, 152), então a grade de
 # movimento da jogadora cai em 16k + 8 (e não em múltiplos de 16).
 # Ponto de partida: em frente ao Bloco de Ciência da Computação.
-const START_POS := Vector2(3144, 936)
+const START_POS := Vector2(3528, 2056)
 
 # Portas dos prédios no Town, na grade da jogadora (bordas dos tiles em 16k + 8).
 #   doors: áreas que levam para dentro: a porta desenhada inteira (as duas
@@ -26,20 +35,27 @@ const START_POS := Vector2(3144, 936)
 #   door:  canto do tile de referência da porta (alvo da bússola).
 #   exit:  tile onde a jogadora reaparece ao sair (logo abaixo da porta).
 const INTERIORS := {
-	"cc": {"name": "Bloco de Ciência da Computação", "doors": [Rect2(3144, 888, 32, 16)],
-		"door": Vector2(3160, 888), "exit": Vector2(3160, 904)},
-	"depla": {"name": "DEPLA - Bloco de Artes", "doors": [Rect2(1800, 920, 32, 16)],
-		"door": Vector2(1816, 920), "exit": Vector2(1816, 936)},
-	"ru": {"name": "RU - Ginásio dos Quantificadores", "doors": [Rect2(-1544, 792, 16, 16)],
-		"door": Vector2(-1544, 792), "exit": Vector2(-1544, 808)},
-	"predio": {"name": "Prédio de Engenharia - Ginásio das Âncoras", "doors": [Rect2(3192, 152, 32, 16)],
-		"door": Vector2(3192, 152), "exit": Vector2(3192, 168)},
+	"cc": {"name": "Bloco de Ciência da Computação", "doors": [Rect2(3528, 2008, 32, 16)],
+		"door": Vector2(3544, 2008), "exit": Vector2(3544, 2024)},
+	"depla": {"name": "DEPLA - Bloco de Artes", "doors": [Rect2(2760, 2008, 32, 16)],
+		"door": Vector2(2776, 2008), "exit": Vector2(2776, 2024)},
+	"ru": {"name": "RU - Ginásio dos Quantificadores", "doors": [Rect2(984, 2008, 16, 16)],
+		"door": Vector2(984, 2008), "exit": Vector2(984, 2024)},
+	"predio": {"name": "Prédio de Engenharia - Ginásio das Âncoras", "doors": [Rect2(3592, 1304, 32, 16)],
+		"door": Vector2(3592, 1304), "exit": Vector2(3592, 1320)},
 	# Medicina: as portas ficam numa calçada alta; sobe-se pelas escadas laterais.
-	"medicina": {"name": "Bloco de Medicina", "doors": [Rect2(-616, -1576, 48, 16), Rect2(-520, -1576, 48, 16)],
-		"door": Vector2(-600, -1576), "exit": Vector2(-600, -1560)},
+	"medicina": {"name": "Bloco de Medicina", "doors": [Rect2(1544, 248, 48, 16), Rect2(1640, 248, 48, 16)],
+		"door": Vector2(1560, 248), "exit": Vector2(1560, 264)},
 	# Sala de estudos: prédio amarelo ao lado da Reitoria, sempre aberto.
-	"biblioteca": {"name": "Biblioteca Central - Sala de Estudos", "doors": [Rect2(-520, 632, 16, 16)],
-		"door": Vector2(-520, 632), "exit": Vector2(-520, 648)},
+	"biblioteca": {"name": "Biblioteca Central - Sala de Estudos", "doors": [Rect2(1448, 1928, 16, 16)],
+		"door": Vector2(1448, 1928), "exit": Vector2(1448, 1944)},
+	# Trilha dos Laboratórios (depois do ginásio 3), de leste para oeste.
+	"lab_escape": {"name": "Laboratório do Escape", "doors": [Rect2(1592, 1304, 32, 16)],
+		"door": Vector2(1608, 1304), "exit": Vector2(1608, 1320)},
+	"lab_ou": {"name": "Laboratório do Ou", "doors": [Rect2(920, 1304, 32, 16)],
+		"door": Vector2(936, 1304), "exit": Vector2(936, 1320)},
+	"lab_grupo": {"name": "Laboratório dos Grupos", "doors": [Rect2(472, 1304, 32, 16)],
+		"door": Vector2(488, 1304), "exit": Vector2(488, 1320)},
 }
 
 const GROUP_LEVEL := {"rep": 1, "quant": 2, "anchor": 3}
@@ -143,6 +159,8 @@ func missing_for(gym: String) -> Array[String]:
 	for g in req.mastery:
 		if mastery_level(g) < req.mastery[g]:
 			out.append("%s Lv %d (agora Lv %d)" % [GROUP_NAMES[g], req.mastery[g], mastery_level(g)])
+	if gym == "medicina" and step == Step.GYM3 and not trail_done():
+		out.append("passar pela Trilha dos Laboratórios e vencer os guardiões da estrada")
 	return out
 
 func missing_text(gym: String) -> String:
@@ -209,6 +227,8 @@ func can_enter(interior_id: String) -> String:
 				return ""
 			var miss2 := missing_text("medicina")
 			return "" if miss2 == "" else "Uma energia sombria bloqueia a entrada... " + miss2
+		"lab_escape", "lab_ou", "lab_grupo":
+			return "" if step >= Step.GYM3 else "O laboratório está fechado para pesquisa. Volte depois de vencer os três ginásios!"
 	return ""
 
 func objective() -> String:
@@ -226,6 +246,9 @@ func objective() -> String:
 		Step.GYM2:
 			return _train_or("predio", "Vá ao prédio de Engenharia (telhado azul), o ginásio das âncoras.")
 		Step.GYM3:
+			var goal := trail_goal()
+			if not goal.is_empty():
+				return goal[0]
 			return _train_or("medicina", "Vá ao Bloco de Medicina para a batalha final.")
 	return "Jornada concluída! O campus está protegido."
 
@@ -240,18 +263,52 @@ func objective_target() -> Vector2:
 		Step.START:
 			return INTERIORS.cc.exit
 		Step.MET_CHICO:
-			return Vector2(2680, 1368)
+			return Vector2(3528, 2264)
 		Step.GOT_REP:
 			return INTERIORS.depla.exit
 		Step.TRAINED:
-			return Vector2(984, 1464)
+			return Vector2(2312, 2312)
 		Step.GYM1:
 			return INTERIORS.ru.exit
 		Step.GYM2:
 			return INTERIORS.predio.exit
 		Step.GYM3:
-			return INTERIORS.medicina.exit
+			var goal := trail_goal()
+			return goal[1] if not goal.is_empty() else INTERIORS.medicina.exit
 	return START_POS
+
+# ---------------------------------------------------------------
+# Depois do ginásio 3: Trilha dos Laboratórios, rival da estrada oeste e
+# guardiões da estrada norte, nessa ordem, antes da Medicina.
+# ---------------------------------------------------------------
+
+const LABS := [["escape", "prof_escape", "o escape \\"], ["ou", "prof_ou", "o ou |"], ["grupo", "prof_grupo", "o grupo ( )"]]
+
+func labs_done() -> bool:
+	for lab in LABS:
+		if not flag("lab_" + lab[0]):
+			return false
+	return true
+
+func trail_done() -> bool:
+	return labs_done() and flag("rival_estrada") and flag("guardiao_1") and flag("guardiao_2") and flag("guardiao_3")
+
+# Próximo passo da trilha: [texto da Missão, alvo, texto curto da faixa], ou vazio.
+func trail_goal() -> Array:
+	if step != Step.GYM3:
+		return []
+	var npcs: Dictionary = Story.TOWN_NPCS
+	for lab in LABS:
+		if not flag("lab_" + lab[0]):
+			return ["Trilha dos Laboratórios: entre no laboratório e aprenda %s." % lab[2],
+				INTERIORS["lab_" + lab[0]].door, "Trilha: aprenda %s" % lab[2]]
+	if not flag("rival_estrada"):
+		return ["Siga pela estrada oeste. Alguém está esperando por você.", npcs.rival_estrada[0] + Vector2(0, 16), "Siga pela estrada oeste"]
+	for n in [1, 2, 3]:
+		if not flag("guardiao_%d" % n):
+			return ["Vença os guardiões da estrada norte (%d de 3)." % n, npcs["guardiao_%d" % n][0] + Vector2(0, 16),
+				"Guardião %d de 3 na estrada norte" % n]
+	return []
 
 # ---------------------------------------------------------------
 # Grama
@@ -419,6 +476,14 @@ func load_game() -> bool:
 	mastery = {"rep": int(m.get("rep", 0)), "quant": int(m.get("quant", 0)), "anchor": int(m.get("anchor", 0))}
 	current_interior = data.get("current_interior", "")
 	map_path = data.get("map_path", MAP_TOWN)
+	# Saves de antes das salas por prédio (uma cena só para todos os interiores).
+	if map_path != MAP_TOWN and not is_interior(map_path):
+		map_path = interior_scene(current_interior) if INTERIORS.has(current_interior) else MAP_TOWN
+		if map_path == MAP_TOWN:
+			current_interior = ""
+			data["player_pos"] = [START_POS.x, START_POS.y]
+		else:
+			data["player_pos"] = [INTERIOR_SPAWN.x, INTERIOR_SPAWN.y]
 	var p = data.get("player_pos", [START_POS.x, START_POS.y])
 	player_pos = Vector2(p[0], p[1])
 	changed.emit()

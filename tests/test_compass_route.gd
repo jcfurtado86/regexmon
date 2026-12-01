@@ -1,7 +1,8 @@
 extends "res://tests/playthrough.gd"
-# Bússola até a Medicina com pontos intermediários: saindo da Engenharia, quem
-# só segue a bússola (passo a passo, sempre para o tile livre que mais aproxima
-# do alvo apontado) chega à porta, sem ficar presa em beco sem saída.
+# Bússola por telas até a Medicina: saindo da Engenharia, quem só segue a
+# bússola (passo a passo, sempre para o tile livre que mais aproxima do ponto
+# apontado: a saída da tela que leva ao alvo, ou o alvo na mesma tela) chega à
+# porta, sem ficar presa em beco sem saída.
 # Uso: godot --headless --path . -s res://tests/test_compass_route.gd
 # Apaga o save e a telemetria locais.
 
@@ -20,13 +21,12 @@ func _run():
 	await physics_frame
 	var HUD = root.get_node("HUD")
 	var p := player()
-	var route: Array = HUD.ROUTES.medicina
 	var door: Vector2 = GS.INTERIORS.medicina.exit
 	var pos: Vector2 = GS.INTERIORS.predio.exit
 	var visits := {}
 	var steps := 0
 	while pos != door and steps < 2000:
-		var target: Vector2 = HUD.route_target(route, pos)
+		var target: Vector2 = HUD.compass_point(pos, door)
 		if target == GS.INTERIORS.medicina.door:
 			target = door
 		var best = null
@@ -47,12 +47,8 @@ func _run():
 		visits[pos] = visits.get(pos, 0) + 1
 		steps += 1
 	var loops := visits.values().filter(func(v): return v > 1).size()
-	print("passos seguindo a bússola: %d (caminho mínimo: 683), tiles repetidos: %d" % [steps, loops])
+	print("passos seguindo a bússola: %d (caminho mínimo: 427), tiles repetidos: %d" % [steps, loops])
 	check(pos == door, "chega à porta da Medicina só seguindo a bússola (parou em %s)" % pos)
-	check(steps <= 760, "sem desvio grande (%d passos)" % steps)
-	# Antes (sem os pontos), a bússola apontava direto para a porta.
-	var straight: Vector2 = (GS.INTERIORS.medicina.door - GS.INTERIORS.predio.exit).normalized()
-	var now: Vector2 = (HUD.route_target(route, GS.INTERIORS.predio.exit) - GS.INTERIORS.predio.exit).normalized()
-	print("na saída da Engenharia a bússola aponta para %s (antes: %s)" % [now, straight])
+	check(steps <= 597, "sem desvio grande: até 40%% a mais que o caminho mínimo (%d passos)" % steps)
 	print("\n%d falha(s)." % failures)
 	quit(1 if failures > 0 else 0)

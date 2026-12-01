@@ -1,11 +1,10 @@
 extends Node
 # Diretor da narrativa (Apêndice B do TCC).
-# - Cria portas e NPCs quando um mapa é carregado (sem editar Town.tscn).
+# - Cria portas e NPCs quando um mapa é carregado (a partir de GameState.INTERIORS e TOWN_NPCS).
 # - Executa os roteiros de conversa, batalhas roteirizadas e desbloqueios.
 
 const DOOR_SCENE := preload("res://Door.tscn")
 const NPC_SCRIPT := preload("res://NPC.gd")
-const SHELF_TEX := preload("res://Assets/Extras/Estante_Interiors_free_16x16.png")
 
 const TEX := {
 	"chico": preload("res://Assets/NPC/Bob_idle_16x16.png"),
@@ -14,6 +13,15 @@ const TEX := {
 	"treinador": preload("res://Assets/NPC/Adam_idle_16x16.png"),
 	"vilao": preload("res://Assets/NPC/Bob_idle_16x16.png"),
 	"bibliotecaria": preload("res://Assets/NPC/Amelia_idle_16x16.png"),
+	"professor": preload("res://Assets/NPC/Adam_idle_16x16.png"),
+	"guardiao": preload("res://Assets/NPC/Bob_idle_16x16.png"),
+	"vigia": preload("res://Assets/NPC/Adam_idle_16x16.png"),
+	"porteiro": preload("res://Assets/NPC/Bob_idle_16x16.png"),
+	"motorista": preload("res://Assets/NPC/Alex_idle_16x16.png"),
+	"locutor": preload("res://Assets/NPC/Amelia_idle_16x16.png"),
+	"estudante": preload("res://Assets/NPC/Alex_idle_16x16.png"),
+	"estudante_b": preload("res://Assets/NPC/Amelia_idle_16x16.png"),
+	"morador": preload("res://Assets/NPC/Bob_idle_16x16.png"),
 }
 const TINT := {
 	"chico": Color(0.9, 0.9, 0.95),
@@ -22,54 +30,68 @@ const TINT := {
 	"treinador": Color.WHITE,
 	"vilao": Color(0.5, 0.3, 0.6),
 	"bibliotecaria": Color(0.8, 0.95, 0.85),
-}
-
-const INTERIOR_SPAWN := Vector2(80, 192)
-
-# Os interiores reaproveitam o mesmo cenário; um tom por prédio ajuda a distinguir.
-const INTERIOR_TINT := {
-	"cc": Color(0.9, 0.94, 1.0),
-	"depla": Color(1.0, 0.9, 0.95),
-	"ru": Color(1.0, 0.95, 0.82),
-	"predio": Color(0.85, 0.95, 1.0),
-	"medicina": Color(0.88, 1.0, 0.9),
-	"biblioteca": Color(1.0, 0.96, 0.86),
+	"professor": Color(0.75, 0.85, 1.0),
+	"guardiao": Color(0.8, 0.45, 0.4),
+	"vigia": Color(0.72, 0.72, 0.75),
+	"porteiro": Color(0.9, 0.78, 0.6),
+	"motorista": Color(1.0, 0.92, 0.6),
+	"locutor": Color(1.0, 0.8, 0.9),
+	"estudante": Color(0.8, 1.0, 0.85),
+	"estudante_b": Color(0.85, 0.9, 1.0),
+	"morador": Color(0.9, 1.0, 0.9),
 }
 
 # NPCs do Town: id -> [posição, sprite]
 const TOWN_NPCS := {
-	"faisca": [Vector2(2680, 1352), "faisca"],
-	"rival_quadra": [Vector2(984, 1448), "rival"],
-	"treinador_quadra": [Vector2(1016, 1448), "treinador"],
+	"faisca": [Vector2(3528, 2248), "faisca"],
+	"rival_quadra": [Vector2(2312, 2296), "rival"],
+	"treinador_quadra": [Vector2(2344, 2296), "treinador"],
+	# Rival e guardiões da estrada (depois do ginásio 3)
+	"rival_estrada": [Vector2(88, 888), "rival"],
+	"guardiao_1": [Vector2(328, 536), "guardiao"],
+	"guardiao_2": [Vector2(968, 536), "guardiao"],
+	"guardiao_3": [Vector2(1368, 520), "guardiao"],
+	# Missões opcionais e moradores
+	"locutor": [Vector2(248, 1640), "locutor"],
+	"morador": [Vector2(424, 1640), "morador"],
+	"motorista": [Vector2(2424, 2024), "motorista"],
+	"vigia": [Vector2(1832, 2264), "vigia"],
+	"porteiro": [Vector2(1688, 2632), "porteiro"],
+	"estudante1": [Vector2(2088, 1720), "estudante"],
+	"estudante2": [Vector2(2024, 1720), "estudante_b"],
 }
-# NPCs de cada interior
+# Nome de quem fala, por NPC
+const NPC_NAMES := {
+	"prof_escape": "Professora", "prof_ou": "Professor", "prof_grupo": "Professora",
+	"rival_estrada": "Rival", "guardiao_1": "Guardião", "guardiao_2": "Guardião", "guardiao_3": "Guardião",
+	"locutor": "Locutora", "morador": "Morador", "motorista": "Motorista", "vigia": "Vigia",
+	"porteiro": "Porteiro", "estudante1": "Estudante", "estudante2": "Estudante",
+}
+const MAPA := preload("res://MapaTelas.gd")
+# NPCs de cada interior (salas em Interiores/<id>.tscn, 20x11 tiles; porta embaixo, no meio)
 const INTERIOR_NPCS := {
-	"cc": {"vo_chico": [Vector2(96, 112), "chico"]},
-	"depla": {"vo_rita": [Vector2(96, 112), "rita"]},
-	"ru": {"rival_ru": [Vector2(96, 112), "rival"], "treinador_ru": [Vector2(128, 112), "treinador"]},
-	"predio": {"rival_predio": [Vector2(96, 112), "rival"], "treinador_predio": [Vector2(128, 112), "treinador"]},
+	"cc": {"vo_chico": [Vector2(144, 48), "chico"]},
+	"depla": {"vo_rita": [Vector2(144, 64), "rita"]},
+	"ru": {"rival_ru": [Vector2(128, 64), "rival"], "treinador_ru": [Vector2(176, 64), "treinador"]},
+	"predio": {"rival_predio": [Vector2(128, 64), "rival"], "treinador_predio": [Vector2(176, 64), "treinador"]},
 	"medicina": {
-		"vilao": [Vector2(96, 112), "vilao"],
-		"avo_chico_fim": [Vector2(64, 112), "chico"],
-		"avo_rita_fim": [Vector2(128, 112), "rita"],
+		"vilao": [Vector2(144, 64), "vilao"],
+		"avo_chico_fim": [Vector2(112, 80), "chico"],
+		"avo_rita_fim": [Vector2(192, 80), "rita"],
 	},
-	"biblioteca": {"bibliotecaria": [Vector2(96, 80), "bibliotecaria"]},
+	"biblioteca": {"bibliotecaria": [Vector2(160, 32), "bibliotecaria"]},
+	# Trilha dos Laboratórios
+	"lab_escape": {"prof_escape": [Vector2(144, 48), "professor"]},
+	"lab_ou": {"prof_ou": [Vector2(144, 48), "professor"]},
+	"lab_grupo": {"prof_grupo": [Vector2(144, 48), "professor"]},
 }
-
-# Estantes da biblioteca (canto superior esquerdo, 2 tiles de largura), na ordem
-# de data/biblioteca.json. Duas fileiras com passagens entre as estantes; a coluna
-# da porta (x = 80) fica livre na fileira de baixo.
-# A fileira de cima fica em y = 112 para a de baixo não cobrir quem lê a de cima,
-# e a última estante dela, em x = 176, para não encostar na mesa.
-const SHELF_POS := [
-	Vector2(16, 112), Vector2(64, 112), Vector2(112, 112), Vector2(176, 112),
-	Vector2(16, 176), Vector2(112, 176), Vector2(144, 176), Vector2(176, 176),
-]
 
 var busy := false
 var _npcs: Dictionary = {}
 var _shelves: Array = []   # [Rect2 global, dados da estante]
 var _library: Array = []
+var _missoes: Dictionary = {}   # data/missoes.json: trilha, missões e dicas
+var _last_screen := ""
 var _blocked_until := 0
 var _faisca_tex: Texture2D
 
@@ -77,6 +99,9 @@ func _ready() -> void:
 	GameState.changed.connect(_refresh_npcs)
 	GameState.battle_finished.connect(_on_battle_finished)
 	_faisca_tex = _make_sparkle()
+	var mis = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))
+	if mis is Dictionary:
+		_missoes = mis
 	var lib = JSON.parse_string(FileAccess.get_file_as_string("res://data/biblioteca.json"))
 	if lib is Dictionary:
 		_library = lib.get("estantes", [])
@@ -101,7 +126,7 @@ func on_map_loaded(map: Node, entered_by_door := false) -> void:
 		_add_town_doors(holder)
 		for id in TOWN_NPCS:
 			_add_npc(holder, id, TOWN_NPCS[id][0], TOWN_NPCS[id][1])
-	elif map.scene_file_path == GameState.MAP_INTERIOR:
+	elif GameState.is_interior(map.scene_file_path):
 		var iid := GameState.current_interior
 		var cfg: Dictionary = GameState.INTERIORS.get(iid, GameState.INTERIORS.cc)
 		for door in holder.get_children():
@@ -109,56 +134,16 @@ func on_map_loaded(map: Node, entered_by_door := false) -> void:
 				door.next_scene_path = GameState.MAP_TOWN
 				door.spawn_location = cfg.exit
 				door.spawn_direction = Vector2(0, 1)
-		var floor_tex := map.get_node_or_null("TextureRect")
-		if floor_tex:
-			floor_tex.modulate = INTERIOR_TINT.get(iid, Color.WHITE)
 		var list: Dictionary = INTERIOR_NPCS.get(iid, {})
 		for id in list:
 			_add_npc(holder, id, list[id][0], list[id][1])
-		if iid == "biblioteca":
-			_add_shelves(holder)
+		_find_shelves(holder)
 		if entered_by_door:
 			DialogueBox.toast(cfg.name)
 			_on_enter_interior.call_deferred(iid)
 	_refresh_npcs()
 
-# O RU (montado com peças de sprite) não tinha colisão: a jogadora atravessava
-# o prédio. Paredes em volta, com a porta livre.
-const RU_WALLS := [
-	Rect2(-1672, 670, 272, 122),   # bloco do telhado até a linha da porta
-	Rect2(-1672, 792, 128, 16),    # fachada à esquerda da porta
-	Rect2(-1528, 792, 128, 16),    # fachada à direita da porta
-]
-
-# Bordas abertas do mapa: a estrada do pórtico (e dois outros trechos) levava
-# para fora do mapa, no vazio sem colisão. Barreiras invisíveis do lado de fora.
-const GATE_WALLS := [
-	Rect2(-232, 2216, 336, 32),    # fim do mapa, abaixo do pórtico
-	Rect2(-107, 2160, 26, 56),     # pilar esquerdo
-	Rect2(-47, 2160, 26, 56),      # pilar direito
-	# Outras bordas do mapa sem árvores nem colisão (achadas pela busca de caminhos):
-	Rect2(3624, 920, 32, 384),     # fim da estrada a leste, perto do campo
-	Rect2(-24, -1256, 32, 192),    # trecho da borda norte
-]
-
-func _add_walls(holder: Node, rects: Array, wall_name := "Paredes") -> void:
-	var body := StaticBody2D.new()
-	body.name = wall_name
-	body.collision_layer = 2
-	body.collision_mask = 0
-	for r in rects:
-		var cs := CollisionShape2D.new()
-		var shape := RectangleShape2D.new()
-		shape.size = r.size
-		cs.shape = shape
-		cs.position = r.position + r.size / 2.0
-		body.add_child(cs)
-	holder.add_child(body)
-	body.global_position = Vector2.ZERO
-
 func _add_town_doors(holder: Node) -> void:
-	_add_walls(holder, RU_WALLS, "ParedesRU")
-	_add_walls(holder, GATE_WALLS, "ParedesPortico")
 	for iid in GameState.INTERIORS:
 		var rects: Array = GameState.INTERIORS[iid].doors
 		for i in rects.size():
@@ -167,8 +152,8 @@ func _add_town_doors(holder: Node) -> void:
 			door.name = "Porta_%s_%d" % [iid, i]
 			door.interior_id = iid
 			door.is_invisible = true
-			door.next_scene_path = GameState.MAP_INTERIOR
-			door.spawn_location = INTERIOR_SPAWN
+			door.next_scene_path = GameState.interior_scene(iid)
+			door.spawn_location = GameState.INTERIOR_SPAWN
 			door.spawn_direction = Vector2(0, -1)
 			holder.add_child(door)
 			# A área cobre a porta desenhada inteira (forma própria por porta).
@@ -180,28 +165,13 @@ func _add_town_doors(holder: Node) -> void:
 			# Coordenadas globais: o Node2D do Town tem deslocamento próprio.
 			door.global_position = r.position
 
-func _add_shelves(holder: Node) -> void:
-	for i in mini(SHELF_POS.size(), _library.size()):
-		var pos: Vector2 = SHELF_POS[i]
-		var body := StaticBody2D.new()
-		body.name = "Estante_" + str(_library[i].id)
-		body.collision_layer = 2
-		body.collision_mask = 0
-		var sprite := Sprite2D.new()
-		sprite.texture = SHELF_TEX
-		sprite.centered = false
-		# Base da estante alinhada com o fim do tile; o resto sobe como um móvel alto.
-		sprite.offset = Vector2(-1, 16 - SHELF_TEX.get_height())
-		body.add_child(sprite)
-		var cs := CollisionShape2D.new()
-		var rect := RectangleShape2D.new()
-		rect.size = Vector2(32, 16)
-		cs.shape = rect
-		cs.position = Vector2(16, 8)
-		body.add_child(cs)
-		holder.add_child(body)
-		body.global_position = pos
-		_shelves.append([Rect2(pos, Vector2(32, 16)), _library[i]])
+# Estantes da biblioteca: já estão na cena (Estante_0, Estante_1...), na ordem
+# de data/biblioteca.json; lê-se de frente para a estante (pé de 2x1 tiles).
+func _find_shelves(holder: Node) -> void:
+	for i in _library.size():
+		var body := holder.get_node_or_null("Estante_%d" % i) as Node2D
+		if body:
+			_shelves.append([Rect2(body.global_position, Vector2(32, 16)), _library[i]])
 
 func _add_npc(holder: Node, id: String, pos: Vector2, kind: String) -> void:
 	var npc := Node2D.new()
@@ -228,6 +198,10 @@ func _npc_visible(id: String) -> bool:
 			return s < GameState.Step.FINISHED
 		"avo_chico_fim", "avo_rita_fim":
 			return s >= GameState.Step.FINISHED
+		"rival_estrada":
+			return s == GameState.Step.GYM3 and GameState.labs_done() and not GameState.flag("rival_estrada")
+		"guardiao_1", "guardiao_2", "guardiao_3":
+			return s == GameState.Step.GYM3 and GameState.flag("rival_estrada") and not GameState.flag(id)
 	return true
 
 func _refresh_npcs() -> void:
@@ -304,13 +278,17 @@ func _on_battle_finished(_id: String, won: bool) -> void:
 	await _run_text("Dica", LIBRARY_TIP)
 
 func _physics_process(_delta: float) -> void:
-	if GameState.flag("viu_biblioteca") or GameState.current_interior != "":
+	if GameState.current_interior != "":
+		_last_screen = ""
 		return
 	var player = get_tree().get_first_node_in_group("player")
 	if player == null or not player.is_inside_tree():
 		return
 	var manager := get_node_or_null("/root/SceneManager")
-	if manager == null or not manager.has_method("current_map_path"):
+	if manager == null or not manager.has_method("current_map_path") or manager.current_map_path() != GameState.MAP_TOWN:
+		return
+	_check_screen_events(player)
+	if GameState.flag("viu_biblioteca"):
 		return
 	var door: Vector2 = GameState.INTERIORS.biblioteca.exit
 	if player.global_position.distance_to(door) <= 48 and manager.current_map_path() == GameState.MAP_TOWN:
@@ -351,6 +329,17 @@ func _run(id: String) -> void:
 			await _final()
 		"avo_chico_fim", "avo_rita_fim":
 			await _say(_name_of(id), "Estamos muito orgulhosos de você, minha filha. O campus está seguro!")
+		"prof_escape", "prof_ou", "prof_grupo":
+			await _lab(id)
+		"rival_estrada":
+			await _rival_estrada()
+		"guardiao_1", "guardiao_2", "guardiao_3":
+			await _guardiao(int(id.right(1)))
+		"locutor", "motorista", "vigia", "porteiro":
+			await _mission(id)
+		"morador", "estudante1", "estudante2":
+			for line in _missoes.get("tips", {}).get(id, []):
+				await _say(NPC_NAMES[id], line)
 		"bibliotecaria":
 			await _say("Bibliotecária", "Bem-vinda à Biblioteca Central! Cada estante ensina um conteúdo de regex.")
 			await _say("Bibliotecária", "Cada estante guarda um livro. Fique de frente para ela e aperte ENTER para ler. Comece pela primeira, aqui à esquerda: O que é uma regex.")
@@ -397,26 +386,29 @@ func _study(shelf: Dictionary) -> void:
 			break
 	_finish()
 
-func _exercises(shelf: Dictionary, exercises: Array) -> void:
+# Exercícios de múltipla escolha (livros, trilha e missões). Retorna os acertos.
+func _exercises(shelf: Dictionary, exercises: Array, prefix := "biblioteca") -> int:
 	var right := 0
 	for i in exercises.size():
 		var ex: Dictionary = exercises[i]
 		var started := Time.get_ticks_msec()
 		var pick := await DialogueBox.choose("Exercício %d de %d" % [i + 1, exercises.size()], _question(ex), ex.options)
 		if pick < 0:
-			return
+			return right
 		var ok: bool = pick == int(ex.answer)
 		if ok:
 			right += 1
-		_log_study(shelf, i, ex, str(ex.options[pick]), ok, (Time.get_ticks_msec() - started) / 1000.0)
+		_log_study(shelf, i, ex, str(ex.options[pick]), ok, (Time.get_ticks_msec() - started) / 1000.0, prefix)
 		var head: String = "Isso mesmo! " if ok else "Ainda não: a resposta é %s. " % ex.options[int(ex.answer)]
 		await _say("Exercício %d de %d" % [i + 1, exercises.size()], head + ex.why)
 	var end := "Você acertou %d de %d." % [right, exercises.size()]
-	if right == exercises.size():
-		end += " Excelente, este conteúdo está dominado!"
-	else:
-		end += " Releia o livro e tente de novo quando quiser."
+	if prefix == "biblioteca":
+		if right == exercises.size():
+			end += " Excelente, este conteúdo está dominado!"
+		else:
+			end += " Releia o livro e tente de novo quando quiser."
 	await _say(shelf.title, end)
+	return right
 
 func _question(ex: Dictionary) -> String:
 	if ex.has("question"):
@@ -430,11 +422,11 @@ func _question(ex: Dictionary) -> String:
 		return "Qual texto casa por inteiro com  %s ?" % ex.pattern
 	return "Em qual linha a busca por  %s  encontra algo?" % ex.pattern
 
-func _log_study(shelf: Dictionary, i: int, ex: Dictionary, answer: String, ok: bool, seconds: float) -> void:
+func _log_study(shelf: Dictionary, i: int, ex: Dictionary, answer: String, ok: bool, seconds: float, prefix := "biblioteca") -> void:
 	var data := {
-		"battle_id": "biblioteca_%s_%d" % [shelf.id, i + 1],
-		"kind": "estudo",
-		"group": shelf.group,
+		"battle_id": "%s_%s_%d" % [prefix, shelf.id, i + 1],
+		"kind": "estudo" if prefix == "biblioteca" else prefix,
+		"group": shelf.get("group", shelf.get("reward", "outros")),
 		"level": "",
 	}
 	if ex.kind == "regex":
@@ -600,9 +592,8 @@ func _gym_predio() -> void:
 	await _say("Treinador", "Parabéns, Mini me! Você conquistou todos os ginásios. A batalha final reunirá todo o poder dos padrões que você enfrentou. Dê o seu melhor!")
 	await _say("", "Ao caminhar para a saída, seus avós aparecem...")
 	await _say("Vô Chico", "Parabéns, minha filha, você já tem nos dado muito orgulho! Nosso legado está vivo em você!")
-	await _say("Vó Rita", "Para a batalha final, leve também os últimos símbolos: \\ (escape), | (ou) e ( ) (grupo). Veja no Grimório.")
-	GameState.unlock("outros", [])
-	await _say("Vó Rita", "Agora vá ao Bloco de Medicina e vença sua batalha final. Acreditamos em você!")
+	await _say("Vó Rita", "Para a batalha final você vai precisar dos últimos símbolos: \\ (escape), | (ou) e ( ) (grupo).")
+	await _say("Vó Rita", "Quem ensina são os professores da Trilha dos Laboratórios, a oeste do campus. Depois, siga pela estrada oeste e pela estrada norte até o Bloco de Medicina. Acreditamos em você!")
 	GameState.advance_to(S.GYM3)
 
 func _final() -> void:
@@ -614,7 +605,7 @@ func _final() -> void:
 		GameState.set_flag("vilao_intro")
 	else:
 		await _say("Vilão", "Voltou para falhar de novo?")
-	if not await _battles(["final_1", "final_2", "final_3"]):
+	if not await _battles(["final_vilao"]):
 		await _say("Vilão", "HAHAHA! Fale comigo quando tiver coragem de novo.")
 		return
 	await _say("Vilão", "Nãaaao... como você conseguiu me derrotar? Eu dominava cada padrão, cada linha, cada repetição! Você pode ter ganhado hoje, mas quem sabe no futuro...")
@@ -627,12 +618,151 @@ func _final() -> void:
 	await _say("", "FIM\nObrigado por jogar RegexMon! Você pode continuar treinando na grama alta.")
 
 # ---------------------------------------------------------------
+# Trilha dos Laboratórios, rival da estrada oeste e guardiões da estrada norte
+# (depois do ginásio 3, antes da Medicina)
+# ---------------------------------------------------------------
+
+func _find(section: String, npc: String) -> Dictionary:
+	for item in _missoes.get(section, []):
+		if item.npc == npc:
+			return item
+	return {}
+
+func _lab(npc: String) -> void:
+	var lab := _find("labs", npc)
+	var who: String = NPC_NAMES[npc]
+	if GameState.flag("lab_" + lab.id):
+		await _say(who, "Você já domina o símbolo %s. Siga a trilha!" % lab.symbol)
+		return
+	if GameState.step < GameState.Step.GYM3:
+		await _say(who, "O laboratório está fechado para pesquisa. Volte depois de vencer os três ginásios!")
+		return
+	for line in lab.lines:
+		await _say(who, line)
+	var exercises: Array = lab.exercises
+	while true:
+		var right := await _exercises(lab, exercises, "trilha")
+		if right == exercises.size():
+			break
+		var pick := await DialogueBox.choose(who, "Quase! Quer tentar de novo agora?", ["Tentar de novo", "Depois"])
+		if pick != 0:
+			return
+	GameState.set_flag("lab_" + lab.id)
+	if GameState.labs_done():
+		GameState.unlock("outros", [])
+	_refresh_npcs()
+	await _say(who, lab.done)
+
+func _rival_estrada() -> void:
+	if GameState.flag("rival_estrada"):
+		return
+	await _say("Rival", "Mini me! Sabia que você passaria por aqui. Antes da batalha final, quero ver se você ainda lembra de tudo!")
+	if not await _battle("rival_revisao"):
+		await _say("Rival", "Ainda não deu! Treine mais um pouco e me enfrente de novo.")
+		return
+	GameState.set_flag("rival_estrada")
+	_refresh_npcs()
+	await _say("Rival", "Tá bom, tá bom... você está pronta. Mas cuidado: o vilão pôs três guardiões na estrada norte.")
+
+const GUARDIAN_LINES := [
+	"Alto! O vilão mandou proteger esta estrada. Só passa quem vencer meu Regexmon!",
+	"Você venceu o primeiro guardião? Comigo vai ser diferente!",
+	"Sou o último guardião antes da Medicina. Mostre tudo o que aprendeu!",
+]
+
+func _guardiao(n: int) -> void:
+	var id := "guardiao_%d" % n
+	if GameState.flag(id):
+		return
+	await _say("Guardião", GUARDIAN_LINES[n - 1])
+	if not await _battle("final_%d" % n):
+		await _say("Guardião", "Esta estrada continua bloqueada. Volte quando estiver pronta!")
+		return
+	GameState.set_flag(id)
+	_refresh_npcs()
+	if n < 3:
+		await _say("Guardião", "Argh... pode passar. Mas ainda há outros guardiões pela frente!")
+	else:
+		await _say("Guardião", "Você venceu todos nós... A Medicina está logo ali, ao norte. O vilão te espera.")
+
+# Eventos ao entrar numa tela (rival e guardiões vêm ao encontro da jogadora).
+func _check_screen_events(player: Node) -> void:
+	var code: String = MAPA.code_of(player.global_position)
+	if code == _last_screen:
+		return
+	if busy or DialogueBox.active or player.is_moving or player.stop_input:
+		return
+	_last_screen = code
+	if GameState.step != GameState.Step.GYM3:
+		return
+	var event := ""
+	if code == "C1" and GameState.labs_done() and not GameState.flag("rival_estrada"):
+		event = "rival_estrada"
+	for n in [1, 2, 3]:
+		if code == "B%d" % n and GameState.flag("rival_estrada") and not GameState.flag("guardiao_%d" % n) \
+				and (n == 1 or GameState.flag("guardiao_%d" % (n - 1))):
+			event = "guardiao_%d" % n
+	if event != "":
+		busy = true
+		await _run(event)
+
+# ---------------------------------------------------------------
+# Missões opcionais: exercícios curtos que dão experiência de domínio
+# (2 pontos na primeira vez; são repetíveis, e cada repetição certa dá 1)
+# ---------------------------------------------------------------
+
+func _mission(npc: String) -> void:
+	var m := _find("missions", npc)
+	var who: String = NPC_NAMES[npc]
+	var again: bool = GameState.flag("missao_" + m.id)
+	if again:
+		# Repetível: praticar de novo dá 1 ponto de experiência (a primeira vez, 2).
+		if await DialogueBox.choose(who, "Obrigado de novo, Mini me! Quer praticar mais uma vez?", ["Praticar", "Agora não"]) != 0:
+			return
+		var right_again := await _exercises(m, m.exercises, "missao")
+		if right_again < m.exercises.size():
+			await _say(who, "Quase! Volte para tentar de novo quando quiser.")
+			return
+		var up_again := GameState.add_mastery(m.reward, "attack", true)
+		GameState.save_game()
+		var prize_again := "Você ganhou mais experiência em %s!" % GameState.GROUP_NAMES[m.reward]
+		if up_again > 0:
+			prize_again += " %s subiu para Lv %d!" % [GameState.GROUP_NAMES[m.reward], up_again]
+		await _say("", prize_again)
+		return
+	if not GameState.unlocked.has(m.requires):
+		await _say(who, m.locked)
+		return
+	for line in m.intro:
+		await _say(who, line)
+	if await DialogueBox.choose(who, "Vamos lá?", ["Ajudar", "Agora não"]) != 0:
+		await _say(who, "Tudo bem, volte quando quiser.")
+		return
+	var right := await _exercises(m, m.exercises, "missao")
+	if right < m.exercises.size():
+		await _say(who, "Ainda não... Volte e tente de novo quando quiser!")
+		return
+	GameState.set_flag("missao_" + m.id)
+	var up := GameState.add_mastery(m.reward, "defense", true)
+	GameState.save_game()
+	await _say(who, m.done)
+	var prize := "Você ganhou experiência em %s!" % GameState.GROUP_NAMES[m.reward]
+	if up > 0:
+		prize += " %s subiu para Lv %d!" % [GameState.GROUP_NAMES[m.reward], up]
+	await _say("", prize)
+
+# ---------------------------------------------------------------
 # Menu
 # ---------------------------------------------------------------
 
 func show_grimorio() -> void:
 	busy = true
 	await Grimorio.open()
+	_finish()
+
+func show_map() -> void:
+	busy = true
+	await MapaCampus.open()
 	_finish()
 
 func show_objective() -> void:

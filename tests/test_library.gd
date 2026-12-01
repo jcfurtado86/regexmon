@@ -34,13 +34,14 @@ func _run():
 	await shot("1_sala")
 
 	print("== Estantes bloqueiam a passagem")
-	await teleport(Vector2(80, 192), Vector2(0, -1))
+	# Coluna 2, embaixo da Estante_4 (pé na fileira 6): para na fileira 7.
+	await teleport(Vector2(32, 144), Vector2(0, -1))
 	await walk("ui_up", 1.5)
 	await create_timer(0.4).timeout
-	check(player().global_position == Vector2(80, 128), "para embaixo da estante (y=128): %s" % player().global_position)
+	check(player().global_position == Vector2(32, 112), "para embaixo da estante (y=112): %s" % player().global_position)
 
 	print("== Bibliotecária")
-	await talk_at(Vector2(96, 80))
+	await talk_at(root.get_node("Story").INTERIOR_NPCS.biblioteca.bibliotecaria[0])
 	await create_timer(0.3).timeout
 	check(DB.active, "bibliotecária fala")
 	await shot("2_bibliotecaria")
@@ -50,7 +51,7 @@ func _run():
 	var St = root.get_node("Story")
 
 	print("== Estante 1 (introdução): livro, virar páginas, fechar com ESC")
-	await teleport(Vector2(16, 128), Vector2(0, -1))
+	await teleport(Vector2(16, 48), Vector2(0, -1))   # embaixo da Estante_0
 	await press("z")
 	await create_timer(0.4).timeout
 	check(BR.active, "estante abre o livro")
@@ -73,7 +74,7 @@ func _run():
 
 	print("== Estante 2 (ponto e lista): leitura completa e exercícios")
 	var shelf: Dictionary = St._library[1]
-	await teleport(Vector2(64, 128), Vector2(0, -1))
+	await teleport(Vector2(48, 48), Vector2(0, -1))   # embaixo da Estante_1
 	await press("z")
 	await create_timer(0.4).timeout
 	var pages := 0
@@ -114,7 +115,7 @@ func _run():
 	check(csv.contains("estudo,rep,,defesa,[a-z][0-9]"), "exercício de regex registrado como defesa")
 
 	print("== Última estante (fileira de baixo)")
-	await teleport(Vector2(176, 192), Vector2(0, -1))
+	await teleport(Vector2(240, 112), Vector2(0, -1))   # embaixo da Estante_7
 	await press("z")
 	await create_timer(0.4).timeout
 	check(BR.active and BR._title.text == "Escape, ou e grupo", "última estante: " + BR._title.text)

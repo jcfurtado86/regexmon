@@ -123,16 +123,13 @@ func process_player_input():
 		anim_tree.set("parameters/Idle/blend_position", input_direction)
 		anim_tree.set("parameters/Turn/blend_position", input_direction)
 	
-		var teste = need_to_turn()
-		if teste and player_state != PlayerState.WALKING:
-			player_state = PlayerState.TURNING
-			_turn_started_ms = Time.get_ticks_msec()
-			anim_state.travel("Turn")
-		else:
-			player_state = PlayerState.WALKING
-			anim_state.travel("Walk")
-			initial_position = position
-			is_moving = true
+		# Como no Zelda de Game Boy: vira e anda no mesmo toque (sem o toque só
+		# para virar). Um passo é sempre um tile; segurando, continua andando.
+		need_to_turn()
+		player_state = PlayerState.WALKING
+		anim_state.travel("Walk")
+		initial_position = position
+		is_moving = true
 	else:
 		player_state = PlayerState.IDLE
 		anim_state.travel("Idle")

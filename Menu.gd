@@ -1,15 +1,14 @@
 extends CanvasLayer
-# Menu do overworld (ESC): Grimório, Missão, Salvar, Tela inicial, Sair.
+# Menu do overworld (ESC): Grimório, Mapa, Missão, Salvar, Tela inicial, Sair.
 
-const RegexmonPartyScreen = preload("res://RegexmonPartyScreen.tscn")
-
-const OPTIONS := ["GRIMÓRIO", "MISSÃO", "SALVAR", "TELA INICIAL", "SAIR"]
+const OPTIONS := ["GRIMÓRIO", "MAPA", "MISSÃO", "SALVAR", "TELA INICIAL", "SAIR"]
+const TITLE_OPTION := 4   # "TELA INICIAL" (pede confirmação)
 
 @onready var select_arrow = $Control/NinePatchRect/TextureRect
 @onready var menu = $Control
 @onready var labels: Array = $Control/NinePatchRect/VBoxContainer.get_children()
 
-enum ScreenLoaded {NOTHING, JUST_MENU, PARTY_SCREEN}
+enum ScreenLoaded {NOTHING, JUST_MENU}
 var screen_loaded = ScreenLoaded.NOTHING
 var selected_option: int = 0
 var confirm_new_game := false
@@ -25,17 +24,6 @@ func _ready():
 			labels[i].text = OPTIONS[i]
 	move_arrow()
 
-func load_party_screen():
-	menu.visible = false
-	screen_loaded = ScreenLoaded.PARTY_SCREEN
-	var party_screen = RegexmonPartyScreen.instantiate()
-	add_child(party_screen)
-
-func unload_party_screen():
-	menu.visible = true
-	screen_loaded = ScreenLoaded.JUST_MENU
-	remove_child($RegexmonPartyScreen)
-
 func _close(player) -> void:
 	menu.visible = false
 	screen_loaded = ScreenLoaded.NOTHING
@@ -45,7 +33,7 @@ func _close(player) -> void:
 
 func _reset_new_game_label() -> void:
 	confirm_new_game = false
-	labels[3].text = OPTIONS[3]
+	labels[TITLE_OPTION].text = OPTIONS[TITLE_OPTION]
 
 func _unhandled_input(event):
 	var player = get_tree().get_first_node_in_group("player")
@@ -76,11 +64,6 @@ func _unhandled_input(event):
 			elif event.is_action_pressed("z"):
 				_choose(player)
 
-		ScreenLoaded.PARTY_SCREEN:
-			if event.is_action_pressed("menu"):
-				if get_parent().has_method("transition_exit_party_screen"):
-					get_parent().transition_exit_party_screen()
-
 func _choose(player) -> void:
 	match selected_option:
 		0:
@@ -88,15 +71,18 @@ func _choose(player) -> void:
 			Story.show_grimorio()
 		1:
 			_close(player)
-			Story.show_objective()
+			Story.show_map()
 		2:
+			_close(player)
+			Story.show_objective()
+		3:
 			GameState.save_game()
 			_close(player)
 			DialogueBox.toast("Jogo salvo!")
-		3:
+		4:
 			# Salva e volta à tela inicial (de lá dá para continuar ou começar de novo).
 			GameState.save_game()
 			_close(player)
 			get_parent().show_title()
-		4:
+		5:
 			_close(player)

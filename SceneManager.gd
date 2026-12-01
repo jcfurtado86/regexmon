@@ -15,7 +15,7 @@ var battle_transition_pending := false
 
 const TITLE_SCRIPT := preload("res://TitleScreen.gd")
 # Onde a câmera passeia atrás da tela de título (frente do Bloco de CC).
-const TITLE_VIEW := Vector2(3144, 936)
+const TITLE_VIEW := Vector2(3528, 2056)
 
 var _title: CanvasLayer
 var _title_tween: Tween
@@ -122,14 +122,6 @@ func transition_exit_battle(overworld_path, spawn_location, spawn_direction):
 	transition_type = TransitionType.RETURN_FROM_BATTLE
 	$ScreenTransition/AnimationPlayer.play("FadeToBlack")
 
-func transition_to_party_screen():
-	$ScreenTransition/AnimationPlayer.play("FadeToBlack")
-	transition_type = TransitionType.PARTY_SCREEN
-
-func transition_exit_party_screen():
-	$ScreenTransition/AnimationPlayer.play("FadeToBlack")
-	transition_type = TransitionType.MENU_ONLY
-
 func transition_to_scene(new_scene : String, spawn_location, spawn_direction):
 	next_scene = new_scene
 	player_location = spawn_location
@@ -144,10 +136,6 @@ func finished_fading():
 	match transition_type:
 		TransitionType.NEW_SCENE:
 			change_scene_and_spawn_player(next_scene, player_location, player_direction, true)
-		TransitionType.PARTY_SCREEN:
-			$Menu.load_party_screen()
-		TransitionType.MENU_ONLY:
-			$Menu.unload_party_screen()
 		TransitionType.BATTLE:
 			var new_battle_scene = load(next_scene).instantiate()
 			if new_battle_scene.has_method("setup_enemy"):

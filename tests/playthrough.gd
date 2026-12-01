@@ -62,6 +62,10 @@ func pump(cond: Callable, max_iter := 600, wrong := false) -> bool:
 					await key(KEY_F10)
 				await press("z")
 				continue
+		var DBc = root.get_node("DialogueBox")
+		if DBc._choosing:
+			for k in quiz_answer(DBc._choice_options):
+				await press("ui_down")
 		await press("z")
 	return cond.call()
 
@@ -88,12 +92,26 @@ func enter_building(iid: String) -> bool:
 	var cfg: Dictionary = GS.INTERIORS[iid]
 	await teleport(cfg.exit, Vector2(0, -1))
 	await walk("ui_up", 0.35)
-	return await wait_map(GS.MAP_INTERIOR) and GS.current_interior == iid
+	return await wait_map(GS.interior_scene(iid)) and GS.current_interior == iid
 
 func leave_building() -> bool:
-	await teleport(Vector2(80, 192), Vector2(0, 1))
+	await teleport(GS.INTERIOR_SPAWN, Vector2(0, 1))
 	await walk("ui_down", 0.35)
 	return await wait_map(GS.MAP_TOWN)
+
+func St() -> Node:
+	return root.get_node("Story")
+
+var _answers := {}   # opções de exercício -> índice da resposta certa (livros, trilha, missões)
+
+func quiz_answer(options: Array) -> int:
+	if _answers.is_empty():
+		var lib = JSON.parse_string(FileAccess.get_file_as_string("res://data/biblioteca.json"))
+		var mis = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))
+		for item in lib.estantes + mis.labs + mis.missions:
+			for ex in item.exercises:
+				_answers[str(ex.options)] = int(ex.answer)
+	return _answers.get(str(options), 0)
 
 func talk_at(npc_tile: Vector2) -> void:
 	await teleport(npc_tile + Vector2(0, 16), Vector2(0, -1))
@@ -143,7 +161,7 @@ func _run():
 	check(player().global_position == GS.INTERIORS.cc.exit, "reaparece na porta do CC")
 
 	print("== Luz no campo")
-	await talk_at(Vector2(2680, 1352))
+	await talk_at(St().TOWN_NPCS.faisca[0])
 	await pump(func(): return GS.step == S.GOT_REP and idle())
 	check(GS.unlocked.has("rep"), "representantes liberados")
 
@@ -152,33 +170,33 @@ func _run():
 
 	print("== DEPLA e Vó Rita (treino)")
 	check(await enter_building("depla"), "entra no DEPLA")
-	await talk_at(Vector2(96, 112))
+	await talk_at(St().INTERIOR_NPCS.depla.vo_rita[0])
 	await pump(func(): return GS.step == S.TRAINED and idle())
 	check(GS.completed.has("treino"), "batalha de treino vencida")
 	check(GS.pending_grass.size() == 2, "2 encontros roteirizados de lista na grama")
 	check(await leave_building(), "sai do DEPLA")
 
 	print("== Rival exige treino na grama")
-	await talk_at(Vector2(984, 1448))
+	await talk_at(St().TOWN_NPCS.rival_quadra[0])
 	await pump(func(): return idle())
 	check(GS.step == S.TRAINED, "rival recusa antes do treino")
 	await grass_battles()
 
 	print("== Derrota na Quadra (3 erros)")
-	await talk_at(Vector2(984, 1448))
+	await talk_at(St().TOWN_NPCS.rival_quadra[0])
 	await pump(func(): return map().name == "BattleScene", 30)
 	await pump(func(): return idle(), 100, true)
 	check(GS.step == S.TRAINED and not GS.completed.has("ginasio1_1"), "derrota não avança a história")
 
 	print("== Ginásio 1 (Quadra)")
-	await talk_at(Vector2(984, 1448))
+	await talk_at(St().TOWN_NPCS.rival_quadra[0])
 	await pump(func(): return GS.step == S.GYM1 and idle())
 	check(GS.unlocked.has("quant"), "quantificadores liberados")
 	await grass_battles()
 
 	print("== Ginásio 2 (RU)")
 	check(await enter_building("ru"), "entra no RU")
-	await talk_at(Vector2(96, 112))
+	await talk_at(St().INTERIOR_NPCS.ru.rival_ru[0])
 	await pump(func(): return GS.step == S.GYM2 and idle())
 	check(GS.unlocked.has("anchor"), "âncoras liberadas")
 	check(await leave_building(), "sai do RU")
@@ -186,14 +204,40 @@ func _run():
 
 	print("== Ginásio 3 (Prédio)")
 	check(await enter_building("predio"), "entra no prédio de Engenharia")
-	await talk_at(Vector2(96, 112))
+	await talk_at(St().INTERIOR_NPCS.predio.rival_predio[0])
 	await pump(func(): return GS.step == S.GYM3 and idle())
-	check(GS.unlocked.has("outros"), "símbolos 'outros' entregues pelos avós")
+	check(not GS.unlocked.has("outros"), "os avós mandam para a Trilha dos Laboratórios")
 	check(await leave_building(), "sai do prédio")
+
+	print("== Medicina fechada antes da trilha")
+	check(GS.can_enter("medicina") != "", "Medicina pede a trilha e os guardiões")
+
+	print("== Trilha dos Laboratórios")
+	for lab in ["escape", "ou", "grupo"]:
+		check(await enter_building("lab_" + lab), "entra no laboratório: " + lab)
+		await talk_at(St().INTERIOR_NPCS["lab_" + lab]["prof_" + lab][0])
+		await pump(func(): return idle())
+		check(await leave_building(), "sai do laboratório: " + lab)
+	check(GS.labs_done(), "três laboratórios concluídos")
+	check(GS.unlocked.has("outros"), "símbolos 'outros' liberados pela trilha")
+
+	print("== Rival na estrada oeste")
+	await teleport(St().TOWN_NPCS.rival_estrada[0] + Vector2(0, 48), Vector2(0, -1))
+	await pump(func(): return GS.flag("rival_estrada") and idle())
+	check(GS.flag("rival_estrada") and GS.completed.has("rival_revisao"), "rival vencido ao entrar na tela")
+
+	print("== Guardiões da estrada norte")
+	for n in [1, 2, 3]:
+		var g: Vector2 = St().TOWN_NPCS["guardiao_%d" % n][0]
+		await teleport(g + (Vector2(48, 0) if n < 3 else Vector2(0, 48)), Vector2(0, -1))
+		await pump(func(): return GS.flag("guardiao_%d" % n) and idle())
+		check(GS.flag("guardiao_%d" % n), "guardião %d vencido" % n)
+	check(GS.trail_done(), "trilha completa")
 
 	print("== Batalha final (Medicina)")
 	check(await enter_building("medicina"), "entra no Bloco de Medicina")
 	await pump(func(): return GS.step == S.FINISHED and idle())
+	check(GS.completed.has("final_vilao"), "vilão vencido")
 	check(GS.step == S.FINISHED, "jogo concluído")
 
 	print("== Save e telemetria")
