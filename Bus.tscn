@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://g80c2frlv3e2" path="res://Assets/Extras/ME_Singles_Vehicles_16x16_Bus_Left_1.png" id="1_p2i1u"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mbyrl"]
-size = Vector2(110, 24)
+size = Vector2(110, 40)
 
 [node name="Bus" type="StaticBody2D"]
 collision_layer = 2
@@ -13,5 +13,5 @@ collision_mask = 0
 texture = ExtResource("1_p2i1u")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 4)
+position = Vector2(0.5, 11)
 shape = SubResource("RectangleShape2D_mbyrl")

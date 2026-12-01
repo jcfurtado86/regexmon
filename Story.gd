@@ -111,9 +111,20 @@ const RU_WALLS := [
 	Rect2(-1528, 792, 128, 16),    # fachada à direita da porta
 ]
 
-func _add_walls(holder: Node, rects: Array) -> void:
+# Bordas abertas do mapa: a estrada do pórtico (e dois outros trechos) levava
+# para fora do mapa, no vazio sem colisão. Barreiras invisíveis do lado de fora.
+const GATE_WALLS := [
+	Rect2(-232, 2216, 336, 32),    # fim do mapa, abaixo do pórtico
+	Rect2(-107, 2160, 26, 56),     # pilar esquerdo
+	Rect2(-47, 2160, 26, 56),      # pilar direito
+	# Outras bordas do mapa sem árvores nem colisão (achadas pela busca de caminhos):
+	Rect2(3624, 920, 32, 384),     # fim da estrada a leste, perto do campo
+	Rect2(-24, -1256, 32, 192),    # trecho da borda norte
+]
+
+func _add_walls(holder: Node, rects: Array, wall_name := "Paredes") -> void:
 	var body := StaticBody2D.new()
-	body.name = "ParedesRU"
+	body.name = wall_name
 	body.collision_layer = 2
 	body.collision_mask = 0
 	for r in rects:
@@ -127,7 +138,8 @@ func _add_walls(holder: Node, rects: Array) -> void:
 	body.global_position = Vector2.ZERO
 
 func _add_town_doors(holder: Node) -> void:
-	_add_walls(holder, RU_WALLS)
+	_add_walls(holder, RU_WALLS, "ParedesRU")
+	_add_walls(holder, GATE_WALLS, "ParedesPortico")
 	for iid in GameState.INTERIORS:
 		var door = DOOR_SCENE.instantiate()
 		door.name = "Porta_" + iid
