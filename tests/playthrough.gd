@@ -102,6 +102,11 @@ func leave_building() -> bool:
 	await walk("ui_down", 0.35)
 	return await wait_map(GS.MAP_TOWN)
 
+# Tile logo em frente a um guarda de saída (rival e guardiões), do lado de dentro da tela.
+func guard_front(id: String) -> Vector2:
+	var g = St()._npcs[id]
+	return g.global_position - g.guard_dir * 16
+
 func St() -> Node:
 	return root.get_node("Story")
 
@@ -239,14 +244,13 @@ func _run():
 	check(GS.unlocked.has("outros"), "símbolos 'outros' liberados pela trilha")
 
 	print("== Rival na estrada oeste")
-	await teleport(St().TOWN_NPCS.rival_estrada[0] + Vector2(0, 48), Vector2(0, -1))
+	await teleport(guard_front("rival_estrada"), Vector2(0, -1))
 	await pump(func(): return GS.flag("rival_estrada") and idle())
 	check(GS.flag("rival_estrada") and GS.completed.has("rival_revisao"), "rival vencido ao entrar na tela")
 
 	print("== Guardiões da estrada norte")
 	for n in [1, 2, 3]:
-		var g: Vector2 = St().TOWN_NPCS["guardiao_%d" % n][0]
-		await teleport(g + (Vector2(48, 0) if n < 3 else Vector2(0, 48)), Vector2(0, -1))
+		await teleport(guard_front("guardiao_%d" % n), St()._npcs["guardiao_%d" % n].guard_dir)
 		await pump(func(): return GS.flag("guardiao_%d" % n) and idle())
 		check(GS.flag("guardiao_%d" % n), "guardião %d vencido" % n)
 	check(GS.trail_done(), "trilha completa")

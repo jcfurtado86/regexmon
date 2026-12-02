@@ -64,14 +64,13 @@ func _run():
 	await pump(func(): return idle())
 
 	# Rival: entra na tela C1 pela estrada
-	await teleport(St().TOWN_NPCS.rival_estrada[0] + Vector2(0, 48), Vector2(0, -1))
+	await teleport(guard_front("rival_estrada"), Vector2(0, -1))
 	await create_timer(0.6).timeout
 	await play("rival", func(): return GS.flag("rival_estrada"))
 
 	# Guardiões
 	for g in [1, 2, 3]:
-		var p: Vector2 = St().TOWN_NPCS["guardiao_%d" % g][0]
-		await teleport(p + (Vector2(48, 0) if g < 3 else Vector2(0, 48)), Vector2(0, -1))
+		await teleport(guard_front("guardiao_%d" % g), St()._npcs["guardiao_%d" % g].guard_dir)
 		await create_timer(0.6).timeout
 		await play("guardiao%d" % g, func(): return GS.flag("guardiao_%d" % g))
 

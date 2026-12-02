@@ -18,7 +18,9 @@ A progressão segue os grupos de metacaracteres: **representantes** (ginásio da
 - **Mapa por telas**, no estilo Zelda de Game Boy: 25 telas numa grade 6x8 no formato do campus, com a câmera deslizando entre elas (ver [docs/MAPA_TELAS.md](docs/MAPA_TELAS.md)). A jogadora anda um tile por toque.
 - **Interiores próprios** para cada prédio (uma tela cada), incluindo os três laboratórios da trilha.
 - **Missões opcionais repetíveis** (vigia, motorista, porteiro e locutora) e dicas dos moradores.
-- **Menu MAPA**: o campus inteiro, com zoom (1x, 2x e 4x), a jogadora e o objetivo marcados.
+- **Menu MAPA**: o campus, com zoom (1x, 2x e 4x), a jogadora e o objetivo marcados; o que ainda não foi visitado fica coberto por nuvens.
+- **Rival e guardiões da estrada** ficam na saída da tela e acompanham a jogadora, bloqueando a passagem até serem vencidos (ENTER, de frente).
+- **Batalha final** contra o vilão com 3 Regexmons, do mais fácil ao mais difícil.
 - **Bússola** que aponta a saída da tela rumo ao objetivo.
 - **Idioma**: português do Brasil ou inglês, na tela inicial.
 - **Abertura** com as logos do SERDE, do curso de Ciência da Computação e da UNIFAP.
@@ -138,6 +140,7 @@ godot --headless --path . -s res://tests/test_grade_telas.gd
 # Bússola, missões e dicas do 2º erro
 godot --headless --path . -s res://tests/test_compass_route.gd
 godot --headless --path . -s res://tests/test_missoes.gd
+godot --headless --path . -s res://tests/test_guardas.gd   # rival e guardiões bloqueiam a saída
 godot --headless --path . -s res://tests/test_hints.gd
 
 # Partida inteira simulando o teclado (leva alguns minutos)

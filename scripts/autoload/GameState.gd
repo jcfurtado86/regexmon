@@ -71,6 +71,13 @@ var pending_grass: Array = []
 var completed: Dictionary = {}
 # Regexmons da história já encontrados (vencidos ou não), para o Grimório.
 var seen: Dictionary = {}
+# Telas do campus já visitadas (o MAPA cobre as outras). As do começo já vêm abertas.
+const START_SCREENS := ["F6", "G6", "F5"]
+var visited: Dictionary = {}
+
+func visit(code: String) -> void:
+	if code != "" and not visited.has(code):
+		visited[code] = true
 var flags: Dictionary = {}
 var wins := 0
 # Código do participante (tela inicial), gravado na telemetria.
@@ -429,6 +436,9 @@ func new_game() -> void:
 	pending_grass = []
 	completed = {}
 	seen = {}
+	visited = {}
+	for code in START_SCREENS:
+		visited[code] = true
 	flags = {}
 	wins = 0
 	participant = ""
@@ -455,6 +465,7 @@ func save_game() -> void:
 		"pending_grass": pending_grass,
 		"completed": completed.keys(),
 		"seen": seen.keys(),
+		"visited": visited.keys(),
 		"flags": flags,
 		"wins": wins,
 		"participant": participant,
@@ -482,6 +493,12 @@ func load_game() -> bool:
 	seen = {}
 	for id in data.get("seen", data.get("completed", [])):
 		seen[id] = true
+	# Saves de antes do mapa encoberto: tudo revelado.
+	visited = {}
+	var vis = data.get("visited", null)
+	var MAPA := preload("res://scripts/mapa/MapaTelas.gd")
+	for code in (vis if vis is Array else MAPA.SCREENS.keys()):
+		visited[code] = true
 	flags = data.get("flags", {})
 	wins = int(data.get("wins", 0))
 	participant = str(data.get("participant", ""))

@@ -60,6 +60,13 @@ const TOWN_NPCS := {
 	"estudante1": [Vector2(2088, 1720), "estudante"],
 	"estudante2": [Vector2(2024, 1720), "estudante_b"],
 }
+# Rival e guardiões ficam na saída da tela rumo à Medicina, bloqueando a passagem.
+const GUARDS := {
+	"rival_estrada": ["C1", "N"],
+	"guardiao_1": ["B1", "E"],
+	"guardiao_2": ["B2", "E"],
+	"guardiao_3": ["B3", "N"],
+}
 # Nome de quem fala, por NPC
 const NPC_NAMES := {
 	"prof_escape": "Professora", "prof_ou": "Professor", "prof_grupo": "Professora",
@@ -191,6 +198,8 @@ func _add_npc(holder: Node, id: String, pos: Vector2, kind: String) -> void:
 	holder.add_child(npc)
 	npc.global_position = pos
 	_npcs[id] = npc
+	if GUARDS.has(id):
+		npc.setup_guard(GUARDS[id][0], GUARDS[id][1])
 
 func _npc_visible(id: String) -> bool:
 	var s := GameState.step
@@ -293,7 +302,7 @@ func _physics_process(_delta: float) -> void:
 	var manager := get_node_or_null("/root/SceneManager")
 	if manager == null or not manager.has_method("current_map_path") or manager.current_map_path() != GameState.MAP_TOWN:
 		return
-	_check_screen_events(player)
+	GameState.visit(MAPA.code_of(player.global_position))
 	if GameState.flag("viu_biblioteca"):
 		return
 	var door: Vector2 = GameState.INTERIORS.biblioteca.exit
@@ -612,7 +621,8 @@ func _final() -> void:
 		GameState.set_flag("vilao_intro")
 	else:
 		await _say("Vilão", "Voltou para falhar de novo?")
-	if not await _battles(["final_vilao"]):
+	# O vilão luta com 3 Regexmons, do mais fácil ao mais difícil.
+	if not await _battles(["vilao_1", "vilao_2", "final_vilao"]):
 		await _say("Vilão", "HAHAHA! Fale comigo quando tiver coragem de novo.")
 		return
 	await _say("Vilão", "Nãaaao... como você conseguiu me derrotar? Eu dominava cada padrão, cada linha, cada repetição! Você pode ter ganhado hoje, mas quem sabe no futuro...")
@@ -693,27 +703,6 @@ func _guardiao(n: int) -> void:
 		await _say("Guardião", "Argh... pode passar. Mas ainda há outros guardiões pela frente!")
 	else:
 		await _say("Guardião", "Você venceu todos nós... A Medicina está logo ali, ao norte. O vilão te espera.")
-
-# Eventos ao entrar numa tela (rival e guardiões vêm ao encontro da jogadora).
-func _check_screen_events(player: Node) -> void:
-	var code: String = MAPA.code_of(player.global_position)
-	if code == _last_screen:
-		return
-	if busy or DialogueBox.active or player.is_moving or player.stop_input:
-		return
-	_last_screen = code
-	if GameState.step != GameState.Step.GYM3:
-		return
-	var event := ""
-	if code == "C1" and GameState.labs_done() and not GameState.flag("rival_estrada"):
-		event = "rival_estrada"
-	for n in [1, 2, 3]:
-		if code == "B%d" % n and GameState.flag("rival_estrada") and not GameState.flag("guardiao_%d" % n) \
-				and (n == 1 or GameState.flag("guardiao_%d" % (n - 1))):
-			event = "guardiao_%d" % n
-	if event != "":
-		busy = true
-		await _run(event)
 
 # ---------------------------------------------------------------
 # Missões opcionais: exercícios curtos que dão experiência de domínio

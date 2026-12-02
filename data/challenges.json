@@ -242,14 +242,36 @@
     "solution": "^[a-z]{3}[0-9]+$"
   },
 
+  "vilao_1": {
+    "name": "Sombramon", "group": "final", "level": 5, "sprite": "pv9ewz5930-1.png",
+    "intro": ["Vilão: Você não passa", "dos meus servos!"],
+    "attack_regex": "^(oi|ola)!+$",
+    "attack_hint": "oi ou ola, seguido de um ou mais !",
+    "attack_examples": ["oi!", "ola!!!"],
+    "accepted": ["rx-01", "rx-99"],
+    "rejected": ["xrx-01", "rx-012", "rx-1"],
+    "solution": "^rx-[0-9]{2}$"
+  },
+
+  "vilao_2": {
+    "name": "Caosmon", "group": "final", "level": 6, "sprite": "xty7xg5md0-1.png",
+    "intro": ["Vilão: Meu caos vai", "te confundir!"],
+    "attack_regex": "^[0-9]+(\\.[0-9]+)?$",
+    "attack_hint": "Um número, com parte decimal opcional.",
+    "attack_examples": ["42", "3.14"],
+    "accepted": ["#ff0000", "#00aa11"],
+    "rejected": ["ff0000", "#ff00", "#gg0000", "#ff00001", "x#ff0000"],
+    "solution": "^#[0-9a-f]{6}$"
+  },
+
   "final_vilao": {
-    "name": "Corrompemon", "group": "final", "level": 6, "sprite": "o9omgodxum-1.png",
+    "name": "Corrompemon", "group": "final", "level": 7, "sprite": "o9omgodxum-1.png",
     "intro": ["Vilão: Agora você enfrenta", "meu verdadeiro poder!"],
     "attack_regex": "^(ab|cd)+\\.$",
     "attack_hint": "Pares ab ou cd repetidos, terminando num ponto.",
     "attack_examples": ["abcd.", "ab."],
-    "accepted": ["v1.0", "v2.5"],
-    "rejected": ["v10", "v1,0", "x1.0"],
-    "solution": "^v[0-9]\\.[0-9]$"
+    "accepted": ["img.png", "foto.jpg", "a1.gif"],
+    "rejected": ["img.pdf", "png", "img.png.txt", "#img.png", "img png"],
+    "solution": "^[a-z0-9]+\\.(png|jpg|gif)$"
   }
 }

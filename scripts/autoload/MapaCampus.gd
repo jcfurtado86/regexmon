@@ -14,6 +14,7 @@ const AREA := Rect2(6, 16, 308, 146)     # onde o mapa aparece na tela
 const ZOOMS := [1.0, 2.0, 4.0]
 const PAN_STEP := 24.0
 const GLASS := preload("res://assets/UI/vidro_fosco.tres")
+const CLOUDS := preload("res://assets/UI/nuvens.gdshader")
 const GOLD := Color(0.85, 0.66, 0.28)
 const TEXT := Color(0.95, 0.80, 0.40)
 
@@ -25,6 +26,7 @@ var _root: Control
 var _view: Control      # recorte do mapa (clip)
 var _img: TextureRect
 var _grid: Control
+var _fog: ColorRect
 var _you: ColorRect
 var _goal: Control
 var _legend: Label
@@ -104,6 +106,16 @@ func _build() -> void:
 	bsb.set_border_width_all(1)
 	border.add_theme_stylebox_override("panel", bsb)
 	frame.add_child(border)
+	# Nuvens sobre o que não foi visitado.
+	_fog = ColorRect.new()
+	_fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = CLOUDS
+	mat.set_shader_parameter("mask", _fog_mask())
+	mat.set_shader_parameter("noise", _noise(0.012, 7))
+	mat.set_shader_parameter("noise2", _noise(0.03, 21))
+	_fog.material = mat
+	_img.add_child(_fog)
 	# Objetivo: losango amarelo; jogadora: ponto rosa. Tamanho fixo em qualquer zoom.
 	_goal = Control.new()
 	_goal.size = Vector2(9, 9)
@@ -117,6 +129,44 @@ func _build() -> void:
 	_you.color = Color(1, 0.35, 0.65)
 	_img.add_child(_you)
 	_legend = _label(frame, Vector2(8, 163), "", TEXT)
+
+# Nuvens sobre tudo o que ainda não foi visitado (inclusive a mata em volta).
+# A máscara tem um pixel por tela (6x8); ampliada com suavização, dá bordas macias.
+func _fog_mask() -> ImageTexture:
+	var cols := int(WORLD.size.x / MAPA.SCREEN.x)
+	var rows := int(WORLD.size.y / MAPA.SCREEN.y)
+	var img := Image.create(cols, rows, false, Image.FORMAT_L8)
+	img.fill(Color.BLACK)
+	# Telas visitadas e, em volta delas, as células que são só mata (inclusive diagonais).
+	var screen_cells := {}
+	for code in MAPA.SCREENS:
+		var c: Vector2 = (MAPA.origin_of(code) - WORLD.position) / MAPA.SCREEN
+		screen_cells[Vector2i(c)] = code
+	for cell in screen_cells:
+		if not GameState.visited.has(screen_cells[cell]):
+			continue
+		img.set_pixelv(cell, Color.WHITE)
+		for dx in [-1, 0, 1]:
+			for dy in [-1, 0, 1]:
+				var nb: Vector2i = cell + Vector2i(dx, dy)
+				if nb.x >= 0 and nb.y >= 0 and nb.x < cols and nb.y < rows and not screen_cells.has(nb):
+					img.set_pixelv(nb, Color.WHITE)
+	img.resize(cols * 8, rows * 8, Image.INTERPOLATE_NEAREST)
+	img.resize(cols * 2, rows * 2, Image.INTERPOLATE_BILINEAR)
+	img.resize(cols * 16, rows * 16, Image.INTERPOLATE_CUBIC)
+	return ImageTexture.create_from_image(img)
+
+func _noise(freq: float, seed: int) -> NoiseTexture2D:
+	var t := NoiseTexture2D.new()
+	t.seamless = true
+	t.width = 256
+	t.height = 256
+	var n := FastNoiseLite.new()
+	n.seed = seed
+	n.frequency = freq
+	n.fractal_octaves = 4
+	t.noise = n
+	return t
 
 func _draw_grid() -> void:
 	var here := MAPA.code_of(_me - Vector2(8, 8))
@@ -132,6 +182,7 @@ func _layout() -> void:
 	var z: float = ZOOMS[_zoom]
 	_img.size = _fit * z
 	_grid.size = _img.size
+	_fog.size = _img.size
 	# Centra a vista em _center; sem passar das bordas da imagem (ou centra a imagem, se couber).
 	var pos := AREA.size / 2 - _to_img(_center)
 	for axis in 2:
