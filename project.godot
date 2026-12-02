@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 
 I18n="*res://scripts/autoload/I18n.gd"
 Audio="*res://scripts/autoload/Audio.gd"
+Tela="*res://scripts/autoload/Tela.gd"
 
 RegexGenerator="*res://scripts/autoload/RegexGenerator.gd"
 RegexValidator="*res://scripts/autoload/RegexValidator.gd"
@@ -43,6 +44,7 @@ window/size/viewport_height=180
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
+window/stretch/scale_mode="integer"
 
 [input]
 

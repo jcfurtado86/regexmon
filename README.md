@@ -34,7 +34,7 @@ A progressão segue os grupos de metacaracteres: **representantes** (ginásio da
 godot --path .
 ```
 
-Controles: setas para andar, **ENTER** para conversar e confirmar, **ESC** para o menu (Grimório, Mapa, Missão, Salvar, Tela inicial, Sair). Na batalha, ENTER abre a digitação e um segundo ENTER lança a resposta; ESC volta.
+Controles: setas para andar, **ENTER** para conversar e confirmar, **F11** ou **Alt+Enter** para alternar a tela cheia (o jogo abre em tela cheia), **ESC** para o menu (Grimório, Mapa, Missão, Salvar, Tela inicial, Sair). Na batalha, ENTER abre a digitação e um segundo ENTER lança a resposta; ESC volta.
 
 Atalhos de teste, só ao rodar pelo editor (builds de debug):
 

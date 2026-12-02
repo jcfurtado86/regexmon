@@ -122,6 +122,7 @@ func _show_menu() -> void:
 		_menu_box.add_child(l)
 		_labels.append(l)
 	_menu_box.size.y = 14 + options.size() * 16
+	_menu_box.position.y = minf(70.0, 176.0 - _menu_box.size.y)   # cabe na tela com 6 opções
 	selected = 0
 	_menu_box.visible = true
 	_info_box.visible = false
@@ -134,6 +135,7 @@ func _refresh_menu() -> void:
 		var text: String = I18n.t(options[i])
 		if options[i] == "IDIOMA":
 			text = "%s: %s" % [I18n.t("IDIOMA"), I18n.NAMES[I18n.lang]]
+
 		_labels[i].text = ("> " if i == selected else "  ") + text
 
 func _show_pages(list: Array) -> void:
