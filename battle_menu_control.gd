@@ -192,6 +192,7 @@ func _on_line_entered(_text: String) -> void:
 	try_attack()
 
 func try_attack() -> void:
+	Audio.sfx("lancar")
 	var answer: String = text_input.text.strip_edges()
 	var success := false
 	var seconds := (Time.get_ticks_msec() - _phase_started_ms) / 1000.0
@@ -205,6 +206,7 @@ func try_attack() -> void:
 			Telemetry.log_attempt(enemy.data, current_mode, answer, success, seconds)
 
 			if success:
+				Audio.sfx_after("acerto")
 				var up := _award_mastery()
 				dialog_control.show_dialog(
 					enemy.attack_success_line1,
@@ -235,6 +237,7 @@ func try_attack() -> void:
 			Telemetry.log_attempt(enemy.data, current_mode, answer, success, seconds)
 
 			if success:
+				Audio.sfx_after("defesa")
 				var up2 := _award_mastery()
 				dialog_control.show_dialog(
 					I18n.t("%s recua!") % str(enemy.data.get("name", "Regexmon")),
@@ -262,7 +265,7 @@ func _maybe_hint(hint: String, default_line: String) -> String:
 	if current_errors < HINT_FROM_ERROR:
 		return default_line
 	if get_parent().has_method("set_hint"):
-		get_parent().set_hint(hint)
+		get_parent().set_hint(hint)   # o som da dica toca quando o quadro aparece
 	return "Veja a dica no quadro!"
 
 # Soma XP de domínio no grupo do desafio. Retorna a frase de "subiu de nível", se houver.
@@ -271,6 +274,7 @@ func _award_mastery() -> String:
 	var first_try: bool = _phase_mistakes.get(current_mode, 0) == 0
 	var new_level := GameState.add_mastery(group, current_mode, first_try)
 	if new_level > 0:
+		Audio.sfx_after("nivel", 0.6, true)   # depois do acerto ou da defesa
 		if get_parent().has_method("refresh_player_level"):
 			get_parent().refresh_player_level()
 		return I18n.t("%s subiu para Lv %d!") % [I18n.t(GameState.GROUP_NAMES[group]), new_level]
@@ -278,6 +282,11 @@ func _award_mastery() -> String:
 
 func player_take_damage() -> bool:
 	current_errors += 1
+	# Logo depois do "zap" de lançar: o erro, ou só a derrota no último erro.
+	if current_errors >= max_errors:
+		Audio.sfx_after("derrota", 0.2, true)
+	else:
+		Audio.sfx_after("erro")
 	_animate_player_hp_bar()
 	if get_parent().has_method("update_player_tries"):
 		get_parent().update_player_tries(max(0, max_errors - current_errors), max_errors)
@@ -417,4 +426,5 @@ func _update_underline(text: String) -> void:
 
 
 func _on_typing(new_text: String) -> void:
+	Audio.sfx("digitar", randf_range(0.95, 1.08), -6.0)
 	_update_underline(new_text)

@@ -1,4 +1,7 @@
 extends SceneTree
+
+# Dados no idioma do teste (REGEXMON_LANG; padrão: português). Scripts -s não têm autoloads.
+const I18N := preload("res://I18n.gd")
 # Teste de ponta a ponta: joga a história inteira simulando o teclado.
 # Uso: godot --headless --path . -s res://tests/playthrough.gd
 # Apaga o save local antes de começar.
@@ -106,8 +109,8 @@ var _answers := {}   # opções de exercício -> índice da resposta certa (livr
 
 func quiz_answer(options: Array) -> int:
 	if _answers.is_empty():
-		var lib = JSON.parse_string(FileAccess.get_file_as_string("res://data/biblioteca.json"))
-		var mis = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))
+		var lib = JSON.parse_string(FileAccess.get_file_as_string(I18N.data_path("biblioteca.json")))
+		var mis = JSON.parse_string(FileAccess.get_file_as_string(I18N.data_path("missoes.json")))
 		for item in lib.estantes + mis.labs + mis.missions:
 			for ex in item.exercises:
 				_answers[str(ex.options)] = int(ex.answer)

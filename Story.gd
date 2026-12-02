@@ -99,10 +99,15 @@ func _ready() -> void:
 	GameState.changed.connect(_refresh_npcs)
 	GameState.battle_finished.connect(_on_battle_finished)
 	_faisca_tex = _make_sparkle()
-	var mis = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))
+	_load_data()
+	I18n.changed.connect(_load_data)
+
+# Livros, trilha e missões no idioma atual (recarregados quando o idioma muda).
+func _load_data() -> void:
+	var mis = JSON.parse_string(FileAccess.get_file_as_string(I18n.data_path("missoes.json")))
 	if mis is Dictionary:
 		_missoes = mis
-	var lib = JSON.parse_string(FileAccess.get_file_as_string("res://data/biblioteca.json"))
+	var lib = JSON.parse_string(FileAccess.get_file_as_string(I18n.data_path("biblioteca.json")))
 	if lib is Dictionary:
 		_library = lib.get("estantes", [])
 	else:
@@ -250,6 +255,7 @@ func interact_from(player: Node) -> void:
 func door_locked(interior_id: String) -> void:
 	if not can_interact():
 		return
+	Audio.sfx("porta_trancada")
 	busy = true
 	await DialogueBox.say("", GameState.can_enter(interior_id))
 	_finish()
@@ -495,6 +501,7 @@ func _vo_chico() -> void:
 		await _say("Vô Chico", I18n.t("Estou orgulhoso, minha filha.") + " " + I18n.t(GameState.objective()))
 
 func _faisca() -> void:
+	Audio.sfx("luz")
 	await _say("", "Você encontrou a luz brilhante!")
 	GameState.unlock("rep", [])
 	await _say("", "Você obteve os símbolos dos REPRESENTANTES:   .   [ ]   [^ ]\nConsulte no menu: ESC > Grimório.")
@@ -648,6 +655,8 @@ func _lab(npc: String) -> void:
 		if pick != 0:
 			return
 	GameState.set_flag("lab_" + lab.id)
+	if not GameState.labs_done():
+		Audio.jingle("simbolos")   # o último laboratório toca pelo unlock("outros")
 	if GameState.labs_done():
 		GameState.unlock("outros", [])
 	_refresh_npcs()
@@ -745,6 +754,7 @@ func _mission(npc: String) -> void:
 	GameState.set_flag("missao_" + m.id)
 	var up := GameState.add_mastery(m.reward, "defense", true)
 	GameState.save_game()
+	Audio.jingle("missao")
 	await _say(who, m.done)
 	var prize := I18n.t("Você ganhou experiência em %s!") % I18n.t(GameState.GROUP_NAMES[m.reward])
 	if up > 0:

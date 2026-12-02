@@ -1,4 +1,8 @@
 extends SceneTree
+
+# Dados no idioma do teste (REGEXMON_LANG; padrão: português). Scripts -s não têm autoloads.
+const I18N := preload("res://I18n.gd")
+var LANG := OS.get_environment("REGEXMON_LANG") if OS.get_environment("REGEXMON_LANG") != "" else "pt_BR"
 # Validação dos livros da biblioteca (data/biblioteca.json) e dos exercícios da
 # Trilha dos Laboratórios e das missões (data/missoes.json).
 # Uso: godot --headless --path . -s res://tests/validate_library.gd
@@ -12,7 +16,7 @@ extends SceneTree
 var failures := 0
 
 func _initialize():
-	var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/biblioteca.json"))
+	var data = JSON.parse_string(FileAccess.get_file_as_string(I18N.data_path("biblioteca.json", LANG)))
 	var shelves: Array = data.estantes
 	var count := 0
 	for s in shelves:
@@ -24,7 +28,7 @@ func _initialize():
 			count += 1
 			_check("%s #%d" % [s.id, i + 1], s.exercises[i])
 	# Trilha dos Laboratórios e missões opcionais (data/missoes.json), mesmo formato.
-	var mis = JSON.parse_string(FileAccess.get_file_as_string("res://data/missoes.json"))
+	var mis = JSON.parse_string(FileAccess.get_file_as_string(I18N.data_path("missoes.json", LANG)))
 	var items: Array = mis.labs + mis.missions
 	for it in items:
 		if (it.get("exercises", []) as Array).is_empty():

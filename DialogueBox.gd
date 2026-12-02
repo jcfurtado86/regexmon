@@ -113,12 +113,20 @@ func say(speaker: String, text: String) -> void:
 	_set_speaker(speaker)
 	for page in _paginate(I18n.t(text)):
 		_text_label.text = page
+		_blip(speaker)
 		_set_visible(true)
 		_blink_arrow()
 		await _wait_confirm()
 	_set_visible(false)
 	active = false
 	_freeze_player(false)
+
+# Blip de fala, uma vez por página, com tom próprio de cada personagem.
+const VOICE_PITCH := {"Vô Chico": 0.75, "Vó Rita": 1.15, "Rival": 1.35, "Treinador": 0.85,
+	"Vilão": 0.6, "Guardião": 0.7, "Bibliotecária": 1.2, "Mini me": 1.25}
+
+func _blip(speaker: String) -> void:
+	Audio.sfx("fala", VOICE_PITCH.get(speaker, 1.0 if speaker != "" else 0.95))
 
 func _set_speaker(speaker: String) -> void:
 	_name_label.text = I18n.t(speaker)
@@ -188,15 +196,19 @@ func _input(event: InputEvent) -> void:
 			return
 		var n := _choice_options.size()
 		if event.is_action_pressed("ui_up"):
+			Audio.sfx("cursor")
 			_choice_index = (_choice_index + n - 1) % n
 			_render_choice()
 		elif event.is_action_pressed("ui_down"):
+			Audio.sfx("cursor")
 			_choice_index = (_choice_index + 1) % n
 			_render_choice()
 		elif event.is_action_pressed("z"):
+			Audio.sfx("confirmar")
 			_accept_input = false
 			_chosen.emit(_choice_index)
 		elif event.is_action_pressed("ui_cancel"):
+			Audio.sfx("voltar")
 			_accept_input = false
 			_chosen.emit(-1)
 		return

@@ -95,6 +95,7 @@ func transition_to_battle(battle_scene_path: String, enemy_data: Dictionary):
 	# Evita duas batalhas no mesmo passo (tiles de grama sobrepostos).
 	if battle_transition_pending:
 		return
+	Audio.sfx("encontro")
 	battle_transition_pending = true
 
 	var player = get_tree().get_first_node_in_group("player")

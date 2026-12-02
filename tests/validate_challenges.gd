@@ -1,4 +1,8 @@
 extends SceneTree
+
+# Dados no idioma do teste (REGEXMON_LANG; padrão: português). Scripts -s não têm autoloads.
+const I18N := preload("res://I18n.gd")
+var LANG := OS.get_environment("REGEXMON_LANG") if OS.get_environment("REGEXMON_LANG") != "" else "pt_BR"
 # Validação interna dos desafios roteirizados (seção 4.3 do TCC).
 # Uso: godot --headless --path . -s res://tests/validate_challenges.gd
 #
@@ -23,7 +27,7 @@ const ALLOWED := {
 var failures := 0
 
 func _initialize():
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/challenges.json"))
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(I18N.data_path("challenges.json", LANG)))
 	var count := 0
 	for id in data.keys():
 		if id.begins_with("_"):

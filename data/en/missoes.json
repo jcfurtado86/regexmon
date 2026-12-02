@@ -1,0 +1,342 @@
+{
+ "_doc": "Lab Trail ('outros' symbols), optional missions and residents' tips, English version. Exercises use the data/biblioteca.json format (kind string/regex/plain; mode full = whole text, search = search within the line). Validated by tests/validate_library.gd.",
+ "labs": [
+  {
+   "id": "escape",
+   "npc": "prof_escape",
+   "title": "Lab: the escape \\",
+   "symbol": "\\  (escape)",
+   "lines": [
+    "Hello, Mini me! Here in the lab we study symbols that change their meaning.",
+    "Sometimes you want the symbol itself, not its power. Take the dot: . matches any character.",
+    "To say 'I want a real dot', put a backslash before it: \\. matches only a dot. That's the ESCAPE.",
+    "It works for every special symbol: \\$ is the dollar sign, \\? is the question mark, \\( is the parenthesis. Shall we practice?"
+   ],
+   "exercises": [
+    {
+     "kind": "string",
+     "mode": "full",
+     "pattern": "3\\.14",
+     "options": [
+      "3.14",
+      "3,14",
+      "3214"
+     ],
+     "answer": 0,
+     "why": "\\. is a real dot: only 3.14 has the dot between the 3 and the 14."
+    },
+    {
+     "kind": "regex",
+     "mode": "full",
+     "accepted": [
+      "$5",
+      "$9"
+     ],
+     "rejected": [
+      "5",
+      "S5"
+     ],
+     "options": [
+      "$[0-9]",
+      "\\$[0-9]",
+      ".[0-9]"
+     ],
+     "answer": 1,
+     "why": "Without the backslash, $ becomes an end anchor. And the dot would accept the S in S5. Only \\$ asks for a real dollar sign."
+    }
+   ],
+   "done": "Very good! The escape is in your grimoire. The next lab, to the west, teaches OR."
+  },
+  {
+   "id": "ou",
+   "npc": "prof_ou",
+   "title": "Lab: the or |",
+   "symbol": "|  (or)",
+   "lines": [
+    "So glad you came! My symbol is the upright bar: | means OR.",
+    "cat|rat matches cat or rat. It's a choice between paths.",
+    "Careful: the | splits everything around it. ab|cd is ab OR cd, not a, then b or c, then d. Let's see if that's clear?"
+   ],
+   "exercises": [
+    {
+     "kind": "string",
+     "mode": "full",
+     "pattern": "yes|no",
+     "options": [
+      "yes",
+      "maybe",
+      "yesno"
+     ],
+     "answer": 0,
+     "why": "yes|no accepts one word OR the other, not both together and not any other word."
+    },
+    {
+     "kind": "regex",
+     "mode": "full",
+     "accepted": [
+      "blue",
+      "green"
+     ],
+     "rejected": [
+      "pink",
+      "bluegreen"
+     ],
+     "options": [
+      "blue|green",
+      "[bluegreen]+",
+      "bl|ue|green"
+     ],
+     "answer": 0,
+     "why": "The list [bluegreen]+ accepts any mix of those letters, and bl|ue|green splits blue into two pieces. blue|green is exactly one of the two colors."
+    }
+   ],
+   "done": "Perfect! The or is in your grimoire. Only the last lab is left, further west: groups."
+  },
+  {
+   "id": "grupo",
+   "npc": "prof_grupo",
+   "title": "Lab: the group ( )",
+   "symbol": "( )  (group)",
+   "lines": [
+    "You've reached the last lab! This is where parentheses live.",
+    "They bundle a piece so it's treated as a single unit: (ab)+ repeats the pair ab, as in ab, abab, ababab. Without them, ab+ would repeat only the b.",
+    "And the group limits the or: a(b|c)d matches abd and acd. Last challenge of the trail!"
+   ],
+   "exercises": [
+    {
+     "kind": "string",
+     "mode": "full",
+     "pattern": "(ha)+!",
+     "options": [
+      "hahaha!",
+      "haaa!",
+      "ha"
+     ],
+     "answer": 0,
+     "why": "(ha)+ repeats the whole pair ha, and the ! must come at the end."
+    },
+    {
+     "kind": "regex",
+     "mode": "full",
+     "accepted": [
+      "big cat",
+      "bad dog"
+     ],
+     "rejected": [
+      "big dog",
+      "bad cat"
+     ],
+     "options": [
+      "(big|bad) (cat|dog)",
+      "b(ig cat|ad dog)",
+      "b[ai][gd] [cd][ao][tg]"
+     ],
+     "answer": 1,
+     "why": "(big|bad) (cat|dog) mixes the halves and accepts big dog, and so do the lists. The group b(ig cat|ad dog) accepts only the two right phrases."
+    }
+   ],
+   "done": "You completed the Lab Trail! Escape, or and group are in your grimoire. Now head for the west road."
+  }
+ ],
+ "missions": [
+  {
+   "id": "placas",
+   "npc": "vigia",
+   "title": "Parking lot license plates",
+   "requires": "quant",
+   "reward": "quant",
+   "locked": "I'm busy checking license plates... Come back when you know the quantifiers.",
+   "intro": [
+    "Phew, glad you showed up! I'm the parking lot guard.",
+    "The new license plates have the format ABC1D23: three letters, a digit, a letter and two digits. Can you help me check them?"
+   ],
+   "exercises": [
+    {
+     "kind": "regex",
+     "mode": "full",
+     "accepted": [
+      "BRA2E19",
+      "QWE1R23"
+     ],
+     "rejected": [
+      "BRA2019",
+      "BR2E19"
+     ],
+     "options": [
+      "[A-Z]{3}[0-9][A-Z][0-9]{2}",
+      "[A-Z]{3}[0-9]{4}",
+      "[A-Z]+[0-9][A-Z][0-9]+"
+     ],
+     "answer": 0,
+     "why": "The braces count exactly: {3} letters, a digit, a letter, {2} digits. The + would accept BR2E19, with only two letters."
+    },
+    {
+     "kind": "string",
+     "mode": "full",
+     "pattern": "[A-Z]{3}[0-9][A-Z][0-9]{2}",
+     "options": [
+      "ABC1D23",
+      "ABC1234",
+      "AB1C234"
+     ],
+     "answer": 0,
+     "why": "Only ABC1D23 has a letter in fifth place, like the new license plates."
+    }
+   ],
+   "done": "Plates checked! Thank you, Mini me."
+  },
+  {
+   "id": "horarios",
+   "npc": "motorista",
+   "title": "Bus timetables",
+   "requires": "quant",
+   "reward": "quant",
+   "locked": "The bus is running late... Come back when you know the quantifiers.",
+   "intro": [
+    "Good morning! I'm the driver of the campus shuttle bus.",
+    "The board shows times like 07:30 and 18:05, always with two digits on each side. But some wrong times got mixed in..."
+   ],
+   "exercises": [
+    {
+     "kind": "regex",
+     "mode": "full",
+     "accepted": [
+      "07:30",
+      "18:05"
+     ],
+     "rejected": [
+      "7:30",
+      "18h05",
+      "1805"
+     ],
+     "options": [
+      "[0-9]{2}:[0-9]{2}",
+      "[0-9]+:[0-9]+",
+      "[0-9]{4}"
+     ],
+     "answer": 0,
+     "why": "{2} demands exactly two digits. With the +, 7:30 would pass."
+    },
+    {
+     "kind": "string",
+     "mode": "full",
+     "pattern": "[0-2][0-9]:[0-5][0-9]",
+     "options": [
+      "23:59",
+      "24:60",
+      "9:15"
+     ],
+     "answer": 0,
+     "why": "Minutes start with 0 to 5, so 60 doesn't pass. And 9:15 has only one digit in the hour."
+    }
+   ],
+   "done": "Board fixed! Now nobody misses the shuttle."
+  },
+  {
+   "id": "cracha",
+   "npc": "porteiro",
+   "title": "Gatehouse badges",
+   "requires": "anchor",
+   "reward": "anchor",
+   "locked": "I only check badges for people who know the anchors. Come back later!",
+   "intro": [
+    "Halt! I'm the campus gatekeeper.",
+    "The badge must show only the student ID: 4 digits, a hyphen and 2 digits, with nothing before or after. The reader searches the line."
+   ],
+   "exercises": [
+    {
+     "kind": "regex",
+     "mode": "search",
+     "accepted": [
+      "2026-15",
+      "1999-01"
+     ],
+     "rejected": [
+      "X2026-15",
+      "2026-150",
+      "2026-1"
+     ],
+     "options": [
+      "^[0-9]{4}-[0-9]{2}$",
+      "[0-9]{4}-[0-9]{2}",
+      "^[0-9]+-[0-9]+$"
+     ],
+     "answer": 0,
+     "why": "Without anchors, the search finds the ID inside X2026-15. And with + it would let 2026-150 through. ^ and $ lock the start and the end."
+    },
+    {
+     "kind": "string",
+     "mode": "search",
+     "pattern": "^[0-9]{4}-[0-9]{2}$",
+     "options": [
+      "2024-07",
+      "2024-07!",
+      "a2024-07"
+     ],
+     "answer": 0,
+     "why": "With ^ and $, nothing can come before or after the student ID."
+    }
+   ],
+   "done": "Badges in order! You may pass whenever you like."
+  },
+  {
+   "id": "radio",
+   "npc": "locutor",
+   "title": "The corrupted radio",
+   "requires": "outros",
+   "reward": "anchor",
+   "locked": "The radio is picking up strange messages... Come back when you know the symbols of the Lab Trail.",
+   "intro": [
+    "Help! I'm the host of the campus Radio.",
+    "The villain hijacked the broadcast and mixed fake messages in with the real ones.",
+    "The real ones start with RX: and end with a dot. Can you help me filter them?"
+   ],
+   "exercises": [
+    {
+     "kind": "regex",
+     "mode": "search",
+     "accepted": [
+      "RX: Campus is safe.",
+      "RX: All good."
+     ],
+     "rejected": [
+      "RX: Run away!",
+      "Campus is safe.",
+      "Notice RX: fake."
+     ],
+     "options": [
+      "^RX: .*\\.$",
+      "RX: .*\\.",
+      "^RX:.*$"
+     ],
+     "answer": 0,
+     "why": "^ makes sure RX: opens the message, and \\.$ asks for a real dot at the end. Without the ^, 'Notice RX: fake.' would pass."
+    },
+    {
+     "kind": "string",
+     "mode": "search",
+     "pattern": "^(yes|no)\\.$",
+     "options": [
+      "yes.",
+      "maybe.",
+      "yes. no."
+     ],
+     "answer": 0,
+     "why": "The group picks yes OR no, the \\. is the dot, and the anchors leave nothing extra."
+    }
+   ],
+   "done": "The broadcast is back to normal! Thank you, Mini me. The villain won't fool us anymore."
+  }
+ ],
+ "tips": {
+  "estudante1": [
+   "Senior student's tip: in a defense, first write a regex that accepts everything on the green list. Then tighten it until it rejects the red one."
+  ],
+  "estudante2": [
+   "Did you know the Central Library has a book for each symbol? It's in the central strip, between the Court and the RU."
+  ],
+  "morador": [
+   "I live right next to the radio. Lately it's been broadcasting some very strange messages..."
+  ]
+ }
+}

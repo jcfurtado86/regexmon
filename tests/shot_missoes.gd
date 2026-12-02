@@ -31,6 +31,8 @@ func play_mission(npc: String) -> void:
 			var pick := 0
 			if not DB._choice_options.has("Ajudar"):
 				pick = quiz_answer(DB._choice_options)
+				if OS.get_environment("ERRAR") != "":
+					pick = (pick + 1) % DB._choice_options.size()   # resposta errada, para ver a explicação
 			for k in pick:
 				await press("ui_down")
 			if n > 0:
@@ -51,10 +53,16 @@ func _run():
 	await pump(func(): return idle())
 	GS.step = GS.Step.GYM3
 	GS.unlocked = ["rep", "quant", "anchor", "outros"]
-	for npc in ["vigia", "motorista", "porteiro", "locutor"]:
+	var npcs := [] if OS.get_environment("SO_BATALHA") != "" else ["vigia", "motorista", "porteiro", "locutor"]
+	if OS.get_environment("ERRAR") != "":
+		npcs = ["vigia"]
+	for npc in npcs:
 		await play_mission(npc)
 		await pump(func(): return idle())
 
+	if OS.get_environment("ERRAR") != "":
+		quit(0)
+		return
 	# Dica na batalha: dois ataques errados (o 2º erro mostra a dica no quadro do topo).
 	sm.transition_to_battle("res://battle_scene.tscn", GS.enemy_data_for("grama_lista"))
 	await pump(func(): return map().name == "BattleScene", 30)
@@ -64,10 +72,11 @@ func _run():
 		await create_timer(0.3).timeout
 		if bm.arrow.visible and not bm.typing_mode and not bm.input_blocked:
 			if errors == 2:
+				await create_timer(0.4).timeout
 				await shot("batalha_dica_menu")
 				break
-			bm.text_input.text = "zz"
-			bm._update_underline("zz")
+			bm.text_input.text = "0"   # não casa com nenhum desafio de lista
+			bm._update_underline("0")
 			await shot("batalha_erro_%d_resposta" % (errors + 1))
 			bm.selected = bm.Option.ATACAR
 			await press("z")

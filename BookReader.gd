@@ -101,10 +101,12 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_right") or event.is_action_pressed("z"):
 		if _page < _pages.size() - 1:
 			_page += 1
+			Audio.sfx("pagina")
 			_show_page()
 		elif event.is_action_pressed("z"):
 			_close()
 	elif event.is_action_pressed("ui_left") and _page > 0:
+		Audio.sfx("pagina")
 		_page -= 1
 		_show_page()
 	elif event.is_action_pressed("ui_cancel"):

@@ -168,15 +168,19 @@ func _input(event: InputEvent) -> void:
 	match mode:
 		Mode.MENU:
 			if event.is_action_pressed("ui_down"):
+				Audio.sfx("cursor")
 				selected = (selected + 1) % options.size()
 				_refresh_menu()
 			elif event.is_action_pressed("ui_up"):
+				Audio.sfx("cursor")
 				selected = (selected - 1 + options.size()) % options.size()
 				_refresh_menu()
 			elif event.is_action_pressed("z") or event.is_action_pressed("ui_accept"):
+				Audio.sfx("confirmar")
 				_choose(options[selected])
 		Mode.PAGES:
 			if event.is_action_pressed("ui_cancel"):
+				Audio.sfx("voltar")
 				_show_menu()
 			elif event.is_action_pressed("z") or event.is_action_pressed("ui_accept"):
 				if page < pages.size() - 1:

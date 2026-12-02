@@ -149,6 +149,7 @@ func _layout() -> void:
 	_grid.queue_redraw()
 
 func open() -> void:
+	Audio.sfx("menu_abrir")
 	_build()
 	var player = get_tree().get_first_node_in_group("player")
 	_me = (player.global_position if player else GameState.START_POS) + Vector2(8, 8)
@@ -190,9 +191,11 @@ func _input(event: InputEvent) -> void:
 	if not _accept:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("menu"):
+		Audio.sfx("voltar")
 		_accept = false
 		_closed.emit()
 	elif event.is_action_pressed("z") or event.is_action_pressed("ui_accept"):
+		Audio.sfx("confirmar")
 		_zoom = (_zoom + 1) % ZOOMS.size()
 		_center = _me
 		_layout()

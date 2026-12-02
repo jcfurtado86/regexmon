@@ -52,16 +52,21 @@ func _unhandled_input(event):
 		ScreenLoaded.JUST_MENU:
 			get_viewport().set_input_as_handled()
 			if event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
+				Audio.sfx("voltar")
 				_close(player)
 			elif event.is_action_pressed("ui_down"):
+				Audio.sfx("cursor")
 				selected_option = (selected_option + 1) % OPTIONS.size()
 				_reset_new_game_label()
 				move_arrow()
 			elif event.is_action_pressed("ui_up"):
+				Audio.sfx("cursor")
 				selected_option = (selected_option - 1 + OPTIONS.size()) % OPTIONS.size()
 				_reset_new_game_label()
 				move_arrow()
 			elif event.is_action_pressed("z"):
+				if selected_option > 1:   # Grimório e Mapa já tocam o som de abrir
+					Audio.sfx("confirmar")
 				_choose(player)
 
 func _choose(player) -> void:

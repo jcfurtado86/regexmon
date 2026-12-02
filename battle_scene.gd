@@ -118,9 +118,15 @@ func set_hint(text: String) -> void:
 	_update_panel(battle_phase)
 	show_panel(true)
 
+var _hint_announced := ""
+
 func show_panel(on: bool) -> void:
 	if _panel:
 		_panel.visible = on and _hint != ""
+		# Som da dica quando o quadro aparece com uma dica nova.
+		if _panel.visible and _hint != _hint_announced:
+			_hint_announced = _hint
+			Audio.sfx("dica")
 
 # O desafio aparece na caixa de digitação (embaixo). O quadro do topo só mostra
 # a dica do 2º erro, para não cobrir o Regexmon e a caixa dele.
@@ -215,6 +221,7 @@ func _on_dialog_finished(dialog_type: String) -> void:
 
 		"defense_end":
 			enemy.take_damage(0.5)
+			Audio.jingle("vitoria")
 			report_result(true)
 			_end_battle()
 

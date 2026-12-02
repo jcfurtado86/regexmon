@@ -64,14 +64,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("ui_down"):
+		Audio.sfx("cursor")
 		selected_option = (selected_option + 1) % options.size()
 		update_selection()
 
 	elif event.is_action_pressed("ui_up"):
+		Audio.sfx("cursor")
 		selected_option = (selected_option - 1 + options.size()) % options.size()
 		update_selection()
 
 	elif event.is_action_pressed("z"):
+		Audio.sfx("confirmar")
 		_confirm_option()
 
 func _confirm_option() -> void:

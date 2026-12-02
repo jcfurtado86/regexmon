@@ -1,0 +1,178 @@
+{
+	"_doc": "Central Library: each shelf is a book (reading pages) followed by multiple-choice exercises. Exercise kinds: 'string' (which text matches 'pattern'), 'regex' (which regex accepts 'accepted' and rejects 'rejected'), 'plain' (free question, no automatic check). 'mode': 'full' (entire text) or 'search' (anywhere), as in battles. A page that is too long continues by itself on the next page. Checked by tests/validate_library.gd.",
+	"estantes": [
+		{
+			"id": "intro",
+			"title": "What is a regex",
+			"group": "intro",
+			"pages": [
+				"A regular expression, or regex, is a compact way to describe a set of texts.\n\nInstead of listing every ZIP+4 code in the US, you write a rule that says how one is built: five digits, a hyphen and four more digits.",
+				"With that rule, the computer answers a simple question: does this text follow the pattern or not?\n\nWhen it does, we say the text MATCHES the regex. That is how forms check e-mails, editors find words and programs pull data out of documents.",
+				"The idea was born in mathematics. In the 1950s, Stephen Kleene described regular sets to model networks of neurons.\n\nLater, Ken Thompson brought the idea to Unix text editors. Today, almost every programming language has regex.",
+				"A regex is made of two kinds of pieces.\n\nLiteral characters match themselves: the regex cat matches the text cat.\n\nMetacharacters have special powers:\n.  [ ]  ^  $  *  +  ?  { }  ( )  |  \\",
+				"A regex is read from left to right, one piece at a time. Each piece is compared with the next bit of text. If some piece does not find what it expects, that attempt fails.\n\nWatch out: uppercase and lowercase are different. cat does not match Cat.",
+				"Match the whole text or just a part? It depends on the use.\n\nIn a search, it is enough to find the pattern somewhere: cat is found in 'the cat sleeps'.\n\nIn a validation, the whole text must follow the rule: 'the cat sleeps' is not a cat.",
+				"In battles it works like this:\n\nIn ATTACK, your string just needs to contain the Regexmon's pattern.\n\nIn DEFENSE, your regex must accept every text under Accept and reject every text under Reject. In the first two gyms, it must match the entire text. From the anchors on, search applies.",
+				"Suggested study order, shelf by shelf:\n\n1. Representatives: which character may appear.\n2. Quantifiers: how many times.\n3. Anchors: in which position.\n4. Escape, or and group: to put it all together.\n\nHappy studying!"
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "cat", "mode": "search", "options": ["Black Cat", "the cat sleeps", "c a t"], "answer": 1,
+					"why": "In a search, cat only needs to appear somewhere. Cat has an uppercase C, and c a t has spaces in between."},
+				{"kind": "plain", "question": "Which of these lines has only metacharacters?", "options": ["a b c", "* + ?", "1 2 3"], "answer": 1,
+					"why": "*, + and ? are quantifiers, with special powers. Letters and digits are literals: they match themselves."},
+				{"kind": "string", "pattern": "sun", "mode": "full", "options": ["sun", "sunny", "sunset"], "answer": 0,
+					"why": "Matching in full means the whole text follows the rule. sunny and sunset contain sun, but have extra letters."}
+			]
+		},
+		{
+			"id": "lista",
+			"title": "Representatives: dot and list",
+			"group": "rep",
+			"pages": [
+				"Representatives stand in for ONE character. They answer the question: which character may appear in this position?\n\nThere are three: the dot, the list and the negated list (on the next shelf).",
+				"The dot . matches any character: letter, digit, space or punctuation. It only fails on a line break.\n\nIt is a wildcard, but it counts for ONE position.\n\nc.t matches cat, cot, c9t and 'c t'. It does not match ct (one missing) or caat (one extra).",
+				"Careful: the dot is too generous.\n\nThe regex 3.14 matches 3.14, but also 3514 and 3a14, because the dot accepts anything there.\n\nWhen you want a real dot, use \\. (escape shelf).",
+				"The list [ ] also counts for one character, but it only accepts the ones inside it.\n\n[aeiou] matches one lowercase vowel.\nc[ao]t matches cat and cot, but not cut.\n\nOrder does not matter: [ao] and [oa] are the same list.",
+				"Common mistake: thinking that [cat] matches the word cat.\n\nIn fact, it matches ONE character: c, a or t. For the word, write cat, without brackets.",
+				"Inside the list, the hyphen creates a range:\n\n[0-9]  one digit\n[a-z]  one lowercase letter\n[A-Z]  one uppercase letter\n\nYou can combine them: [a-zA-Z0-9] matches a letter or a digit. For a plain hyphen, put it at the start or end: [-+].",
+				"Ranges follow the character table, and accented letters are left out: [a-z] does not match the é in café.\n\nIf you want to accept them, list them one by one: [a-zéèê].",
+				"Putting pieces together: a class code like A1, B7 or C3 is [A-Z][0-9].\n\nA license plate like ABC1234 would be\n[A-Z][A-Z][A-Z][0-9][0-9][0-9][0-9]\n\nLong, right? Quantifiers will shorten that."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "[bc]at", "mode": "full", "options": ["mat", "bat", "bcat"], "answer": 1,
+					"why": "[bc] counts for ONE position, which may be b or c. mat starts with m, and bcat has one letter too many."},
+				{"kind": "string", "pattern": "c.t", "mode": "full", "options": ["ct", "c t", "caat"], "answer": 1,
+					"why": "The dot accepts any character, including a space, but exactly one. ct has nothing between c and t, and caat has two."},
+				{"kind": "regex", "mode": "full", "accepted": ["a1", "b7", "z0"], "rejected": ["A1", "ab", "1a"], "options": ["[a-z][0-9]", "[a-z0-9][a-z0-9]", ".."], "answer": 0,
+					"why": "Order matters: first a lowercase letter, then a digit. The other rules accept ab and 1a, and the dot would even accept A1."}
+			]
+		},
+		{
+			"id": "negada",
+			"title": "Representatives: negated list",
+			"group": "rep",
+			"pages": [
+				"Sometimes it is easier to say what may NOT appear.\n\nThe negated list [^ ] matches any single character, as long as it is not in the list.",
+				"[^aeiou] matches a character that is not a lowercase vowel: b, z, 7, a space, a dot...\n\nb[^e]d matches bad and bid, but not bed.",
+				"Remember: the negated list still takes up a position.\n\nb[^e]d does NOT match bd. Between the b and the d there must be a character, it just cannot be e.\n\nNegating is not deleting.",
+				"The ^ only negates when it is the first character inside the brackets.\n\nIn [a^b] it is a plain ^, and the list accepts a, ^ or b.\n\nOutside the brackets, ^ has another role: it marks the start of the line (anchors shelf).",
+				"Ranges can be negated too:\n\n[^0-9]  any character that is not a digit\n[^a-zA-Z]  any one that is not a letter\n[^ ]  any one that is not a space",
+				"Practical use: a text between quotes.\n\nThe regex \"[^\"]*\" takes a quote, then anything that is not a quote, then the closing quote. (The * repeats the list, see the quantifiers shelf.)\n\nThe negated list stops the pattern from running into the next quotation."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "[^aeiou]at", "mode": "full", "options": ["cat", "oat", "at"], "answer": 0,
+					"why": "The first position cannot be a vowel: oat starts with o. In at, the position of the negated list is missing."},
+				{"kind": "string", "pattern": "[^0-9][0-9]", "mode": "full", "options": ["7a", "a7", "77"], "answer": 1,
+					"why": "First a character that is NOT a digit, then a digit. 7a is in the wrong order, and 77 starts with a digit."},
+				{"kind": "regex", "mode": "full", "accepted": ["bag", "bog", "bug"], "rejected": ["beg", "big"], "options": ["b[^e]g", "b[^ei]g", "b.g"], "answer": 1,
+					"why": "Both forbidden vowels must be in the negated list. b[^e]g lets big through, and b.g accepts everything."}
+			]
+		},
+		{
+			"id": "opcional",
+			"title": "Quantifiers: ? and *",
+			"group": "quant",
+			"pages": [
+				"Until now, each piece counted for one character. Quantifiers change that: they say how many times the piece right BEFORE them may repeat.",
+				"? (optional): the previous piece appears zero or one time.\n\ncolou?r matches color and colour.\nhttps? matches http and https.\n[0-9]?[0-9] matches numbers with one or two digits.",
+				"* (asterisk): the previous piece appears zero or more times, with no limit.\n\nbo*m matches bm, bom, boom, booooom...\n\nSince * accepts no occurrence at all, bm also matches.",
+				"The quantifier applies only to the piece immediately before it. In bo*m, the * repeats the o, not bo.\n\nIf the piece is a list, it repeats the list: [0-9]* matches zero or more digits, which may differ from each other, as in 2025.",
+				"Careful with * : since it accepts zero occurrences, [0-9]* matches even the empty text.\n\nIn a search, this means it finds something anywhere, even where there are no digits. When you need at least one, use + (next shelf).",
+				"A famous combo: .* means anything, of any length.\n\nThe regex Name: .* matches 'Name: Ann' and 'Name: ' with nothing after it.\n\nUse it sparingly: it swallows everything in its way."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "go*l", "mode": "full", "options": ["goal", "gooool", "god"], "answer": 1,
+					"why": "o* accepts as many o's as you like between g and l. goal has an a in the middle, and god does not end in l."},
+				{"kind": "string", "pattern": "https?://", "mode": "full", "options": ["http://", "htps://", "httpss://"], "answer": 0,
+					"why": "The ? makes only the s optional: zero or one. htps lost a t, and httpss has two s's."},
+				{"kind": "regex", "mode": "full", "accepted": ["ah", "ahh", "ahhhh"], "rejected": ["a", "hh"], "options": ["ah*", "ahh*", "a*h"], "answer": 1,
+					"why": "It needs at least one h after the a: ahh* guarantees one h and leaves the rest optional. ah* accepts a alone, and a*h only accepts one h."}
+			]
+		},
+		{
+			"id": "chaves",
+			"title": "Quantifiers: + and { }",
+			"group": "quant",
+			"pages": [
+				"+ (plus): the previous piece appears one or more times. It is like *, but requires at least one.\n\nbo+m matches bom and booom, but not bm.\n[0-9]+ matches any whole number: 7, 42, 2025.",
+				"Braces give exact control:\n\n{n}  exactly n times\n{n,m}  from n to m times\n{n,}  at least n times\n\n[0-9]{3} matches 123, but not 12 or 1234.",
+				"The other quantifiers are shortcuts for braces:\n\n?  is the same as {0,1}\n*  is the same as {0,}\n+  is the same as {1,}",
+				"A real example: a ZIP+4 code has five digits, a hyphen and four digits.\n\n[0-9]{5}-[0-9]{4}\n\nIt matches 90210-1234. It rejects 9021-01234 and 902101234.",
+				"Another example: a password of 6 to 12 letters or digits.\n\n[a-zA-Z0-9]{6,12}\n\nIt accepts regex42 and rejects abc (too short) and pass 123 (the space is not in the list).",
+				"Common mistake: thinking that [0-9]{2} requires two equal digits.\n\nNo: what repeats is the list, not the chosen character. On each repetition, the list chooses again. [0-9]{2} matches 11 and also 47."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "[0-9]{3}-[0-9]{2}", "mode": "full", "options": ["123-45", "12-345", "1234-5"], "answer": 0,
+					"why": "Exactly 3 digits, a hyphen and exactly 2 digits, like the start of an ID number such as 123-45-6789."},
+				{"kind": "string", "pattern": "bo+m", "mode": "full", "options": ["bm", "booom", "boo"], "answer": 1,
+					"why": "The + requires at least one o, and accepts many. bm has none, and boo ends before the m."},
+				{"kind": "regex", "mode": "full", "accepted": ["90210-1234", "10001-0001"], "rejected": ["9021-01234", "902101234", "90210-123"], "options": ["[0-9]{5}-[0-9]{4}", "[0-9]+-[0-9]+", "[0-9]{5}-?[0-9]{4}"], "answer": 0,
+					"why": "A ZIP+4 code has fixed counts. [0-9]+ accepts 9021-01234, and the optional hyphen lets 902101234 through."}
+			]
+		},
+		{
+			"id": "ancoras",
+			"title": "Anchors: ^ and $",
+			"group": "anchor",
+			"pages": [
+				"Anchors are different from everything you have seen: they do not match any character. They mark a POSITION in the text.\n\nThat is why we say they have zero width.",
+				"Without anchors, a search finds the pattern anywhere: the regex ab is found in abc, cab and cabin.\n\nAnchors restrict where that match may happen.",
+				"^ (caret) marks the start of the line.\n\n^ab matches abc, but not cab.\n^[0-9] finds lines that start with a digit.",
+				"$ (dollar) marks the end of the line.\n\nab$ matches cab, but not abc.\n\\.pdf$ finds file names ending in .pdf.",
+				"Together, ^ and $ force the whole line to follow the pattern.\n\n[0-9]+ is found in abc123, but ^[0-9]+$ only accepts lines made only of digits.\n\nThat is how forms validate a whole field.",
+				"Do not mix up the two roles of ^ : outside brackets, it is start of line. Right after [, it is negation.\n\nIn ^[^0-9], the first marks the start and the second negates the list: lines that do not start with a digit."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "^cat", "mode": "search", "options": ["the cat", "cats", "rat cat"], "answer": 1,
+					"why": "^ requires cat right at the start of the line. In cats it is at the beginning; in the others, it comes later."},
+				{"kind": "string", "pattern": "er$", "mode": "search", "options": ["water", "error", "beers"], "answer": 0,
+					"why": "$ requires er at the end. error and beers have er, but at the start or in the middle."},
+				{"kind": "regex", "mode": "search", "accepted": ["123", "2025"], "rejected": ["a123", "12b", "1 2"], "options": ["[0-9]+", "^[0-9]+$", "^[0-9]+"], "answer": 1,
+					"why": "Only with both anchors must the whole line be digits. Without the $, 12b gets through; without either, even a123 gets through."}
+			]
+		},
+		{
+			"id": "borda",
+			"title": "Anchors: word boundary",
+			"group": "anchor",
+			"pages": [
+				"\\b is also a zero-width anchor. It marks a word boundary: the point between a word character (letter, digit or _) and something that is not (space, punctuation, start or end of the text).",
+				"In the sentence 'the cat sat' there are boundaries before and after the, cat and sat.\n\nInside a word, such as between the c and the a of cat, there is no boundary.",
+				"\\bcat matches cat and catch: cat at the start of a word. It does not match bobcat.\n\ncat\\b matches bobcat: cat at the end of a word. It does not match catch.",
+				"\\bcat\\b requires both boundaries: only the whole word cat.\n\nIt matches 'the cat sat' and 'cat!'. It does not match catch or bobcat.",
+				"Why does this matter? A search for art in a text also finds start, artist and parts.\n\nWith \\bart\\b you find only the word art.",
+				"Watch out: depending on the program, accented letters may not count as word characters. Then a boundary shows up in the middle of café, between the f and the é.\n\nAlways test with your own examples."
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "\\bart\\b", "mode": "search", "options": ["start", "the art class", "artist"], "answer": 1,
+					"why": "Both boundaries require art as a whole word. In start and artist it is stuck to other letters."},
+				{"kind": "string", "pattern": "\\bcat", "mode": "search", "options": ["bobcat", "catch", "concat"], "answer": 1,
+					"why": "\\bcat asks for cat at the start of a word. In bobcat and concat it comes after other letters."},
+				{"kind": "regex", "mode": "search", "accepted": ["the dog sleeps", "dog!"], "rejected": ["dogs", "the doghouse"], "options": ["dog", "\\bdog\\b", "\\bdog"], "answer": 1,
+					"why": "Without the end boundary, dogs and doghouse also match. Both boundaries isolate the word dog."}
+			]
+		},
+		{
+			"id": "outros",
+			"title": "Escape, or and group",
+			"group": "final",
+			"pages": [
+				"Escape: the backslash \\ takes the power away from a metacharacter and turns it into plain text.\n\n\\.  matches a real dot\n\\$  a dollar sign\n\\*  an asterisk\n\\(  a parenthesis",
+				"Example: the price $10.50.\n\n\\$[0-9]+\\.[0-9]{2} matches it.\n\nWithout the backslash, the $ would become the end-of-line anchor, and the regex would never match: it would ask for the end of the line before the digits.",
+				"Or: the vertical bar | separates alternatives.\n\ncat|dog matches cat or dog.\n\nThe | has the lowest priority of all: in ab|cd the alternatives are the whole ab and cd, not b or c.",
+				"Group: parentheses ( ) join several pieces into one. This is useful for two things.\n\nFirst: applying a quantifier to the whole block.\n(ab)+ matches ab, abab, ababab.\nWithout the parentheses, ab+ would match abbb.",
+				"Second: limiting the reach of | .\n\n(c|r)at matches cat and rat.\n\nWithout the parentheses, c|rat means c or rat.",
+				"Putting it all together, a simple e-mail:\n\n[a-z0-9.]+@[a-z]+\\.(com|org)\n\nRead it piece by piece: the name, the at sign, the domain, a real dot and the ending, com or org. Real e-mails vary more, but that is the idea.",
+				"Master tip: to read a long regex, split it into pieces, as above.\n\nTo write one, start from the examples that must be accepted and rejected, and adjust the rule until it separates the two groups. That's what you do in battle defense!"
+			],
+			"exercises": [
+				{"kind": "string", "pattern": "US\\$[0-9]+", "mode": "full", "options": ["US$10", "US10", "$10"], "answer": 0,
+					"why": "\\$ is a literal dollar sign: the text needs US, then $, then digits. US10 has no dollar sign, and $10 has no US."},
+				{"kind": "string", "pattern": "(ha)+!", "mode": "full", "options": ["haha!", "hah!", "h!"], "answer": 0,
+					"why": "The + repeats the whole group ha. hah! stops in the middle of a repetition, and h! has no complete ha."},
+				{"kind": "regex", "mode": "full", "accepted": ["cat", "rat"], "rejected": ["at", "crat", "mat"], "options": ["c|rat", "(c|r)at", "[cr]?at"], "answer": 1,
+					"why": "The parentheses limit the or to the first letter. c|rat accepts only c or rat, and the ? would let at through."}
+			]
+		}
+	]
+}

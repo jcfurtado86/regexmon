@@ -81,7 +81,12 @@ var player_pos := START_POS
 var challenges: Dictionary = {}
 
 func _ready() -> void:
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/challenges.json"))
+	_load_challenges()
+	I18n.changed.connect(_load_challenges)
+
+# Desafios no idioma atual (recarregados quando o idioma muda).
+func _load_challenges() -> void:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(I18n.data_path("challenges.json")))
 	if parsed is Dictionary:
 		challenges = parsed
 	else:
@@ -100,6 +105,7 @@ func advance_to(new_step: int) -> void:
 func unlock(group: String, grass_ids: Array) -> void:
 	if not unlocked.has(group):
 		unlocked.append(group)
+		Audio.jingle("simbolos")
 	for id in grass_ids:
 		if not completed.has(id) and not pending_grass.has(id):
 			pending_grass.append(id)

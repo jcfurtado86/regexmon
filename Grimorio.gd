@@ -164,6 +164,7 @@ func _build() -> void:
 	_hint.add_theme_color_override("font_color", c.hint)
 
 func open() -> void:
+	Audio.sfx("menu_abrir")
 	_monsters.clear()
 	for id in GameState.challenges:
 		if GameState.challenges[id] is Dictionary:   # pula a entrada "_doc"
@@ -195,12 +196,16 @@ func _input(event: InputEvent) -> void:
 	if not _accept:
 		return
 	if event.is_action_pressed("ui_down"):
+		Audio.sfx("cursor")
 		_sel[_tab] = mini(_sel[_tab] + 1, _count() - 1)
 	elif event.is_action_pressed("ui_up"):
+		Audio.sfx("cursor")
 		_sel[_tab] = maxi(_sel[_tab] - 1, 0)
 	elif event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left"):
+		Audio.sfx("pagina")
 		_tab = 1 - _tab
 	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("menu"):
+		Audio.sfx("voltar")
 		_accept = false
 		_closed.emit()
 		return

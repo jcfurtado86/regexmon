@@ -62,6 +62,18 @@ func set_language(code: String) -> void:
 func next_language() -> void:
 	set_language(LANGS[(LANGS.find(lang) + 1) % LANGS.size()])
 
+# Arquivo de dados no idioma atual: data/en/x.json se existir, senão data/x.json.
+# Os desafios, livros e missões têm versão própria por idioma porque os padrões
+# e exemplos (e as respostas certas) mudam junto com o texto.
+static func data_path(file: String, code := "") -> String:
+	if code == "":
+		code = TranslationServer.get_locale()
+	if code != "pt_BR":
+		var p := "res://data/%s/%s" % [code, file]
+		if FileAccess.file_exists(p):
+			return p
+	return "res://data/" + file
+
 # Tradução de uma frase (o português é a chave).
 static func t(text: String) -> String:
 	var out := String(TranslationServer.translate(text))

@@ -65,6 +65,7 @@ func player_in_grass():
 
 func _on_area_2d_body_entered(_body):
 	player_inside = true
+	Audio.sfx("grama", randf_range(0.9, 1.1), -4.0)
 	anim_player.play("Stepped")
 	
 func _on_area_2d_body_exited(_body):

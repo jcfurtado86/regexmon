@@ -30,6 +30,7 @@ var input_direction = Vector2(0 ,1)
 var is_moving = false
 var stop_input = false
 var percent_moved_to_next_tile = 0.0
+var _bump_ms := 0   # último esbarrão (um "tump" por esbarrão, não a cada quadro)
 
 func _ready():
 	add_to_group("player")
@@ -179,6 +180,7 @@ func move(delta):
 			return
 		if percent_moved_to_next_tile == 0.0:
 			emit_signal("player_entering_door_signal")
+			Audio.sfx("porta")
 			stop_input = true
 			$AnimationPlayer.play("Dissapear")
 			#$Camera2D.set_enabled(false)	
@@ -224,6 +226,10 @@ func move(delta):
 		else:
 			position = initial_position + (TILE_SIZE * input_direction * percent_moved_to_next_tile)
 	else:
+		# Esbarrou: toca o "tump" (o intervalo mínimo do Audio evita repetir a cada quadro).
+		if not stop_input and Time.get_ticks_msec() - _bump_ms > 400:
+			Audio.sfx("parede", 1.0, -6.0)
+		_bump_ms = Time.get_ticks_msec()
 		is_moving = false
 		percent_moved_to_next_tile = 0.0
 
