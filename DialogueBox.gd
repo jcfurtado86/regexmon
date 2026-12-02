@@ -69,7 +69,7 @@ func toast(text: String, seconds := 2.5) -> void:
 	var my_id := _toast_id
 	# Texto antes do tamanho: um Label não encolhe abaixo da largura do texto
 	# anterior, e um nome curto depois de um longo ficava fora da caixa.
-	_toast_label.text = text
+	_toast_label.text = I18n.t(text)
 	_toast_label.size = Vector2.ZERO
 	var w: float = _toast_label.get_combined_minimum_size().x + 20
 	_toast_box.size.x = w
@@ -111,7 +111,7 @@ func say(speaker: String, text: String) -> void:
 	active = true
 	_freeze_player(true)
 	_set_speaker(speaker)
-	for page in _paginate(text):
+	for page in _paginate(I18n.t(text)):
 		_text_label.text = page
 		_set_visible(true)
 		_blink_arrow()
@@ -121,7 +121,7 @@ func say(speaker: String, text: String) -> void:
 	_freeze_player(false)
 
 func _set_speaker(speaker: String) -> void:
-	_name_label.text = speaker
+	_name_label.text = I18n.t(speaker)
 	if speaker != "":
 		_name_label.size = Vector2.ZERO
 		_name_box.size.x = _name_label.get_combined_minimum_size().x + 14
@@ -132,7 +132,7 @@ func choose(speaker: String, text: String, options: Array) -> int:
 	active = true
 	_freeze_player(true)
 	_set_speaker(speaker)
-	var pages := _paginate(text)
+	var pages := _paginate(I18n.t(text))
 	for i in pages.size() - 1:
 		_text_label.text = pages[i]
 		_set_visible(true)
@@ -163,7 +163,7 @@ func _render_choice() -> void:
 	var lines: Array[String] = []
 	var widest := 0.0
 	for i in _choice_options.size():
-		var line: String = ("> " if i == _choice_index else "   ") + str(_choice_options[i])
+		var line: String = ("> " if i == _choice_index else "   ") + I18n.t(str(_choice_options[i]))
 		lines.append(line)
 		widest = maxf(widest, FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
 	_choice_label.text = "\n".join(lines)

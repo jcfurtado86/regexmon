@@ -266,14 +266,14 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Node2D/Mesa_clara6"]
 texture = ExtResource("moveis")
 centered = false
-offset = Vector2(3, -24)
+offset = Vector2(5, -21)
 region_enabled = true
-region_rect = Rect2(93, 158, 41, 40)
+region_rect = Rect2(93, 161, 38, 37)
 
 [node name="Em_cima0" type="Sprite2D" parent="Node2D/Mesa_clara6"]
 texture = ExtResource("moveis")
 centered = false
-offset = Vector2(16, -30)
+offset = Vector2(16, -27)
 region_enabled = true
 region_rect = Rect2(17, 1068, 15, 16)
 

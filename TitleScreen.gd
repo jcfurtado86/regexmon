@@ -13,7 +13,7 @@ const HOW_TO := [
 	"Você é Mini me, herdeira de dois mestres de regex. Proteja o campus da UNIFAP dos Regexmons!\n\nSetas: andar\nENTER: conversar e confirmar\nESC: menu",
 	"Cada batalha tem dois turnos.\n\nATAQUE: digite uma string que case com o feitiço do Regexmon.\n\nDEFESA: escreva uma regex que aceite as strings de ACEITE e rejeite as de REJEITE.",
 	"Você pode errar 3 vezes por batalha. A partir do 2º erro, uma dica aparece no quadro.\n\nAcertar de primeira aumenta seu domínio em cada grupo de símbolos. Os ginásios pedem um domínio mínimo.",
-	"No menu (ESC):\nGrimório: símbolos aprendidos e seu domínio.\nMissão: o que fazer agora.\n\nO jogo salva sozinho a cada avanço.",
+	"No menu (ESC):\nGrimório: símbolos aprendidos e seu domínio.\nMapa: o campus, você e o objetivo.\nMissão: o que fazer agora.\n\nO jogo salva sozinho a cada avanço.",
 ]
 const CREDITS := [
 	"RegexMon: um jogo de apoio ao ensino-aprendizagem de Expressões Regulares.\n\nTCC de Lorena Roberta Nunes Guimarães\nCiência da Computação - UNIFAP, 2026\n\nOrientação: Prof. Dr. Julio Cezar Costa Furtado",
@@ -53,7 +53,7 @@ func _ready() -> void:
 	title.add_theme_constant_override("shadow_offset_y", 2)
 	add_child(title)
 
-	_menu_box = _panel(Rect2(105, 74, 110, 76))
+	_menu_box = _panel(Rect2(88, 70, 144, 76))
 	_info_box = _panel(Rect2(10, 66, 300, 108))
 	_info_label = _label("", 10, TEXT_COLOR)
 	_info_label.position = Vector2(8, 6)
@@ -112,7 +112,7 @@ func _show_menu() -> void:
 	options = []
 	if GameState.has_save():
 		options.append("CONTINUAR")
-	options.append_array(["NOVO JOGO", "COMO JOGAR", "CREDITOS"])
+	options.append_array(["NOVO JOGO", "COMO JOGAR", "CREDITOS", "IDIOMA"])
 	for l in _labels:
 		l.queue_free()
 	_labels.clear()
@@ -131,7 +131,10 @@ func _show_menu() -> void:
 
 func _refresh_menu() -> void:
 	for i in options.size():
-		_labels[i].text = ("> " if i == selected else "  ") + options[i]
+		var text: String = I18n.t(options[i])
+		if options[i] == "IDIOMA":
+			text = "%s: %s" % [I18n.t("IDIOMA"), I18n.NAMES[I18n.lang]]
+		_labels[i].text = ("> " if i == selected else "  ") + text
 
 func _show_pages(list: Array) -> void:
 	mode = Mode.PAGES
@@ -142,8 +145,8 @@ func _show_pages(list: Array) -> void:
 	_render_page()
 
 func _render_page() -> void:
-	var footer := "\n\n(ENTER: próxima   ESC: voltar)" if page < pages.size() - 1 else "\n\n(ENTER / ESC: voltar)"
-	_info_label.text = pages[page] + footer
+	var footer := I18n.t("(ENTER: próxima   ESC: voltar)") if page < pages.size() - 1 else I18n.t("(ENTER / ESC: voltar)")
+	_info_label.text = I18n.t(pages[page]) + "\n\n" + footer
 	_debounce()
 
 func _debounce() -> void:
@@ -205,6 +208,10 @@ func _choose(option: String) -> void:
 			_show_pages(HOW_TO)
 		"CREDITOS":
 			_show_pages(CREDITS)
+		"IDIOMA":
+			# Troca na hora; a tela inicial e o resto do jogo passam a usar o novo idioma.
+			I18n.next_language()
+			_refresh_menu()
 
 func _ask_code() -> void:
 	mode = Mode.CODE

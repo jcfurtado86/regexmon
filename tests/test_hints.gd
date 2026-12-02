@@ -9,6 +9,7 @@ func check(ok: bool, msg: String) -> void:
 		failures += 1
 
 func _initialize():
+	TranslationServer.set_locale("pt_BR")   # as checagens usam o texto em português
 	var h := Hints.attack_hint("^[a-z]{2,4}(-[a-z]{2,}){2,4}$", "mago")
 	print(h)
 	check(h.contains("(-[a-z]{2,}){2,4}") and h.contains("de 2 a 4 vezes"), "ataque: aponta o grupo que faltou")

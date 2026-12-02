@@ -126,6 +126,17 @@ func grass_battles() -> void:
 		await pump(func(): return GS.pending_grass.size() < before and idle())
 	check(GS.pending_grass.is_empty(), "encontros roteirizados da grama concluídos")
 
+# Treino extra na grama até o domínio pedido pelo ginásio (GYM_MASTERY).
+func train(group: String) -> void:
+	var guard := 0
+	while GS.mastery_level(group) < GS.GYM_MASTERY and guard < 20:
+		guard += 1
+		sm.transition_to_battle("res://battle_scene.tscn", GS.next_grass_enemy())
+		await pump(func(): return map().name == "BattleScene", 30)
+		await pump(func(): return map().name != "BattleScene" and idle(), 300)
+	print("  treino: %s Lv %d em %d batalha(s)" % [group, GS.mastery_level(group), guard])
+	check(GS.mastery_level(group) >= GS.GYM_MASTERY, "treino na grama até %s Lv %d" % [group, GS.GYM_MASTERY])
+
 func _run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://telemetria.csv"))
@@ -181,6 +192,7 @@ func _run():
 	await pump(func(): return idle())
 	check(GS.step == S.TRAINED, "rival recusa antes do treino")
 	await grass_battles()
+	await train("rep")
 
 	print("== Derrota na Quadra (3 erros)")
 	await talk_at(St().TOWN_NPCS.rival_quadra[0])
@@ -193,6 +205,7 @@ func _run():
 	await pump(func(): return GS.step == S.GYM1 and idle())
 	check(GS.unlocked.has("quant"), "quantificadores liberados")
 	await grass_battles()
+	await train("quant")
 
 	print("== Ginásio 2 (RU)")
 	check(await enter_building("ru"), "entra no RU")
@@ -201,6 +214,7 @@ func _run():
 	check(GS.unlocked.has("anchor"), "âncoras liberadas")
 	check(await leave_building(), "sai do RU")
 	await grass_battles()
+	await train("anchor")
 
 	print("== Ginásio 3 (Prédio)")
 	check(await enter_building("predio"), "entra no prédio de Engenharia")
@@ -245,7 +259,7 @@ func _run():
 	var csv := FileAccess.get_file_as_string("user://telemetria.csv").split("\n", false)
 	check(csv.size() > 40, "telemetria com %d linhas" % csv.size())
 	check(csv.size() > 1 and csv[1].contains("TESTE01"), "código do participante na telemetria")
-	check(GS.mastery_level("rep") >= 2 and GS.mastery_level("quant") >= 2 and GS.mastery_level("anchor") >= 2, "domínio Lv 2+ nos três grupos")
+	check(GS.mastery_level("rep") >= 3 and GS.mastery_level("quant") >= 3 and GS.mastery_level("anchor") >= 3, "domínio Lv 3+ nos três grupos")
 
 	print("\n%d falha(s)." % failures)
 	quit(1 if failures > 0 else 0)

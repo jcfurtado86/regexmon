@@ -376,7 +376,7 @@ func _study(shelf: Dictionary) -> void:
 	await BookReader.read(title, shelf.pages)
 	var exercises: Array = shelf.get("exercises", [])
 	while true:
-		var options := ["Fazer os %d exercícios" % exercises.size(), "Ler de novo", "Sair"]
+		var options := [I18n.t("Fazer os %d exercícios") % exercises.size(), "Ler de novo", "Sair"]
 		var pick := await DialogueBox.choose(title, "E agora? Que tal testar o que você leu?", options)
 		if pick == 0:
 			await _exercises(shelf, exercises)
@@ -392,16 +392,16 @@ func _exercises(shelf: Dictionary, exercises: Array, prefix := "biblioteca") -> 
 	for i in exercises.size():
 		var ex: Dictionary = exercises[i]
 		var started := Time.get_ticks_msec()
-		var pick := await DialogueBox.choose("Exercício %d de %d" % [i + 1, exercises.size()], _question(ex), ex.options)
+		var pick := await DialogueBox.choose(I18n.t("Exercício %d de %d") % [i + 1, exercises.size()], _question(ex), ex.options)
 		if pick < 0:
 			return right
 		var ok: bool = pick == int(ex.answer)
 		if ok:
 			right += 1
 		_log_study(shelf, i, ex, str(ex.options[pick]), ok, (Time.get_ticks_msec() - started) / 1000.0, prefix)
-		var head: String = "Isso mesmo! " if ok else "Ainda não: a resposta é %s. " % ex.options[int(ex.answer)]
-		await _say("Exercício %d de %d" % [i + 1, exercises.size()], head + ex.why)
-	var end := "Você acertou %d de %d." % [right, exercises.size()]
+		var head: String = I18n.t("Isso mesmo!") + " " if ok else I18n.t("Ainda não: a resposta é %s. ") % I18n.t(str(ex.options[int(ex.answer)]))
+		await _say(I18n.t("Exercício %d de %d") % [i + 1, exercises.size()], head + I18n.t(ex.why))
+	var end := I18n.t("Você acertou %d de %d.") % [right, exercises.size()]
 	if prefix == "biblioteca":
 		if right == exercises.size():
 			end += " Excelente, este conteúdo está dominado!"
@@ -415,12 +415,12 @@ func _question(ex: Dictionary) -> String:
 		return ex.question
 	var whole: bool = ex.mode == "full"
 	if ex.kind == "regex":
-		return "Qual regex aceita %s e rejeita %s?%s" % [
+		return I18n.t("Qual regex aceita %s e rejeita %s?%s") % [
 			", ".join(ex.accepted), ", ".join(ex.rejected),
-			" (texto inteiro)" if whole else " (busca na linha)"]
+			I18n.t(" (texto inteiro)") if whole else I18n.t(" (busca na linha)")]
 	if whole:
-		return "Qual texto casa por inteiro com  %s ?" % ex.pattern
-	return "Em qual linha a busca por  %s  encontra algo?" % ex.pattern
+		return I18n.t("Qual texto casa por inteiro com  %s ?") % ex.pattern
+	return I18n.t("Em qual linha a busca por  %s  encontra algo?") % ex.pattern
 
 func _log_study(shelf: Dictionary, i: int, ex: Dictionary, answer: String, ok: bool, seconds: float, prefix := "biblioteca") -> void:
 	var data := {
@@ -467,7 +467,7 @@ func intro() -> void:
 	await get_tree().create_timer(0.6).timeout
 	await _say("Mini me", "QUÊ? Que lugar é esse?? Como eu vim parar aqui??? TEM ALGUÉM AÍ??")
 	await _say("Mini me", "Calma... acho que conheço esse lugar. É o Bloco de Ciência da Computação da UNIFAP!")
-	await _say("", "Setas: andar.  ENTER: conversar e confirmar.  ESC: menu (Grimório, Missão, Salvar).")
+	await _say("", "Setas: andar.  ENTER: conversar e confirmar.  ESC: menu (Grimório, Mapa, Missão, Salvar).")
 	_finish()
 
 func _vo_chico() -> void:
@@ -492,7 +492,7 @@ func _vo_chico() -> void:
 	elif GameState.step == S.MET_CHICO:
 		await _say("Vô Chico", "A luz brilhante está no campo de futebol, aqui do lado do bloco!")
 	else:
-		await _say("Vô Chico", "Estou orgulhoso, minha filha. " + GameState.objective())
+		await _say("Vô Chico", I18n.t("Estou orgulhoso, minha filha.") + " " + I18n.t(GameState.objective()))
 
 func _faisca() -> void:
 	await _say("", "Você encontrou a luz brilhante!")
@@ -530,7 +530,7 @@ func _vo_rita() -> void:
 
 func _treinador(min_step: int, text: String) -> void:
 	if GameState.step > min_step:
-		await _say("Treinador", "Você já venceu este ginásio. " + GameState.objective())
+		await _say("Treinador", I18n.t("Você já venceu este ginásio.") + " " + I18n.t(GameState.objective()))
 	else:
 		await _say("Treinador", text)
 
@@ -540,7 +540,7 @@ func _need_grass(speaker: String, gym: String) -> bool:
 	var miss := GameState.missing_for(gym)
 	if miss.is_empty():
 		return false
-	await _say(speaker, "Ainda está verde! Treine na grama alta. Falta: %s. Acertar de primeira dá mais experiência." % ", ".join(miss))
+	await _say(speaker, I18n.t("Ainda está verde! Treine na grama alta. Falta: %s. Acertar de primeira dá mais experiência.") % ", ".join(miss))
 	return true
 
 func _gym_quadra() -> void:
@@ -632,7 +632,7 @@ func _lab(npc: String) -> void:
 	var lab := _find("labs", npc)
 	var who: String = NPC_NAMES[npc]
 	if GameState.flag("lab_" + lab.id):
-		await _say(who, "Você já domina o símbolo %s. Siga a trilha!" % lab.symbol)
+		await _say(who, I18n.t("Você já domina o símbolo %s. Siga a trilha!") % I18n.t(lab.symbol))
 		return
 	if GameState.step < GameState.Step.GYM3:
 		await _say(who, "O laboratório está fechado para pesquisa. Volte depois de vencer os três ginásios!")
@@ -725,9 +725,9 @@ func _mission(npc: String) -> void:
 			return
 		var up_again := GameState.add_mastery(m.reward, "attack", true)
 		GameState.save_game()
-		var prize_again := "Você ganhou mais experiência em %s!" % GameState.GROUP_NAMES[m.reward]
+		var prize_again := I18n.t("Você ganhou mais experiência em %s!") % I18n.t(GameState.GROUP_NAMES[m.reward])
 		if up_again > 0:
-			prize_again += " %s subiu para Lv %d!" % [GameState.GROUP_NAMES[m.reward], up_again]
+			prize_again += I18n.t(" %s subiu para Lv %d!") % [I18n.t(GameState.GROUP_NAMES[m.reward]), up_again]
 		await _say("", prize_again)
 		return
 	if not GameState.unlocked.has(m.requires):
@@ -746,9 +746,9 @@ func _mission(npc: String) -> void:
 	var up := GameState.add_mastery(m.reward, "defense", true)
 	GameState.save_game()
 	await _say(who, m.done)
-	var prize := "Você ganhou experiência em %s!" % GameState.GROUP_NAMES[m.reward]
+	var prize := I18n.t("Você ganhou experiência em %s!") % I18n.t(GameState.GROUP_NAMES[m.reward])
 	if up > 0:
-		prize += " %s subiu para Lv %d!" % [GameState.GROUP_NAMES[m.reward], up]
+		prize += I18n.t(" %s subiu para Lv %d!") % [I18n.t(GameState.GROUP_NAMES[m.reward]), up]
 	await _say("", prize)
 
 # ---------------------------------------------------------------

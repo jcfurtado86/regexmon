@@ -8,9 +8,10 @@ extends CanvasLayer
 # aba, ESC fecha.
 # Uso:  await Grimorio.open()
 #
-# Aparência de livro: capa de couro vinho com cantoneiras douradas e páginas.
+# Aparência: páginas claras sobre um vidro fosco (o jogo desfocado atrás).
 
 const FONT := preload("res://Assets/UI/pkmnfl.ttf")
+const GLASS := preload("res://Assets/UI/vidro_fosco.tres")
 const ROWS := 8
 const ROW_H := 16
 
@@ -22,7 +23,7 @@ const STYLES := {
 		"page": Color(0.96, 0.92, 0.80), "page_border": Color(0.62, 0.46, 0.26),
 		"title": Color(0.95, 0.80, 0.40), "text": Color(0.24, 0.18, 0.14),
 		"muted": Color(0.55, 0.47, 0.38), "select": Color(0.85, 0.66, 0.28, 0.45),
-		"tab_on": Color(0.95, 0.80, 0.40), "tab_off": Color(0.70, 0.45, 0.40),
+		"tab_on": Color(0.95, 0.80, 0.40), "tab_off": Color(0.75, 0.75, 0.80),
 		"hint": Color(0.92, 0.78, 0.50), "accent": Color(0.55, 0.12, 0.16),
 	},
 }
@@ -112,11 +113,14 @@ func _build() -> void:
 	_root = Control.new()
 	_root.size = Vector2(320, 180)
 	add_child(_root)
-	var frame := _panel(_root, Rect2(0, 0, 320, 180), c.frame, c.frame_border, 2)
-	# Cantoneiras douradas e lombada entre as páginas.
-	for pt in [Vector2(3, 3), Vector2(311, 3), Vector2(3, 171), Vector2(311, 171)]:
-		_panel(frame, Rect2(pt, Vector2(6, 6)), c.frame_border, c.frame_border)
-	_panel(frame, Rect2(157, 22, 6, 144), c.accent.darkened(0.3), c.accent.darkened(0.5))
+	# Fundo de vidro fosco: o jogo aparece atrás, desfocado.
+	var glass := ColorRect.new()
+	glass.size = Vector2(320, 180)
+	glass.material = GLASS
+	_root.add_child(glass)
+	var frame := Control.new()
+	frame.size = Vector2(320, 180)
+	_root.add_child(frame)
 	var left_x := 8.0
 	var title_x := 12.0
 	_title = _label(frame, Vector2(title_x, 4))
@@ -243,7 +247,7 @@ func _known(idx: int) -> bool:
 
 func _entry_name(idx: int) -> String:
 	if _tab == 0:
-		return "%s  %s" % [SYMBOLS[idx][0], SYMBOLS[idx][1]]
+		return "%s  %s" % [SYMBOLS[idx][0], I18n.t(SYMBOLS[idx][1])]
 	return str(_monsters[idx][1].name)
 
 # Escreve as linhas da ficha de cima para baixo, cada uma logo abaixo da anterior.
@@ -270,10 +274,10 @@ func _show_symbol(idx: int) -> void:
 		return
 	_big.text = s[0]
 	var group: String = s[2]
-	var dom: String = GROUP_TITLES[group]
+	var dom: String = I18n.t(GROUP_TITLES[group])
 	if GameState.GROUPS.has(group):
 		dom += "  Lv %d" % GameState.mastery_level(group)
-	_write(40, [s[1], dom, s[3], "Exemplo:  %s" % s[4], "casa:  %s" % s[5]],
+	_write(40, [s[1], dom, s[3], I18n.t("Exemplo:  %s") % s[4], I18n.t("casa:  %s") % s[5]],
 		[c.accent, c.muted, c.text, c.text, c.text])
 
 func _show_monster(idx: int) -> void:
@@ -293,6 +297,6 @@ func _show_monster(idx: int) -> void:
 		return
 	_sprite.modulate = Color.WHITE
 	var won := GameState.completed.has(id)
-	_write(60, [str(m.name), "%s  Lv %d" % [GROUP_TITLES.get(m.group, m.group), int(m.get("level", 1))],
+	_write(60, [str(m.name), "%s  Lv %d" % [I18n.t(GROUP_TITLES.get(m.group, m.group)), int(m.get("level", 1))],
 		"Feitiço:", str(m.attack_regex), "Vencido!" if won else "Visto, ainda não vencido."],
 		[c.accent, c.muted, c.text, c.text, c.accent if won else c.muted])

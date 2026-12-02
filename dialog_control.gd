@@ -10,8 +10,8 @@ var current_type: String = "initial"
 func show_dialog(line1: String, line2: String, dialog_type: String = "initial") -> void:
 	current_type = dialog_type
 
-	line1 = str(line1)
-	line2 = str(line2)
+	line1 = I18n.t(str(line1))
+	line2 = I18n.t(str(line2))
 
 	label.text = line1 + "\n" + line2
 

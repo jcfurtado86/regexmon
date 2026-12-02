@@ -29,8 +29,8 @@ static func attack_hint(pattern: String, answer: String) -> String:
 		k = top
 	var failing: String = tokens[k]
 	if k == 0:
-		return "O começo da sua string não atende o primeiro trecho, %s: %s." % [failing, explain(failing)]
-	return "Sua string casa com %s, mas falha em %s: %s." % ["".join(tokens.slice(0, k)), failing, explain(failing)]
+		return _t("O começo da sua string não atende o primeiro trecho, %s: %s.") % [failing, explain(failing)]
+	return _t("Sua string casa com %s, mas falha em %s: %s.") % ["".join(tokens.slice(0, k)), failing, explain(failing)]
 
 # ---------------------------------------------------------------
 # Defesa: quais strings a regex trata errado
@@ -45,17 +45,17 @@ static func defense_hint(player_regex: String, accepted: Array, rejected: Array,
 	var parts: Array[String] = []
 	for s in accepted:
 		if rx.search(s) == null:
-			parts.append("deveria aceitar '%s', mas rejeitou" % s)
+			parts.append(_t("deveria aceitar '%s', mas rejeitou") % s)
 			break
 	for s in rejected:
 		if rx.search(s) != null:
-			parts.append("deveria rejeitar '%s', mas aceitou" % s)
+			parts.append(_t("deveria rejeitar '%s', mas aceitou") % s)
 			break
 	if parts.is_empty():
 		return "Confira as duas listas do quadro."
-	var text := "Sua regex " + " e ".join(parts) + "."
+	var text := _t("Sua regex %s.") % _t(" e ").join(parts)
 	if mode == "full":
-		text += " Ela precisa casar a string inteira."
+		text += " " + _t("Ela precisa casar a string inteira.")
 	return text
 
 # ---------------------------------------------------------------
@@ -110,36 +110,40 @@ static func explain(token: String) -> String:
 
 	var what := ""
 	if atom == ".":
-		what = "qualquer caractere"
+		what = _t("qualquer caractere")
 	elif atom.begins_with("[^"):
-		what = "um caractere que NÃO esteja em [%s]" % atom.substr(2, atom.length() - 3)
+		what = _t("um caractere que NÃO esteja em [%s]") % atom.substr(2, atom.length() - 3)
 	elif atom.begins_with("["):
-		what = "um caractere de [%s]" % atom.substr(1, atom.length() - 2)
+		what = _t("um caractere de [%s]") % atom.substr(1, atom.length() - 2)
 	elif atom == "^":
-		what = "o início da string"
+		what = _t("o início da string")
 	elif atom == "$":
-		what = "o fim da string"
+		what = _t("o fim da string")
 	elif atom == "\\b":
-		what = "uma borda de palavra"
+		what = _t("uma borda de palavra")
 	elif atom.begins_with("\\"):
-		what = "o caractere '%s' literal" % atom.substr(1)
+		what = _t("o caractere '%s' literal") % atom.substr(1)
 	elif atom.begins_with("("):
-		what = "o grupo %s" % atom
+		what = _t("o grupo %s") % atom
 	else:
-		what = "o caractere '%s'" % atom
+		what = _t("o caractere '%s'") % atom
 
 	match quant:
 		"?":
-			return what + ", zero ou uma vez"
+			return what + _t(", zero ou uma vez")
 		"*":
-			return what + ", zero ou mais vezes"
+			return what + _t(", zero ou mais vezes")
 		"+":
-			return what + ", uma ou mais vezes"
+			return what + _t(", uma ou mais vezes")
 		"":
 			return what
 	var nums := quant.substr(1, quant.length() - 2).split(",")
 	if nums.size() == 1:
-		return what + ", exatamente %s vezes" % nums[0]
+		return what + _t(", exatamente %s vezes") % nums[0]
 	if nums[1] == "":
-		return what + ", %s ou mais vezes" % nums[0]
-	return what + ", de %s a %s vezes" % [nums[0], nums[1]]
+		return what + _t(", %s ou mais vezes") % nums[0]
+	return what + _t(", de %s a %s vezes") % [nums[0], nums[1]]
+
+# Tradução sem depender do autoload I18n (Hints também roda em testes sem a árvore pronta).
+static func _t(text: String) -> String:
+	return String(TranslationServer.translate(text))

@@ -137,23 +137,23 @@ func _refresh(sm: Node, player: Node) -> void:
 	var building: String = plan[0]
 	var gym: String = plan[3]
 	var missing: Array = GameState.missing_for(gym) if gym != "" else []
-	missing = missing.filter(func(m): return not m.begins_with("vencer o ginásio"))
+	missing = missing.filter(func(m): return m != I18n.t("vencer o ginásio anterior"))
 
 	if not missing.is_empty():
-		text = "Treine na grama: " + _short_missing(missing[0])
+		text = I18n.t("Treine na grama: %s") % _short_missing(missing[0])
 		_target = INTERIOR_EXIT if not in_town else _nearest_grass(sm, player)
 	elif building != "":
 		var bname: String = _building_name(building)
 		if here == building:
-			text = "Fale com " + _npc_name(plan[1])
+			text = I18n.t("Fale com %s") % I18n.t(_npc_name(plan[1]))
 			var npcs: Dictionary = Story.INTERIOR_NPCS.get(building, {})
 			if npcs.has(plan[1]):
 				_target = npcs[plan[1]][0]
 		elif in_town:
-			text = "Vá ao " + bname
+			text = I18n.t("Vá ao %s") % I18n.t(bname)
 			_target = GameState.INTERIORS[building].door
 		else:
-			text = "Saia e vá ao " + bname
+			text = I18n.t("Saia e vá ao %s") % I18n.t(bname)
 			_target = INTERIOR_EXIT
 	else:
 		text = "Pegue a luz no campo de futebol" if step == GameState.Step.MET_CHICO else "Desafie o rival na Quadra"
@@ -226,7 +226,7 @@ static func _l1(p: Vector2, q: Vector2) -> float:
 	return absf(p.x - q.x) + absf(p.y - q.y)
 
 func _set_banner(text: String) -> void:
-	_banner_label.text = "> " + text
+	_banner_label.text = "> " + I18n.t(text)
 	_banner_label.size = Vector2.ZERO
 	_banner.size.x = minf(_banner_label.get_combined_minimum_size().x + 14, 256)
 
@@ -235,10 +235,12 @@ func _short_missing(m: String) -> String:
 	var cut := m.find(" (")
 	if cut != -1:
 		m = m.left(cut)
-	if m.begins_with("vencer o Regexmon novo"):
-		return "1 Regexmon novo"
-	if m.begins_with("vencer os "):
-		return m.trim_prefix("vencer os ").trim_suffix(" da grama")
+	# Os textos já vêm traduzidos de GameState.missing_for: compara com as frases do idioma atual.
+	if m == I18n.t("vencer o Regexmon novo da grama"):
+		return I18n.t("1 Regexmon novo")
+	for n in range(2, 10):
+		if m == I18n.t("vencer os %d Regexmons novos da grama") % n:
+			return I18n.t("%d Regexmons novos") % n
 	return m
 
 func _building_name(b: String) -> String:

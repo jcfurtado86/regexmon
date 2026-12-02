@@ -95,17 +95,17 @@ func _build_panel() -> void:
 	_panel.patch_margin_right = 6
 	_panel.patch_margin_bottom = 6
 	_panel.position = Vector2(4, 4)
-	_panel.size = Vector2(312, 46)
+	_panel.size = Vector2(312, 38)
 	_panel.visible = false
 	layer.add_child(_panel)
 	_panel_label = Label.new()
 	_panel_label.position = Vector2(7, 5)
-	_panel_label.size = Vector2(298, 44)
+	_panel_label.size = Vector2(298, 30)
 	_panel_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_panel_label.add_theme_font_override("font", preload("res://Assets/UI/pkmnfl.ttf"))
 	_panel_label.add_theme_font_size_override("font_size", 10)
 	_panel_label.add_theme_color_override("font_color", Color(0.24, 0.24, 0.24))
-	_panel_label.add_theme_constant_override("line_spacing", 5)
+	_panel_label.add_theme_constant_override("line_spacing", 2)
 	_panel.add_child(_panel_label)
 
 var _hint := ""
@@ -116,26 +116,22 @@ func set_hint(text: String) -> void:
 	_hint = text
 	_hint_phase = battle_phase
 	_update_panel(battle_phase)
+	show_panel(true)
 
 func show_panel(on: bool) -> void:
 	if _panel:
-		_panel.visible = on
+		_panel.visible = on and _hint != ""
 
-func _update_panel(phase: int) -> void:
+# O desafio aparece na caixa de digitação (embaixo). O quadro do topo só mostra
+# a dica do 2º erro, para não cobrir o Regexmon e a caixa dele.
+func _update_panel(_phase: int) -> void:
 	if _panel_label == null:
 		return
-	_panel.size.y = 46 if _hint == "" else 80
+	_panel_label.text = I18n.t("DICA: %s") % I18n.t(_hint) if _hint != "" else ""
+	_panel.size.y = 9 + maxi(1, _panel_label.get_line_count()) * 12
 	_panel_label.size.y = _panel.size.y - 8
-	if phase == 1:
-		_panel_label.text = "ATAQUE: digite uma string que case com\n%s\n%s" % [
-			enemy_data.get("attack_regex", ""), enemy_data.get("attack_intro_line2", "")]
-	else:
-		var acc: Array = enemy_data.get("defense_accepted", [])
-		var rej: Array = enemy_data.get("defense_rejected", [])
-		_panel_label.text = "DEFESA: escreva uma regex que\nACEITE:   %s\nREJEITE:   %s" % [
-			"    ".join(acc), "    ".join(rej)]
-	if _hint != "":
-		_panel_label.text += "\nDICA: " + _hint
+	if _hint == "":
+		_panel.visible = false
 
 # Caixa da jogadora: nome e nível. As tentativas restantes aparecem só na barra
 # de vida (os rótulos "3 /3" ficam escondidos na cena).
@@ -165,7 +161,7 @@ func setup_phase_1() -> void:
 	_update_panel(1)
 	dialog_control.show_dialog(
 		# O feitiço inteiro aparece no quadro do topo; aqui só cabem 2 linhas curtas.
-		str(enemy.data.get("name", "Regexmon")) + " lançou um feitiço!",
+		I18n.t("%s lançou um feitiço!") % str(enemy.data.get("name", "Regexmon")),
 		enemy.attack_intro_line2,
 		"initial_attack"
 	)
@@ -178,8 +174,8 @@ func setup_phase_2() -> void:
 	_update_panel(2)
 
 	dialog_control.show_dialog(
-		str(enemy.data.get("name", "Regexmon")) + " desafia você!",
-		"Escreva a regex pedida no quadro.",
+		I18n.t("%s desafia você!") % str(enemy.data.get("name", "Regexmon")),
+		"Prepare a regex de defesa.",
 		"defense_intro"
 	)
 

@@ -106,11 +106,11 @@ func _set_prompt(moment: String) -> void:
 		enemy_name = str(BattleScene.enemy.data.get("name", enemy_name))
 	match moment:
 		"battle_intro":
-			prompt_label.text = "%s quer lutar!\nO que você vai fazer?" % enemy_name
+			prompt_label.text = I18n.t("%s quer lutar!\nO que você vai fazer?") % enemy_name
 		"attack_success_round1":
-			prompt_label.text = "Agora %s ataca!\nPrepare a defesa." % enemy_name
+			prompt_label.text = I18n.t("Agora %s ataca!\nPrepare a defesa.") % enemy_name
 		"attack_fail_round1":
-			prompt_label.text = "%s resistiu.\nTente o ataque de novo." % enemy_name
+			prompt_label.text = I18n.t("%s resistiu.\nTente o ataque de novo.") % enemy_name
 		"defense_fail":
 			prompt_label.text = "A defesa falhou.\nTente de novo!"
 		_:

@@ -4,7 +4,8 @@ extends Camera2D
 # vizinha andando, a câmera desliza até lá e a jogadora espera parada. Num salto
 # (início do jogo, volta de batalha, porta, teletransporte), a câmera vai direto.
 # Tela: 640x352 px do mapa (40x22 tiles), vista com zoom 0,5 (640x360 na janela
-# de 320x180); a sobra de 8 px embaixo mostra a beirada da tela de baixo.
+# de 320x180); a sobra de 8 px embaixo fica coberta por uma faixa preta
+# (BarraRodape, em Town.tscn), para nada da tela de baixo vazar.
 
 const SCREEN := Vector2(640, 352)
 const ORIGIN := Vector2(8, 8)    # canto da tela A1 (o Town fica em (8, 8))

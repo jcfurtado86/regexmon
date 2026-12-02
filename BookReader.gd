@@ -65,7 +65,7 @@ func _label(pos: Vector2, color: Color) -> Label:
 func read(title: String, pages: Array) -> void:
 	_pages = []
 	for p in pages:
-		_pages.append_array(_layout(str(p)))
+		_pages.append_array(_layout(I18n.t(str(p))))
 	if _pages.is_empty():
 		return
 	_title.text = title

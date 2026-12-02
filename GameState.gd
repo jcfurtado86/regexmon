@@ -123,8 +123,8 @@ func report_battle(data: Dictionary, won: bool) -> void:
 # Maestria por grupo de metacaracteres
 # ---------------------------------------------------------------
 # Cada acerto soma XP no grupo do desafio: ataque de primeira +1, defesa de
-# primeira +2, defesa depois de errar +1. A cada XP_PER_LEVEL o domínio sobe
-# um nível (1 a 5). O domínio:
+# primeira +2, defesa depois de errar +1. O domínio sobe de nível (1 a 5)
+# conforme LEVEL_XP, com cada nível mais caro que o anterior. O domínio:
 #   - deixa os Regexmons da grama daquele grupo mais complexos;
 #   - faz a grama sortear mais o grupo em que a jogadora está mais fraca;
 #   - é exigido pelo rival para abrir o ginásio (GYM_MASTERY).
@@ -132,18 +132,21 @@ func report_battle(data: Dictionary, won: bool) -> void:
 
 const GROUPS := ["rep", "quant", "anchor"]
 const GROUP_NAMES := {"rep": "Representantes", "quant": "Quantificadores", "anchor": "Âncoras"}
-const XP_PER_LEVEL := 4
+# XP total para chegar a cada nível (Lv 1 a 5): cada nível custa mais que o
+# anterior (+6, +10, +14, +18).
+const LEVEL_XP := [0, 6, 16, 30, 48]
 const MAX_MASTERY := 5
-const GYM_MASTERY := 2
+const GYM_MASTERY := 3
 
 # Requisitos de cada ginásio: ginásio anterior vencido e domínio mínimo.
-# Leves de propósito (é um jogo pedagógico, não pode cansar): os encontros
-# roteirizados da grama já levam perto do Lv 2; só treina mais quem errou muito.
+# Os encontros roteirizados da grama levam perto do Lv 2; o Lv 3 pede treino
+# extra no campus (grama, missões opcionais), para as atividades fazerem parte
+# do caminho.
 const GYM_REQUIREMENTS := {
-	"quadra": {"step": Step.TRAINED, "mastery": {"rep": 2}},
-	"ru": {"step": Step.GYM1, "mastery": {"quant": 2}},
-	"predio": {"step": Step.GYM2, "mastery": {"anchor": 2}},
-	"medicina": {"step": Step.GYM3, "mastery": {"rep": 2, "quant": 2, "anchor": 2}},
+	"quadra": {"step": Step.TRAINED, "mastery": {"rep": GYM_MASTERY}},
+	"ru": {"step": Step.GYM1, "mastery": {"quant": GYM_MASTERY}},
+	"predio": {"step": Step.GYM2, "mastery": {"anchor": GYM_MASTERY}},
+	"medicina": {"step": Step.GYM3, "mastery": {"rep": GYM_MASTERY, "quant": GYM_MASTERY, "anchor": GYM_MASTERY}},
 }
 const GYM_TITLES := {"quadra": "o ginásio da Quadra", "ru": "o ginásio do RU", "predio": "o ginásio do Prédio", "medicina": "a batalha final"}
 
@@ -152,33 +155,37 @@ func missing_for(gym: String) -> Array[String]:
 	var req: Dictionary = GYM_REQUIREMENTS[gym]
 	var out: Array[String] = []
 	if step < req.step:
-		out.append("vencer o ginásio anterior")
+		out.append(I18n.t("vencer o ginásio anterior"))
 	if not pending_grass.is_empty() and step == req.step:
 		var n := pending_grass.size()
-		out.append("vencer o Regexmon novo da grama" if n == 1 else "vencer os %d Regexmons novos da grama" % n)
+		out.append(I18n.t("vencer o Regexmon novo da grama") if n == 1 else I18n.t("vencer os %d Regexmons novos da grama") % n)
 	for g in req.mastery:
 		if mastery_level(g) < req.mastery[g]:
-			out.append("%s Lv %d (agora Lv %d)" % [GROUP_NAMES[g], req.mastery[g], mastery_level(g)])
+			out.append(I18n.t("%s Lv %d (agora Lv %d)") % [I18n.t(GROUP_NAMES[g]), req.mastery[g], mastery_level(g)])
 	if gym == "medicina" and step == Step.GYM3 and not trail_done():
-		out.append("passar pela Trilha dos Laboratórios e vencer os guardiões da estrada")
+		out.append(I18n.t("passar pela Trilha dos Laboratórios e vencer os guardiões da estrada"))
 	return out
 
 func missing_text(gym: String) -> String:
 	var m := missing_for(gym)
 	if m.is_empty():
 		return ""
-	return "Para enfrentar %s, falta: %s." % [GYM_TITLES[gym], ", ".join(m)]
+	return I18n.t("Para enfrentar %s, falta: %s.") % [I18n.t(GYM_TITLES[gym]), ", ".join(m)]
 
 var mastery := {"rep": 0, "quant": 0, "anchor": 0}
 
 func mastery_level(group: String) -> int:
-	return mini(MAX_MASTERY, 1 + int(mastery.get(group, 0)) / XP_PER_LEVEL)
+	var xp := int(mastery.get(group, 0))
+	var lv := 1
+	while lv < MAX_MASTERY and xp >= LEVEL_XP[lv]:
+		lv += 1
+	return lv
 
 # XP que falta para o próximo nível (0 no nível máximo).
 func xp_to_next(group: String) -> int:
 	if mastery_level(group) >= MAX_MASTERY:
 		return 0
-	return XP_PER_LEVEL - int(mastery.get(group, 0)) % XP_PER_LEVEL
+	return LEVEL_XP[mastery_level(group)] - int(mastery.get(group, 0))
 
 # Registra um acerto. Retorna o novo nível se o domínio subiu, senão 0.
 func add_mastery(group: String, phase: String, first_try: bool) -> int:
@@ -221,12 +228,12 @@ func can_enter(interior_id: String) -> String:
 			if step >= done_step:
 				return ""
 			var miss := missing_text(interior_id)
-			return "" if miss == "" else "A porta está trancada. " + miss
+			return "" if miss == "" else I18n.t("A porta está trancada.") + " " + miss
 		"medicina":
 			if step >= Step.FINISHED:
 				return ""
 			var miss2 := missing_text("medicina")
-			return "" if miss2 == "" else "Uma energia sombria bloqueia a entrada... " + miss2
+			return "" if miss2 == "" else I18n.t("Uma energia sombria bloqueia a entrada...") + " " + miss2
 		"lab_escape", "lab_ou", "lab_grupo":
 			return "" if step >= Step.GYM3 else "O laboratório está fechado para pesquisa. Volte depois de vencer os três ginásios!"
 	return ""
@@ -256,7 +263,7 @@ func _train_or(gym: String, text: String) -> String:
 	var m := missing_for(gym)
 	if m.is_empty():
 		return text
-	return "Treine na grama alta. Falta: %s. Depois: %s\nDica: na Biblioteca Central (prédio amarelo ao lado da Reitoria) há livros e exercícios de cada símbolo." % [", ".join(m), text]
+	return I18n.t("Treine na grama alta. Falta: %s. Depois: %s\nDica: na Biblioteca Central (prédio amarelo ao lado da Reitoria) há livros e exercícios de cada símbolo.") % [", ".join(m), I18n.t(text)]
 
 func objective_target() -> Vector2:
 	match step:
@@ -300,14 +307,14 @@ func trail_goal() -> Array:
 	var npcs: Dictionary = Story.TOWN_NPCS
 	for lab in LABS:
 		if not flag("lab_" + lab[0]):
-			return ["Trilha dos Laboratórios: entre no laboratório e aprenda %s." % lab[2],
-				INTERIORS["lab_" + lab[0]].door, "Trilha: aprenda %s" % lab[2]]
+			return [I18n.t("Trilha dos Laboratórios: entre no laboratório e aprenda %s.") % I18n.t(lab[2]),
+				INTERIORS["lab_" + lab[0]].door, I18n.t("Trilha: aprenda %s") % I18n.t(lab[2])]
 	if not flag("rival_estrada"):
 		return ["Siga pela estrada oeste. Alguém está esperando por você.", npcs.rival_estrada[0] + Vector2(0, 16), "Siga pela estrada oeste"]
 	for n in [1, 2, 3]:
 		if not flag("guardiao_%d" % n):
-			return ["Vença os guardiões da estrada norte (%d de 3)." % n, npcs["guardiao_%d" % n][0] + Vector2(0, 16),
-				"Guardião %d de 3 na estrada norte" % n]
+			return [I18n.t("Vença os guardiões da estrada norte (%d de 3).") % n, npcs["guardiao_%d" % n][0] + Vector2(0, 16),
+				I18n.t("Guardião %d de 3 na estrada norte") % n]
 	return []
 
 # ---------------------------------------------------------------

@@ -3,7 +3,7 @@ extends Control
 signal back_to_selector
 
 @export var max_chars: int = 60      # tamanho máximo da resposta digitada
-@export var visible_chars: int = 13  # quantos caracteres cabem na linha do menu
+@export var visible_chars: int = 28  # quantos caracteres cabem na linha de digitação
 @export var correct_answer: Array = []
 @export var max_errors: int = 3
 var current_errors: int = 0
@@ -29,9 +29,14 @@ var enemy: Node = null
 
 var health_tween: Tween
 
-const POS_INPUT  = Vector2(85, 140)
-const POS_ATACAR = Vector2(188, 124)
-const POS_VOLTAR = Vector2(188, 139)
+# A caixa de digitação fica numa camada sem a escala da cena (1,333 x 1,125),
+# com a mesma fonte e tamanho do quadro do desafio, em cima. Coordenadas da tela (320x180).
+const BOX := Rect2(0, 126, 320, 54)
+const POS_INPUT  = Vector2(8, 161)
+const POS_ATACAR = POS_INPUT   # sem botões: ENTER lança, ESC volta
+const POS_VOLTAR = POS_INPUT
+const FONT := preload("res://Assets/UI/pkmnfl.ttf")
+const TEXT_COLOR := Color(0.24, 0.24, 0.24)
 
 enum Option { INPUT, ATACAR, VOLTAR }
 var selected: Option = Option.INPUT
@@ -44,15 +49,16 @@ var _phase_mistakes := {"attack_1": 0, "defense": 0}
 
 
 func _ready() -> void:
+	_build_box()
 	arrow.visible = false
-	$left_menu.visible = false
+	_box.visible = false
 	$right_menu.visible = false
 
 	text_input.visible = false
 	text_input.editable = false
 	text_input.max_length = max_chars
 	# Textos longos são cortados com reticências; o quadro à direita mostra tudo.
-	for l in [label, label2]:
+	for l in [label]:
 		l.clip_text = true
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		# Com clip_text o recorte é a caixa do Label (9 px na cena), que cortava
@@ -66,12 +72,57 @@ func _ready() -> void:
 	text_input.text_changed.connect(_on_typing)
 	text_input.text_submitted.connect(_on_line_entered)
 
+var _box: NinePatchRect
+var _line3: Label
+
+func _build_box() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	_box = $left_menu
+	var box := _box
+	box.reparent(layer, false)
+	arrow.reparent(layer, false)
+	box.position = BOX.position
+	box.size = BOX.size
+	# 3 linhas do desafio (feitiço, ou ACEITE e REJEITE) e a linha de digitação,
+	# com as teclas à direita.
+	for l in [label, label2, label3, label4]:
+		l.add_theme_font_override("font", FONT)
+		l.add_theme_color_override("font_color", TEXT_COLOR)
+	_line3 = Label.new()
+	box.add_child(_line3)
+	_line3.add_theme_font_override("font", FONT)
+	_line3.add_theme_color_override("font_color", TEXT_COLOR)
+	for i in 2:
+		var l: Label = [label, label3][i]
+		l.clip_text = false
+		l.position = Vector2(10, 7 + i * 12)
+		l.size = Vector2(300, 14)
+		l.custom_minimum_size.y = 14
+		l.add_theme_font_size_override("font_size", 10)
+		l.visible = true
+	_line3.visible = false
+	label4.position = Vector2(18, 33)
+	label4.size = Vector2(178, 16)
+	label4.add_theme_font_size_override("font_size", 12)
+	label2.position = Vector2(196, 35)
+	label2.size = Vector2(116, 13)
+	label2.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label2.add_theme_font_size_override("font_size", 10)
+	text_input.position = label4.position
+	text_input.size = label4.size
+	text_input.modulate.a = 0.0   # recebe as teclas; o texto aparece no label4
+	$right_menu.visible = false
+
+func _keys_hint() -> void:
+	label2.text = "ENTER lança · ESC sai" if typing_mode else "ENTER escreve · ESC volta"
+
 func open_battle_menu() -> void:
 	selected = Option.INPUT
 	typing_mode = false
 	arrow.visible = true
-	$left_menu.visible = true
-	$right_menu.visible = true
+	_box.visible = true
 	
 	input_blocked = true
 	_phase_started_ms = Time.get_ticks_msec()
@@ -80,21 +131,18 @@ func open_battle_menu() -> void:
 
 	# Textos antes da pausa: senão o menu aparecia 0,2 s com o texto antigo.
 	if current_mode == "attack_1":
-		var enemy_name := str(enemy.data.get("name", "Regexmon"))
-		label.text  = enemy_name + " utilizou:"
-		label2.text = enemy.attack_intro_line1
-		label3.text = "Digite a string:"
+		label.text = I18n.t("ATAQUE · escreva um texto que case com") + "   " + str(enemy.attack_intro_line1)
+		label3.text = I18n.t(str(enemy.attack_intro_line2))
 		_update_underline("")
 
 	elif current_mode == "defense":
-		var accepted: Array[String] = enemy.data.get("defense_accepted", [])
-		var rejected: Array[String] = enemy.data.get("defense_rejected", [])
-
-		label.text  = "Aceita: " + ", ".join(accepted)
-		label2.text = "Rejeita: " + ", ".join(rejected)
-		label3.text = "Digite o Regex:"
+		var acc: Array = enemy.data.get("defense_accepted", [])
+		var rej: Array = enemy.data.get("defense_rejected", [])
+		label.text = I18n.t("DEFESA · regex que ACEITE:") + "   " + "   ".join(acc)
+		label3.text = I18n.t("e que REJEITE:") + "   " + "   ".join(rej)
 		_update_underline("")
 
+	_keys_hint()
 	update_arrow()
 	await get_tree().create_timer(0.2).timeout
 	input_blocked = false
@@ -104,7 +152,7 @@ func close_battle_menu() -> void:
 	if get_parent().has_method("show_panel"):
 		get_parent().show_panel(false)
 	arrow.visible = false
-	$left_menu.visible = false
+	_box.visible = false
 	$right_menu.visible = false
 	text_input.visible = false
 	typing_mode = false
@@ -119,6 +167,7 @@ func start_typing() -> void:
 
 	text_input.grab_focus()
 	_update_underline("")
+	_keys_hint()
 	_start_arrow_blink()
 
 
@@ -130,14 +179,17 @@ func stop_typing() -> void:
 
 	_update_underline(text_input.text)
 	_stop_arrow_blink()
+	_keys_hint()
 
 	arrow.visible = true
-	selected = Option.ATACAR
+	selected = Option.INPUT
 	update_arrow()
 
 
+# ENTER na digitação já lança (sem passar pelo botão ATACAR).
 func _on_line_entered(_text: String) -> void:
 	stop_typing()
+	try_attack()
 
 func try_attack() -> void:
 	var answer: String = text_input.text.strip_edges()
@@ -185,7 +237,7 @@ func try_attack() -> void:
 			if success:
 				var up2 := _award_mastery()
 				dialog_control.show_dialog(
-					str(enemy.data.get("name", "Regexmon")) + enemy.defense_success_line1,
+					I18n.t("%s recua!") % str(enemy.data.get("name", "Regexmon")),
 					up2 if up2 != "" else enemy.defense_success_line2,
 					"defense_end"
 				)
@@ -221,7 +273,7 @@ func _award_mastery() -> String:
 	if new_level > 0:
 		if get_parent().has_method("refresh_player_level"):
 			get_parent().refresh_player_level()
-		return "%s subiu para Lv %d!" % [GameState.GROUP_NAMES[group], new_level]
+		return I18n.t("%s subiu para Lv %d!") % [I18n.t(GameState.GROUP_NAMES[group]), new_level]
 	return ""
 
 func player_take_damage() -> bool:
@@ -298,7 +350,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	
 	if typing_mode:
-		if event.is_action_pressed("ui_cancel"): 
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
 			stop_typing()
 		return
 
@@ -309,29 +362,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		Option.INPUT:
 			if event.is_action_pressed("z"):
 				start_typing()
-			elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
-				selected = Option.ATACAR
-				update_arrow()
+			elif event.is_action_pressed("ui_cancel"):
+				emit_signal("back_to_selector")
 
 		Option.ATACAR:
 			if event.is_action_pressed("z"):
 				try_attack()
-			elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
-				selected = Option.INPUT
-				update_arrow()
-			elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
-				selected = Option.VOLTAR
-				update_arrow()
+			elif event.is_action_pressed("ui_cancel"):
+				emit_signal("back_to_selector")
 
 		Option.VOLTAR:
 			if event.is_action_pressed("z"):
 				emit_signal("back_to_selector")
-			elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
-				selected = Option.INPUT
-				update_arrow()
-			elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
-				selected = Option.ATACAR
-				update_arrow()
 
 
 func _debug_answer() -> String:

@@ -6,7 +6,7 @@ Tudo fica gravado nas cenas: chão, prédios, mata, grama alta, flores, decoraç
 
 ## Tamanho da tela
 
-- Cada tela tem **640x352 px (40x22 tiles)** e aparece com zoom 0,5. A janela de 320x180 mostra 640x360, e a sobra de 8 px embaixo mostra a beirada da tela de baixo.
+- Cada tela tem **640x352 px (40x22 tiles)** e aparece com zoom 0,5. A janela de 320x180 mostra 640x360; a sobra de 8 px embaixo fica coberta por uma faixa preta (`BarraRodape`), para nada da tela de baixo vazar.
 - A interface (falas, HUD, batalha, grimório) é desenhada por cima da câmera e não muda de tamanho.
 - A jogadora anda um tile por passo e vira e anda no mesmo toque.
 

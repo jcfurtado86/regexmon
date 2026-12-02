@@ -1,8 +1,8 @@
 extends CanvasLayer
 # Mapa do campus (autoload), aberto pelo menu: a imagem do mapa por telas
-# (Assets/UI/mapa_campus.png, gerada por tests/tools_minimapa.py), com a grade
-# das telas, a tela atual piscando, um ponto onde a jogadora está e uma marca
-# no objetivo atual. Como no Zelda, dá para aproximar: Z troca o zoom (1x, 2x,
+# (Assets/UI/mapa_campus.png, gerada por tests/tools_minimapa.py), com a tela
+# atual piscando, um ponto onde a jogadora está e uma marca
+# no objetivo atual. Como no Zelda, dá para aproximar: ENTER (ação z) troca o zoom (1x, 2x,
 # 4x, centrado na jogadora) e as setas movem o mapa aproximado.
 # Uso:  await MapaCampus.open()      ESC ou MENU fecham.
 
@@ -13,7 +13,7 @@ const WORLD := Rect2(8, 8, 3840, 2816)   # área do mapa (Town.tscn): 6x8 telas 
 const AREA := Rect2(6, 16, 308, 146)     # onde o mapa aparece na tela
 const ZOOMS := [1.0, 2.0, 4.0]
 const PAN_STEP := 24.0
-const FRAME := Color(0.40, 0.11, 0.15)
+const GLASS := preload("res://Assets/UI/vidro_fosco.tres")
 const GOLD := Color(0.85, 0.66, 0.28)
 const TEXT := Color(0.95, 0.80, 0.40)
 
@@ -58,13 +58,13 @@ func _build() -> void:
 	_root = Control.new()
 	_root.size = Vector2(320, 180)
 	add_child(_root)
-	var frame := Panel.new()
+	# Fundo de vidro fosco: o jogo aparece atrás, desfocado.
+	var glass := ColorRect.new()
+	glass.size = Vector2(320, 180)
+	glass.material = GLASS
+	_root.add_child(glass)
+	var frame := Control.new()
 	frame.size = Vector2(320, 180)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = FRAME
-	sb.border_color = GOLD
-	sb.set_border_width_all(2)
-	frame.add_theme_stylebox_override("panel", sb)
 	_root.add_child(frame)
 	_label(frame, Vector2(8, 1), "MAPA DO CAMPUS", TEXT)
 	_zoom_label = _label(frame, Vector2(250, 1), "", TEXT)
@@ -91,7 +91,7 @@ func _build() -> void:
 	_img.stretch_mode = TextureRect.STRETCH_SCALE
 	_img.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_view.add_child(_img)
-	# Grade das telas e tela atual (piscando).
+	# Tela atual (moldura piscando).
 	_grid = Control.new()
 	_grid.draw.connect(_draw_grid)
 	_img.add_child(_grid)
@@ -120,9 +120,6 @@ func _build() -> void:
 
 func _draw_grid() -> void:
 	var here := MAPA.code_of(_me - Vector2(8, 8))
-	for code in MAPA.SCREENS:
-		var r := Rect2(_to_img(MAPA.origin_of(code)), MAPA.SCREEN / WORLD.size * _img.size)
-		_grid.draw_rect(r, Color(0, 0, 0, 0.35), false, 1.0)
 	if MAPA.SCREENS.has(here) and fmod(_blink, 0.8) < 0.55:
 		var r2 := Rect2(_to_img(MAPA.origin_of(here)), MAPA.SCREEN / WORLD.size * _img.size)
 		_grid.draw_rect(r2.grow(-0.5), GOLD, false, 1.5)
@@ -161,7 +158,7 @@ func open() -> void:
 	_show_goal = not finished
 	if _show_goal:
 		_target = GameState.objective_target() + Vector2(8, 8)
-	_legend.text = ("Rosa: você  Amarelo: objetivo" if _show_goal else "Rosa: você") + "   Z: zoom  ESC: sair"
+	_legend.text = I18n.t("Rosa: você  Amarelo: objetivo" if _show_goal else "Rosa: você") + "   " + I18n.t("ENTER: zoom  ESC: sair")
 	_zoom = 0
 	_center = _me
 	_layout()

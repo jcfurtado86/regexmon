@@ -4082,6 +4082,9 @@ size = Vector2(128, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kebmr"]
 size = Vector2(128, 16)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_estac64"]
+size = Vector2(64, 16)
+
 [node name="@Node2D@8030" type="Node2D" unique_id=1958183375]
 position = Vector2(8, 8)
 
@@ -21363,7 +21366,7 @@ collision_layer = 2
 collision_mask = 0
 
 [node name="Bench" type="StaticBody2D" parent="Node2D/Extras" unique_id=1063383760 instance=ExtResource("38_x0bmy")]
-position = Vector2(1350.5, 256)
+position = Vector2(1382.5, 256)
 
 [node name="@StaticBody2D@573" type="StaticBody2D" parent="Node2D/Extras" unique_id=1253707681 instance=ExtResource("38_x0bmy")]
 position = Vector2(486.5, 448)
@@ -21446,22 +21449,22 @@ position = Vector2(230.5, 1984)
 position = Vector2(374.5, 1984)
 
 [node name="CarGreenLeft" type="StaticBody2D" parent="Node2D/Extras" unique_id=1004770910 instance=ExtResource("41_oncdd")]
-position = Vector2(831, 1776)
+position = Vector2(831, 1792)
 collision_layer = 2
 collision_mask = 0
 
 [node name="CarGreenLeft2" type="StaticBody2D" parent="Node2D/Extras" unique_id=674996042 instance=ExtResource("41_oncdd")]
-position = Vector2(991, 1776)
+position = Vector2(991, 1792)
 collision_layer = 2
 collision_mask = 0
 
 [node name="CarBlueLeft" type="StaticBody2D" parent="Node2D/Extras" unique_id=1899851689 instance=ExtResource("43_gwxnq")]
-position = Vector2(1071, 1776)
+position = Vector2(1071, 1792)
 collision_layer = 2
 collision_mask = 0
 
 [node name="CarBlueLeft2" type="StaticBody2D" parent="Node2D/Extras" unique_id=1001809509 instance=ExtResource("43_gwxnq")]
-position = Vector2(911, 1776)
+position = Vector2(911, 1792)
 collision_layer = 2
 collision_mask = 0
 
@@ -21923,11 +21926,6 @@ collision_mask = 0
 
 [node name="@StaticBody2D@7466" type="StaticBody2D" parent="Node2D/Lights" unique_id=1815152738 instance=ExtResource("62_as7qj")]
 position = Vector2(3246, 2384)
-collision_layer = 2
-collision_mask = 0
-
-[node name="StreetLight22" type="StaticBody2D" parent="Node2D/Lights" unique_id=1073787562 instance=ExtResource("62_as7qj")]
-position = Vector2(1582, 2704)
 collision_layer = 2
 collision_mask = 0
 
@@ -43873,6 +43871,32 @@ zoom = Vector2(0.5, 0.5)
 script = ExtResource("72_oqtx2")
 
 [editable path="Node2D/Player"]
+
+[node name="EstacionamentoTopo1" type="CollisionShape2D" parent="Node2D/MataBordas"]
+position = Vector2(832, 1768)
+shape = SubResource("RectangleShape2D_estac64")
+
+[node name="EstacionamentoTopo2" type="CollisionShape2D" parent="Node2D/MataBordas"]
+position = Vector2(912, 1768)
+shape = SubResource("RectangleShape2D_estac64")
+
+[node name="EstacionamentoTopo3" type="CollisionShape2D" parent="Node2D/MataBordas"]
+position = Vector2(992, 1768)
+shape = SubResource("RectangleShape2D_estac64")
+
+[node name="EstacionamentoTopo4" type="CollisionShape2D" parent="Node2D/MataBordas"]
+position = Vector2(1072, 1768)
+shape = SubResource("RectangleShape2D_estac64")
+
+[node name="BarraRodape" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Faixa" type="ColorRect" parent="BarraRodape"]
+offset_top = 176.0
+offset_right = 320.0
+offset_bottom = 180.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
 
 [node name="Camera2D" parent="Node2D/Player"]
 enabled = false

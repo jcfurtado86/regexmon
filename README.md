@@ -1,6 +1,6 @@
 # RegexMon
 
-Jogo RPG 2D de apoio ao ensino-aprendizagem de **expressões regulares**, ambientado no campus Marco Zero da UNIFAP. Desenvolvido em **Godot 4.7** como Trabalho de Conclusão de Curso de Lorena Roberta Nunes Guimarães (Ciência da Computação, UNIFAP, 2026), com orientação do Prof. Dr. Julio Cezar Costa Furtado.
+Jogo RPG 2D de apoio ao ensino-aprendizagem de **expressões regulares**, ambientado no campus Marco Zero da UNIFAP. Desenvolvido em **Godot 4.7** como Trabalho de Conclusão de Curso de Lorena Roberta Nunes Guimarães (Ciência da Computação, UNIFAP, 2026), com orientação do Prof. Dr. Julio Cezar Costa Furtado. Desenvolvimento: Anderson dos Santos Guerra, Gabriel Enrique Almeida Gonçalves e José Olimpio de Freitas Dias Júnior.
 
 A jogadora, Mini me, herda dos avós a missão de proteger o campus dos Regexmons. Cada batalha tem dois turnos:
 
@@ -9,20 +9,30 @@ A jogadora, Mini me, herda dos avós a missão de proteger o campus dos Regexmon
 
 ![Demonstração do RegexMon: tela inicial, batalha com ataque e defesa, dica após o 2º erro e Grimório](docs/demo.gif)
 
-[Vídeo completo da demonstração (2min40s)](docs/demo.mp4): tela inicial, despertar no Bloco de CC, Vô Chico, a luz no campo, batalha na grama, ginásio da Quadra com a dica, Grimório, porta trancada pelo domínio, batalha final e encerramento.
+[Vídeo completo da demonstração (2min40s)](docs/demo.mp4).
 
-A progressão segue os grupos de metacaracteres: **representantes** (ginásio da Quadra), **quantificadores** (ginásio do RU) e **âncoras** (ginásio do prédio de Engenharia), terminando na batalha final no Bloco de Medicina.
+A progressão segue os grupos de metacaracteres: **representantes** (ginásio da Quadra), **quantificadores** (ginásio do RU) e **âncoras** (ginásio do prédio de Engenharia). Depois vêm a **Trilha dos Laboratórios** (escape `\`, ou `|` e grupo `( )`), o rival na estrada oeste, três guardiões na estrada norte e a batalha final contra o vilão, no Bloco de Medicina.
+
+## Versão 2.0
+
+- **Mapa por telas**, no estilo Zelda de Game Boy: 25 telas numa grade 6x8 no formato do campus, com a câmera deslizando entre elas (ver [docs/MAPA_TELAS.md](docs/MAPA_TELAS.md)). A jogadora anda um tile por toque.
+- **Interiores próprios** para cada prédio (uma tela cada), incluindo os três laboratórios da trilha.
+- **Missões opcionais repetíveis** (vigia, motorista, porteiro e locutora) e dicas dos moradores.
+- **Menu MAPA**: o campus inteiro, com zoom (1x, 2x e 4x), a jogadora e o objetivo marcados.
+- **Bússola** que aponta a saída da tela rumo ao objetivo.
+- **Idioma**: português do Brasil ou inglês, na tela inicial.
+- **Abertura** com as logos do SERDE, do curso de Ciência da Computação e da UNIFAP.
 
 ## Como rodar
 
 1. Instale o Godot 4.7 (a versão do Flathub serve: `flatpak install flathub org.godotengine.Godot`).
-2. Abra o projeto pela pasta do repositório e rode a cena principal (`SceneManager.tscn`), ou pela linha de comando:
+2. Abra o projeto pela pasta do repositório e rode a cena principal (`Splash.tscn`, que abre a tela inicial), ou pela linha de comando:
 
 ```sh
 godot --path .
 ```
 
-Controles: setas para andar, **ENTER** para conversar e confirmar, **ESC** para o menu (Grimório, Missão, Salvar, Tela inicial).
+Controles: setas para andar, **ENTER** para conversar e confirmar, **ESC** para o menu (Grimório, Mapa, Missão, Salvar, Tela inicial, Sair). Na batalha, ENTER abre a digitação e um segundo ENTER lança a resposta; ESC volta.
 
 Atalhos de teste, só ao rodar pelo editor (builds de debug):
 
@@ -43,29 +53,51 @@ O executável sai com os dados embutidos (um único `.exe`). A pasta `build/` n�
 
 | Arquivo | Responsabilidade |
 |---|---|
+| `Splash.tscn` | Abertura com as logos; abre a cena principal |
 | `SceneManager.gd` | Cena principal: tela inicial, troca de mapas, entrada e saída de batalhas |
-| `GameState.gd` | Progresso (etapa da história, grupos liberados, maestria), requisitos dos ginásios, save/load |
-| `Story.gd` | Roteiro: portas, NPCs e diálogos criados em tempo de execução; batalhas roteirizadas |
-| `data/challenges.json` | Os 21 desafios roteirizados (treino, grama, ginásios e final) |
+| `Town.tscn`, `MapaTelas.gd`, `ScreenCamera.gd` | Mapa do campus por telas: a cena montada, as saídas de cada tela e a câmera que desliza |
+| `Interiores/*.tscn` | A sala de cada prédio (uma tela) |
+| `GameState.gd` | Progresso (etapa da história, grupos liberados, domínio), requisitos dos ginásios, portas, save/load |
+| `Story.gd` | Roteiro: portas, NPCs, diálogos, batalhas roteirizadas, trilha e missões |
+| `data/challenges.json` | Os 23 desafios roteirizados (treino, grama, ginásios, rival, guardiões e vilão) |
+| `data/biblioteca.json` | Os livros e exercícios da Biblioteca Central |
+| `data/missoes.json` | Trilha dos Laboratórios, missões opcionais e dicas dos moradores |
 | `RegexGenerator.gd` | Padrões procedurais da grama, por nível (1 a 3) e dificuldade (1 a 5) |
 | `DefenseGenerator.gd` | Strings aceitas e rejeitadas da defesa procedural |
 | `RegexValidator.gd` | Validação do ataque (busca) e da defesa (casamento completo ou busca) |
 | `Hints.gd` | Dica exibida a partir do 2º erro numa batalha |
 | `battle_scene.gd`, `battle_menu_control.gd` | Tela e lógica da batalha |
-| `DialogueBox.gd`, `TitleScreen.gd`, `Menu.gd` | Interface do overworld |
+| `DialogueBox.gd`, `TitleScreen.gd`, `Menu.gd`, `HUD.gd` | Interface: falas, tela inicial, menu, faixa de objetivo e bússola |
+| `Grimorio.gd`, `MapaCampus.gd`, `BookReader.gd` | Grimório, mapa do campus e leitor dos livros |
+| `I18n.gd`, `locale/` | Idioma e tradução |
 | `Telemetry.gd` | Registro local das tentativas em CSV |
 
-### Maestria e dificuldade
+### Domínio e dificuldade
 
-Cada acerto soma experiência no grupo do desafio (vale mais quando é de primeira). O domínio de cada grupo, de 1 a 5:
+Cada acerto soma experiência no grupo do desafio: ataque de primeira +1, defesa de primeira +2, defesa depois de errar +1. Cada nível custa mais que o anterior (6, 16, 30 e 48 XP no total para os Lv 2 a 5). O domínio de cada grupo, de 1 a 5:
 
 - deixa os Regexmons da grama daquele grupo mais complexos;
 - faz a grama sortear com mais frequência o grupo em que a jogadora está mais fraca;
-- é exigido pelos ginásios (Lv 2 no grupo do ginásio; Lv 2 nos três grupos para a final).
+- é exigido pelos ginásios (Lv 3 no grupo do ginásio; Lv 3 nos três grupos para a final).
+
+As batalhas obrigatórias da grama levam perto do Lv 2. Para o Lv 3, a jogadora treina na grama (encontros sem limite) ou faz as missões opcionais.
 
 ### Validação da defesa
 
 Nos grupos de representantes e quantificadores, a regex precisa casar a **string inteira**. A partir das âncoras (e na final), a validação é por **busca**, como numa busca de texto real, para que `^`, `$` e `\b` façam diferença.
+
+## Idioma e tradução
+
+O texto em português é a referência; `locale/en/*.json` traz a tradução de cada frase para o inglês ("frase": "tradução"), carregada pelo jogo ao abrir. A escolha da tela inicial fica salva em `user://config.cfg`. Os padrões de regex e as palavras de exemplo dos desafios não são traduzidos, porque as respostas dependem deles.
+
+Para traduzir frases novas:
+
+```sh
+python3 tests/tools_i18n.py extrair   # locale/en/*.json: frases novas entram com tradução vazia
+# depois, preencher as traduções vazias
+```
+
+Para jogar ou testar em inglês sem mudar a configuração: `REGEXMON_LANG=en godot --path .`. Com `REGEXMON_I18N_LOG=1`, o jogo imprime cada frase em português que aparecer sem tradução.
 
 ## Telemetria
 
@@ -74,23 +106,34 @@ Cada resposta submetida gera uma linha em `telemetria.csv`, na pasta de dados do
 - Linux: `~/.local/share/godot/app_userdata/Regexmon/` (ou `~/.var/app/org.godotengine.Godot/data/godot/app_userdata/Regexmon/` no Flatpak)
 - Windows: `%APPDATA%\Godot\app_userdata\Regexmon\`
 
-Colunas: data e hora, código do participante (informado na tela inicial), sessão, batalha, tipo, grupo, nível, turno, padrão, listas da defesa, resposta, acerto, tempo e domínio do grupo. Nada é enviado pela rede. O código do participante permite cruzar os dados com pré/pós-testes e com o questionário IAQJEd.
+Colunas: data e hora, código do participante (informado na tela inicial), sessão, batalha, tipo, grupo, nível, turno, padrão, listas da defesa, resposta, acerto, tempo e domínio do grupo. Os exercícios da biblioteca, da trilha e das missões também são registrados. Nada é enviado pela rede. O código do participante permite cruzar os dados com pré/pós-testes e com o questionário IAQJEd.
 
 ## Testes
 
-```sh
-# Desafios roteirizados: solução, construtos permitidos por etapa, necessidade das âncoras
-godot --headless --path . -s res://tests/validate_challenges.gd
+Os testes apagam o save e a telemetria locais e rodam sempre em português.
 
-# Dicas do 2º erro
+```sh
+# Dados: desafios roteirizados, livros, trilha e missões
+godot --headless --path . -s res://tests/validate_challenges.gd
+godot --headless --path . -s res://tests/validate_library.gd
+
+# Mapa por telas: alcance, bordas entre telas e alinhamento à grade
+godot --headless --path . -s res://tests/test_mapa_telas.gd
+godot --headless --path . -s res://tests/test_grade_telas.gd
+
+# Bússola, missões e dicas do 2º erro
+godot --headless --path . -s res://tests/test_compass_route.gd
+godot --headless --path . -s res://tests/test_missoes.gd
 godot --headless --path . -s res://tests/test_hints.gd
 
-# Partida inteira simulando o teclado (apaga o save local; leva alguns minutos)
+# Partida inteira simulando o teclado (leva alguns minutos)
 godot --headless --path . -s res://tests/playthrough.gd
 
 # A mesma partida em ritmo de leitura, com a janela aberta
 godot --path . -s res://tests/demo.gd
 ```
+
+Com a janela aberta (e `SHOTS=<pasta>` para gravar capturas): `test_library.gd`, `test_battle_ui.gd`, `test_hud_fade.gd`, `shot_doors.gd`, `shot_mapa_menu.gd`, `shot_grimorio.gd`, `shot_telas.gd` (todas as telas e salas), `shot_missoes.gd`, `shot_splash.gd` e `shot_idioma.gd` (com `REGEXMON_LANG=en`).
 
 ### Regravar o vídeo de demonstração
 
@@ -108,4 +151,4 @@ O GIF do topo junta trechos do vídeo (0–7 s, 40–55 s, 72–88 s e 102–108
 
 ## Créditos de arte
 
-Cenário e personagens dos NPCs: Modern Exteriors e Modern Interiors (LimeZu). Parte da interface de batalha, do sprite da jogadora e da fonte ainda vem de recursos de fãs baseados em Pokémon FireRed e deve ser substituída antes de uma distribuição pública.
+Cenário, interiores e personagens dos NPCs: Modern Exteriors e Modern Interiors (LimeZu); a versão gratuita do Modern Interiors só permite uso não comercial. Parte da interface de batalha, do sprite da jogadora e da fonte ainda vem de recursos de fãs baseados em Pokémon FireRed e deve ser substituída antes de uma distribuição pública.
