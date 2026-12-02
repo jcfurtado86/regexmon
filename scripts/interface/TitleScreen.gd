@@ -17,7 +17,6 @@ const HOW_TO := [
 ]
 const CREDITS := [
 	"RegexMon: um jogo de apoio ao ensino-aprendizagem de Expressões Regulares.\n\nTCC de Lorena Roberta Nunes Guimarães\nCiência da Computação - UNIFAP, 2026\n\nOrientação: Prof. Dr. Julio Cezar Costa Furtado",
-	"Desenvolvimento:\n\nLorena Roberta Nunes Guimarães\nJulio Cezar Costa Furtado",
 	"Desenvolvimento adicional:\n\nAnderson dos Santos Guerra\nGabriel Enrique Almeida Gonçalves\nJosé Olimpio de Freitas Dias Júnior",
 	"Feito em Godot 4.\n\nCenário e personagens: Modern Exteriors e Modern Interiors (LimeZu).",
 ]

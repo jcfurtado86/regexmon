@@ -1,6 +1,6 @@
 # RegexMon
 
-Jogo RPG 2D de apoio ao ensino-aprendizagem de **expressões regulares**, ambientado no campus Marco Zero da UNIFAP. Desenvolvido em **Godot 4.7** como Trabalho de Conclusão de Curso de Lorena Roberta Nunes Guimarães (Ciência da Computação, UNIFAP, 2026), com orientação do Prof. Dr. Julio Cezar Costa Furtado. Desenvolvimento: Lorena Roberta Nunes Guimarães e Julio Cezar Costa Furtado. Desenvolvimento adicional: Anderson dos Santos Guerra, Gabriel Enrique Almeida Gonçalves e José Olimpio de Freitas Dias Júnior.
+Jogo RPG 2D de apoio ao ensino-aprendizagem de **expressões regulares**, ambientado no campus Marco Zero da UNIFAP. Desenvolvido em **Godot 4.7** como Trabalho de Conclusão de Curso de Lorena Roberta Nunes Guimarães (Ciência da Computação, UNIFAP, 2026), com orientação do Prof. Dr. Julio Cezar Costa Furtado. Desenvolvimento adicional: Anderson dos Santos Guerra, Gabriel Enrique Almeida Gonçalves e José Olimpio de Freitas Dias Júnior.
 
 A jogadora, Mini me, herda dos avós a missão de proteger o campus dos Regexmons. Cada batalha tem dois turnos:
 
