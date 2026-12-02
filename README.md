@@ -9,7 +9,7 @@ A jogadora, Mini me, herda dos avós a missão de proteger o campus dos Regexmon
 
 ![Demonstração do RegexMon: tela inicial, batalha com ataque e defesa, dica após o 2º erro e Grimório](docs/demo.gif)
 
-[Vídeo completo da demonstração (2min40s)](docs/demo.mp4).
+[Vídeo completo da demonstração (3min30s, com som)](docs/demo.mp4): abertura, tela inicial, Vô Chico, a câmera deslizando entre as telas, a luz no campo, o MAPA com zoom, batalha na grama, ginásio da Quadra com a dica, Grimório, um livro da Biblioteca Central, porta trancada pelo domínio, Laboratório do Escape e a batalha final.
 
 A progressão segue os grupos de metacaracteres: **representantes** (ginásio da Quadra), **quantificadores** (ginásio do RU) e **âncoras** (ginásio do prédio de Engenharia). Depois vêm a **Trilha dos Laboratórios** (escape `\`, ou `|` e grupo `( )`), o rival na estrada oeste, três guardiões na estrada norte e a batalha final contra o vilão, no Bloco de Medicina.
 
@@ -154,14 +154,14 @@ Com a janela aberta (e `SHOTS=<pasta>` para gravar capturas): `test_library.gd`,
 O roteiro do vídeo está em `tests/video_demo.gd`. A gravação usa o Movie Maker do Godot (tempo fixo, não depende da velocidade da máquina) e depois o ffmpeg:
 
 ```sh
-godot --path . --resolution 640x360 --fixed-fps 30 \
+REGEXMON_SOM=1 godot --path . --resolution 1280x720 --fixed-fps 30 \
       --write-movie build/demo/demo.avi -s res://tests/video_demo.gd
 
-ffmpeg -i build/demo/demo.avi -vf "scale=960:540:flags=neighbor" \
-       -c:v libx264 -crf 26 -pix_fmt yuv420p -movflags +faststart -an docs/demo.mp4
+ffmpeg -i build/demo/demo.avi -vf "scale=960:540:flags=neighbor" -c:v libx264 -crf 26 \
+       -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart docs/demo.mp4
 ```
 
-O GIF do topo junta trechos do vídeo (0–7 s, 40–55 s, 72–88 s e 102–108 s) a 8 quadros por segundo.
+O GIF do topo junta trechos do vídeo (0–5 s, 36–52 s, 84–108 s e 122–134 s) a 8 quadros por segundo.
 
 ## Créditos de arte
 
