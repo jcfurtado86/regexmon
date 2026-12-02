@@ -40,7 +40,7 @@ func _run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://telemetria.csv"))
 	GS = root.get_node("GameState")
-	sm = load("res://SceneManager.tscn").instantiate()
+	sm = load("res://scenes/SceneManager.tscn").instantiate()
 	sm.name = "SceneManager"
 	root.add_child(sm)
 	current_scene = sm
@@ -49,8 +49,8 @@ func _run():
 	await create_timer(0.5).timeout
 	await pump(func(): return idle())
 	await physics_frame
-	check(sm.current_map_path() == "res://Town.tscn", "o jogo usa o mapa do campus")
-	var MAPA = load("res://MapaTelas.gd")
+	check(sm.current_map_path() == "res://scenes/mapa/Town.tscn", "o jogo usa o mapa do campus")
+	var MAPA = load("res://scripts/mapa/MapaTelas.gd")
 	var plan := {"screens": MAPA.SCREENS}
 	var rows: String = MAPA.ROWS
 	space = map().get_world_2d().direct_space_state

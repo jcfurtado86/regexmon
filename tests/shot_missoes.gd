@@ -43,7 +43,7 @@ func _run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://telemetria.csv"))
 	GS = root.get_node("GameState")
-	sm = load("res://SceneManager.tscn").instantiate()
+	sm = load("res://scenes/SceneManager.tscn").instantiate()
 	sm.name = "SceneManager"
 	root.add_child(sm)
 	current_scene = sm
@@ -64,7 +64,7 @@ func _run():
 		quit(0)
 		return
 	# Dica na batalha: dois ataques errados (o 2º erro mostra a dica no quadro do topo).
-	sm.transition_to_battle("res://battle_scene.tscn", GS.enemy_data_for("grama_lista"))
+	sm.transition_to_battle("res://scenes/batalha/battle_scene.tscn", GS.enemy_data_for("grama_lista"))
 	await pump(func(): return map().name == "BattleScene", 30)
 	var bm = map().get_node("battle_menu_control")
 	var errors := 0

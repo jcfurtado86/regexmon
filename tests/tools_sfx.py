@@ -1,12 +1,12 @@
 # Gera os efeitos sonoros do jogo (estilo retrô, como o sfxr), em Python puro.
-# Uso: python3 tests/tools_sfx.py   -> Assets/Audio/efeitos/*.wav (mono, 44,1 kHz, 16 bits)
+# Uso: python3 tests/tools_sfx.py   -> assets/Audio/efeitos/*.wav (mono, 44,1 kHz, 16 bits)
 # Cada efeito é uma lista de notas: (onda, freq. inicial, freq. final, duração,
 # volume, ataque, soltura, vibrato). As ondas são quadrada, triangular, serra,
 # seno e ruído; o volume tem envelope linear de ataque e soltura.
 import math, os, random, struct, wave
 
 RATE = 44100
-OUT = 'Assets/Audio/efeitos'
+OUT = 'assets/Audio/efeitos'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def osc(kind, phase, duty=0.5):

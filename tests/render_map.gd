@@ -2,11 +2,11 @@ extends SceneTree
 # Ferramenta: imagem do mapa inteiro do Town (sem jogo, sem save), na escala
 # SCALE (padrão 0.5), e um JSON com os limites do mapa e os retângulos dos
 # prédios e objetos grandes (para estudar telas/zonas).
-# Uso: OUT=<pasta> [SCALE=0.5] [MAPA=res://Town.tscn] godot --path . -s res://tests/render_map.gd
+# Uso: OUT=<pasta> [SCALE=0.5] [MAPA=res://scenes/mapa/Town.tscn] godot --path . -s res://tests/render_map.gd
 func _initialize():
 	await process_frame
 	var scale := float(OS.get_environment("SCALE")) if OS.get_environment("SCALE") != "" else 0.5
-	var town: Node2D = load(OS.get_environment("MAPA") if OS.get_environment("MAPA") != "" else "res://Town.tscn").instantiate()
+	var town: Node2D = load(OS.get_environment("MAPA") if OS.get_environment("MAPA") != "" else "res://scenes/mapa/Town.tscn").instantiate()
 	var tm: TileMap = town.get_node("OverworldTileMap")
 	var used := tm.get_used_rect()
 	var vp := SubViewport.new()

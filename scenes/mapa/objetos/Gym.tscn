@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3 uid="uid://b02e3d1w1xpwi"]
+
+[ext_resource type="Texture2D" uid="uid://dp8gbpodr1mld" path="res://assets/Extras/ME_Singles_School_16x16_Basketball_Court_5.png" id="1_tl6b0"]
+
+[node name="Gym" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(40, 113)
+scale = Vector2(1.35714, 1.09091)
+texture = ExtResource("1_tl6b0")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(8, 121)

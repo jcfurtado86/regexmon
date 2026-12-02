@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Dados no idioma do teste (REGEXMON_LANG; padrão: português). Scripts -s não têm autoloads.
-const I18N := preload("res://I18n.gd")
+const I18N := preload("res://scripts/autoload/I18n.gd")
 var LANG := OS.get_environment("REGEXMON_LANG") if OS.get_environment("REGEXMON_LANG") != "" else "pt_BR"
 # Validação dos livros da biblioteca (data/biblioteca.json) e dos exercícios da
 # Trilha dos Laboratórios e das missões (data/missoes.json).

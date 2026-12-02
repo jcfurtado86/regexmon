@@ -5,7 +5,7 @@ func _initialize() -> void:
 	_run()
 
 func _run() -> void:
-	var splash = load("res://Splash.tscn").instantiate()
+	var splash = load("res://scenes/Splash.tscn").instantiate()
 	root.add_child(splash)
 	await create_timer(3.0).timeout
 	await process_frame

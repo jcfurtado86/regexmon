@@ -1,7 +1,7 @@
 extends SceneTree
 
 # Dados no idioma do teste (REGEXMON_LANG; padrão: português). Scripts -s não têm autoloads.
-const I18N := preload("res://I18n.gd")
+const I18N := preload("res://scripts/autoload/I18n.gd")
 # Teste de ponta a ponta: joga a história inteira simulando o teclado.
 # Uso: godot --headless --path . -s res://tests/playthrough.gd
 # Apaga o save local antes de começar.
@@ -125,7 +125,7 @@ func grass_battles() -> void:
 	while not GS.pending_grass.is_empty() and guard < 10:
 		guard += 1
 		var before: int = GS.pending_grass.size()
-		sm.transition_to_battle("res://battle_scene.tscn", GS.next_grass_enemy())
+		sm.transition_to_battle("res://scenes/batalha/battle_scene.tscn", GS.next_grass_enemy())
 		await pump(func(): return GS.pending_grass.size() < before and idle())
 	check(GS.pending_grass.is_empty(), "encontros roteirizados da grama concluídos")
 
@@ -134,7 +134,7 @@ func train(group: String) -> void:
 	var guard := 0
 	while GS.mastery_level(group) < GS.GYM_MASTERY and guard < 20:
 		guard += 1
-		sm.transition_to_battle("res://battle_scene.tscn", GS.next_grass_enemy())
+		sm.transition_to_battle("res://scenes/batalha/battle_scene.tscn", GS.next_grass_enemy())
 		await pump(func(): return map().name == "BattleScene", 30)
 		await pump(func(): return map().name != "BattleScene" and idle(), 300)
 	print("  treino: %s Lv %d em %d batalha(s)" % [group, GS.mastery_level(group), guard])
@@ -144,7 +144,7 @@ func _run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://telemetria.csv"))
 	GS = root.get_node("GameState")
-	sm = load("res://SceneManager.tscn").instantiate()
+	sm = load("res://scenes/SceneManager.tscn").instantiate()
 	sm.name = "SceneManager"
 	root.add_child(sm)
 	current_scene = sm

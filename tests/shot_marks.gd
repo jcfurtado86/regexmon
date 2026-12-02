@@ -8,7 +8,7 @@ func _run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://telemetria.csv"))
 	GS = root.get_node("GameState")
-	sm = load("res://SceneManager.tscn").instantiate(); sm.name = "SceneManager"; root.add_child(sm); current_scene = sm
+	sm = load("res://scenes/SceneManager.tscn").instantiate(); sm.name = "SceneManager"; root.add_child(sm); current_scene = sm
 	await create_timer(1.0).timeout
 	sm.start_new_game("MARCAS")
 	await create_timer(0.5).timeout

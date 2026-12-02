@@ -82,7 +82,7 @@ func type_answer(text: String, after := 1.2) -> void:
 	await press("z", after)
 
 func start_battle(data: Dictionary) -> void:
-	sm.transition_to_battle("res://battle_scene.tscn", data)
+	sm.transition_to_battle("res://scenes/batalha/battle_scene.tscn", data)
 	await wait(2.2)
 	await press("z", 0.8)   # fecha a introdução
 	await press("z", 1.0)   # LUTAR
@@ -98,7 +98,7 @@ func finish_battle() -> void:
 func _run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json"))
 	GS = root.get_node("GameState"); St = root.get_node("Story"); DB = root.get_node("DialogueBox")
-	sm = load("res://SceneManager.tscn").instantiate()
+	sm = load("res://scenes/SceneManager.tscn").instantiate()
 	sm.name = "SceneManager"
 	root.add_child(sm)
 	current_scene = sm

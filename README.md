@@ -26,7 +26,7 @@ A progressão segue os grupos de metacaracteres: **representantes** (ginásio da
 ## Como rodar
 
 1. Instale o Godot 4.7 (a versão do Flathub serve: `flatpak install flathub org.godotengine.Godot`).
-2. Abra o projeto pela pasta do repositório e rode a cena principal (`Splash.tscn`, que abre a tela inicial), ou pela linha de comando:
+2. Abra o projeto pela pasta do repositório e rode a cena principal (`scenes/Splash.tscn`, que abre a tela inicial), ou pela linha de comando:
 
 ```sh
 godot --path .
@@ -51,26 +51,40 @@ O executável sai com os dados embutidos (um único `.exe`). A pasta `build/` n�
 
 ## Como o jogo está organizado
 
+```
+scenes/      cenas: SceneManager e Splash; mapa/ (Town, jogadora, portas, grama),
+             mapa/objetos/ (prédios, carros, postes...), interiores/ (salas),
+             batalha/ e interface/
+scripts/     scripts: SceneManager; autoload/ (estado, roteiro, idioma, som, falas,
+             HUD, Grimório, mapa, regex), mapa/, batalha/ e interface/
+assets/      imagens, fontes, sons (assets/Audio/efeitos)
+data/        desafios, livros e missões (data/en/: versão em inglês)
+locale/      traduções do texto (locale/en/*.json)
+tests/       testes e ferramentas
+docs/        documentação
+```
+
 | Arquivo | Responsabilidade |
 |---|---|
-| `Splash.tscn` | Abertura com as logos; abre a cena principal |
-| `SceneManager.gd` | Cena principal: tela inicial, troca de mapas, entrada e saída de batalhas |
-| `Town.tscn`, `MapaTelas.gd`, `ScreenCamera.gd` | Mapa do campus por telas: a cena montada, as saídas de cada tela e a câmera que desliza |
-| `Interiores/*.tscn` | A sala de cada prédio (uma tela) |
-| `GameState.gd` | Progresso (etapa da história, grupos liberados, domínio), requisitos dos ginásios, portas, save/load |
-| `Story.gd` | Roteiro: portas, NPCs, diálogos, batalhas roteirizadas, trilha e missões |
+| `scenes/Splash.tscn` | Abertura com as logos; abre a cena principal |
+| `scripts/SceneManager.gd` | Cena principal: tela inicial, troca de mapas, entrada e saída de batalhas |
+| `scenes/mapa/Town.tscn`, `scripts/mapa/MapaTelas.gd`, `scripts/mapa/ScreenCamera.gd` | Mapa do campus por telas: a cena montada, as saídas de cada tela e a câmera que desliza |
+| `scenes/interiores/*.tscn` | A sala de cada prédio (uma tela) |
+| `scripts/autoload/GameState.gd` | Progresso (etapa da história, grupos liberados, domínio), requisitos dos ginásios, portas, save/load |
+| `scripts/autoload/Story.gd` | Roteiro: portas, NPCs, diálogos, batalhas roteirizadas, trilha e missões |
 | `data/challenges.json` | Os 23 desafios roteirizados (treino, grama, ginásios, rival, guardiões e vilão) |
 | `data/biblioteca.json` | Os livros e exercícios da Biblioteca Central |
 | `data/missoes.json` | Trilha dos Laboratórios, missões opcionais e dicas dos moradores |
-| `RegexGenerator.gd` | Padrões procedurais da grama, por nível (1 a 3) e dificuldade (1 a 5) |
-| `DefenseGenerator.gd` | Strings aceitas e rejeitadas da defesa procedural |
-| `RegexValidator.gd` | Validação do ataque (busca) e da defesa (casamento completo ou busca) |
-| `Hints.gd` | Dica exibida a partir do 2º erro numa batalha |
-| `battle_scene.gd`, `battle_menu_control.gd` | Tela e lógica da batalha |
-| `DialogueBox.gd`, `TitleScreen.gd`, `Menu.gd`, `HUD.gd` | Interface: falas, tela inicial, menu, faixa de objetivo e bússola |
-| `Grimorio.gd`, `MapaCampus.gd`, `BookReader.gd` | Grimório, mapa do campus e leitor dos livros |
-| `I18n.gd`, `locale/` | Idioma e tradução |
-| `Telemetry.gd` | Registro local das tentativas em CSV |
+| `scripts/autoload/RegexGenerator.gd` | Padrões procedurais da grama, por nível (1 a 3) e dificuldade (1 a 5) |
+| `scripts/autoload/DefenseGenerator.gd` | Strings aceitas e rejeitadas da defesa procedural |
+| `scripts/autoload/RegexValidator.gd` | Validação do ataque (busca) e da defesa (casamento completo ou busca) |
+| `scripts/batalha/Hints.gd` | Dica exibida a partir do 2º erro numa batalha |
+| `scripts/batalha/battle_scene.gd`, `battle_menu_control.gd` | Tela e lógica da batalha |
+| `scripts/autoload/DialogueBox.gd`, `HUD.gd`, `scripts/interface/TitleScreen.gd`, `Menu.gd` | Interface: falas, faixa de objetivo e bússola, tela inicial, menu |
+| `scripts/autoload/Grimorio.gd`, `MapaCampus.gd`, `BookReader.gd` | Grimório, mapa do campus e leitor dos livros |
+| `scripts/autoload/I18n.gd`, `locale/`, `data/en/` | Idioma e tradução |
+| `scripts/autoload/Audio.gd`, `assets/Audio/efeitos/` | Efeitos sonoros e jingles (gerados por `tests/tools_sfx.py`) |
+| `scripts/autoload/Telemetry.gd` | Registro local das tentativas em CSV |
 
 ### Domínio e dificuldade
 

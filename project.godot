@@ -15,26 +15,26 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Regexmon"
-run/main_scene="res://Splash.tscn"
+run/main_scene="res://scenes/Splash.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
-I18n="*res://I18n.gd"
-Audio="*res://Audio.gd"
+I18n="*res://scripts/autoload/I18n.gd"
+Audio="*res://scripts/autoload/Audio.gd"
 
-RegexGenerator="*res://RegexGenerator.gd"
-RegexValidator="*res://RegexValidator.gd"
-DefenseGenerator="*res://DefenseGenerator.gd"
-GameState="*res://GameState.gd"
-Telemetry="*res://Telemetry.gd"
-DialogueBox="*res://DialogueBox.gd"
-BookReader="*res://BookReader.gd"
-Grimorio="*res://Grimorio.gd"
-MapaCampus="*res://MapaCampus.gd"
-Story="*res://Story.gd"
-HUD="*res://HUD.gd"
+RegexGenerator="*res://scripts/autoload/RegexGenerator.gd"
+RegexValidator="*res://scripts/autoload/RegexValidator.gd"
+DefenseGenerator="*res://scripts/autoload/DefenseGenerator.gd"
+GameState="*res://scripts/autoload/GameState.gd"
+Telemetry="*res://scripts/autoload/Telemetry.gd"
+DialogueBox="*res://scripts/autoload/DialogueBox.gd"
+BookReader="*res://scripts/autoload/BookReader.gd"
+Grimorio="*res://scripts/autoload/Grimorio.gd"
+MapaCampus="*res://scripts/autoload/MapaCampus.gd"
+Story="*res://scripts/autoload/Story.gd"
+HUD="*res://scripts/autoload/HUD.gd"
 
 [display]
 

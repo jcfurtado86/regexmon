@@ -44,7 +44,7 @@ def human(s):
 
 def from_code():
     found = []
-    for f in sorted(glob.glob('*.gd')):
+    for f in sorted(glob.glob('scripts/**/*.gd', recursive=True)):
         for line in open(f, encoding='utf-8'):
             code = line.split('#', 1)[0] if not re.search(r'"[^"]*#', line) else line
             if any(k in code for k in SKIP_CALLS):

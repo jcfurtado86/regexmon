@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3 uid="uid://dc4alsny7k5ho"]
+
+[ext_resource type="Texture2D" uid="uid://ct20rnxrqluky" path="res://assets/Buildings/ME_Singles_Generic_Building_16x16_Condo_4_38.png" id="1_ht60g"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7voto"]
+size = Vector2(224, 128)
+
+[node name="University" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(-14, -98.5)
+scale = Vector2(0.890625, 0.84375)
+texture = ExtResource("1_ht60g")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-15, -48)
+shape = SubResource("RectangleShape2D_7voto")

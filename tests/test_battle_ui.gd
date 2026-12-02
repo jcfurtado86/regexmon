@@ -20,7 +20,7 @@ func _run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://telemetria.csv"))
 	GS = root.get_node("GameState")
-	sm = load("res://SceneManager.tscn").instantiate()
+	sm = load("res://scenes/SceneManager.tscn").instantiate()
 	sm.name = "SceneManager"
 	root.add_child(sm)
 	current_scene = sm
@@ -36,7 +36,7 @@ func _run():
 		GS.mastery[g] = 100
 
 	print("== Abertura: setas durante a fala não movem o seletor")
-	sm.transition_to_battle("res://battle_scene.tscn", GS.enemy_data_for("ginasio3_3"))
+	sm.transition_to_battle("res://scenes/batalha/battle_scene.tscn", GS.enemy_data_for("ginasio3_3"))
 	await create_timer(2.2).timeout
 	check(map().name == "BattleScene", "batalha aberta")
 	await shot("0_abertura")

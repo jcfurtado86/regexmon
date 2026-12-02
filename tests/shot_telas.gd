@@ -1,9 +1,9 @@
 extends "res://tests/playthrough.gd"
 # Captura de todas as telas do jogo: as telas do mapa do campus (Town.tscn) e
-# a sala de cada prédio (Interiores/), com todos os personagens visíveis.
+# a sala de cada prédio (scenes/interiores/), com todos os personagens visíveis.
 # Uso: SHOTS=<pasta> godot --path . -s res://tests/shot_telas.gd   (com janela)
 # Apaga o save e a telemetria locais.
-const MAPA := preload("res://MapaTelas.gd")
+const MAPA := preload("res://scripts/mapa/MapaTelas.gd")
 
 func save(name: String) -> void:
 	await process_frame
@@ -14,7 +14,7 @@ func _run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://telemetria.csv"))
 	GS = root.get_node("GameState")
-	sm = load("res://SceneManager.tscn").instantiate()
+	sm = load("res://scenes/SceneManager.tscn").instantiate()
 	sm.name = "SceneManager"
 	root.add_child(sm)
 	current_scene = sm

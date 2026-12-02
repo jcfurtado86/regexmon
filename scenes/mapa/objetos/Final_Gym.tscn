@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3 uid="uid://bw7phm3bg34a8"]
+
+[ext_resource type="Texture2D" uid="uid://dw71waqehkwkh" path="res://assets/Buildings/ME_Singles_School_16x16_School_1.png" id="1_e7veu"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8u2jv"]
+size = Vector2(368, 128)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lado"]
+size = Vector2(96, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_degrau"]
+size = Vector2(176, 16)
+
+[node name="FinalGym" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -121)
+texture = ExtResource("1_e7veu")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -48)
+shape = SubResource("RectangleShape2D_8u2jv")
+
+[node name="CalcadaEsq" type="CollisionShape2D" parent="."]
+position = Vector2(-136, 24)
+shape = SubResource("RectangleShape2D_lado")
+
+[node name="CalcadaDir" type="CollisionShape2D" parent="."]
+position = Vector2(136, 24)
+shape = SubResource("RectangleShape2D_lado")
+
+[node name="Degrau" type="CollisionShape2D" parent="."]
+position = Vector2(0, 56)
+shape = SubResource("RectangleShape2D_degrau")

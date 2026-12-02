@@ -1,6 +1,6 @@
 # Mapa do campus (por telas)
 
-O campus (`Town.tscn`) é dividido em telas, no estilo Zelda de Game Boy. A câmera fica parada na tela onde a jogadora está. Quando ela passa da borda, a câmera desliza até a tela vizinha (0,4 s) e a jogadora espera parada (`ScreenCamera.gd`).
+O campus (`scenes/mapa/Town.tscn`) é dividido em telas, no estilo Zelda de Game Boy. A câmera fica parada na tela onde a jogadora está. Quando ela passa da borda, a câmera desliza até a tela vizinha (0,4 s) e a jogadora espera parada (`scripts/mapa/ScreenCamera.gd`).
 
 Tudo fica gravado nas cenas: chão, prédios, mata, grama alta, flores, decoração e paredes. Só as portas e os personagens são postos pelo código (`GameState.INTERIORS`, `Story.TOWN_NPCS`).
 
@@ -12,7 +12,7 @@ Tudo fica gravado nas cenas: chão, prédios, mata, grama alta, flores, decoraç
 
 ## Grade
 
-São 6 colunas e 8 linhas, com 25 telas. As linhas vão de A (norte) a H (sul) e as colunas de 1 (oeste) a 6 (leste). A tela `XN` começa em (8 + (N-1)·640, 8 + linha·352). As saídas de cada tela e as ruas que as ligam estão em `MapaTelas.gd`.
+São 6 colunas e 8 linhas, com 25 telas. As linhas vão de A (norte) a H (sul) e as colunas de 1 (oeste) a 6 (leste). A tela `XN` começa em (8 + (N-1)·640, 8 + linha·352). As saídas de cada tela e as ruas que as ligam estão em `scripts/mapa/MapaTelas.gd`.
 
 | | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -35,7 +35,7 @@ São 6 colunas e 8 linhas, com 25 telas. As linhas vão de A (norte) a H (sul) e
 
 ## Interiores
 
-Cada prédio tem a sua sala (`Interiores/<id>.tscn`), com uma tela de 20x11 tiles e câmera fixa. A porta fica embaixo, no meio, e a jogadora entra em `GameState.INTERIOR_SPAWN`. As salas são montadas com o pacote Modern Interiors (`Assets/Interiores/`): CC, DEPLA, RU, Engenharia, Medicina, Biblioteca e os três laboratórios da trilha.
+Cada prédio tem a sua sala (`scenes/interiores/<id>.tscn`), com uma tela de 20x11 tiles e câmera fixa. A porta fica embaixo, no meio, e a jogadora entra em `GameState.INTERIOR_SPAWN`. As salas são montadas com o pacote Modern Interiors (`assets/Interiores/`): CC, DEPLA, RU, Engenharia, Medicina, Biblioteca e os três laboratórios da trilha.
 
 ## Caminho da história
 
@@ -54,4 +54,4 @@ Cada prédio tem a sua sala (`Interiores/<id>.tscn`), com uma tela de 20x11 tile
 - `tests/test_grade_telas.gd`: alinhamento à grade.
 - `tests/test_compass_route.gd`: a bússola leva ao objetivo pela tela vizinha certa.
 - `tests/shot_telas.gd`: captura de cada tela e de cada sala.
-- `tests/tools_minimapa.py`: gera o minimapa do menu MAPA (`Assets/UI/mapa_campus.png`).
+- `tests/tools_minimapa.py`: gera o minimapa do menu MAPA (`assets/UI/mapa_campus.png`).

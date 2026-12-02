@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3 uid="uid://c5ih7a7ev6roi"]
+
+[ext_resource type="Texture2D" uid="uid://cqqj2hsvtp762" path="res://assets/Extras/ME_Singles_City_Props_16x16_Street_Lamp_4.png" id="1_sy18u"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mtldc"]
+size = Vector2(16, 16)
+
+[node name="StreetLightBack" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("1_sy18u")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(11, 8)
+shape = SubResource("RectangleShape2D_mtldc")

@@ -14,7 +14,7 @@ func _run():
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://telemetria.csv"))
 	GS = root.get_node("GameState")
-	sm = load("res://SceneManager.tscn").instantiate()
+	sm = load("res://scenes/SceneManager.tscn").instantiate()
 	sm.name = "SceneManager"
 	root.add_child(sm)
 	current_scene = sm
@@ -29,7 +29,7 @@ func _run():
 	await create_timer(1.0).timeout
 	await shot("3_chico")
 	await pump(func(): return GS.step == GS.Step.MET_CHICO and idle())
-	sm.transition_to_battle("res://battle_scene.tscn", GS.enemy_data_for("grama_lista"))
+	sm.transition_to_battle("res://scenes/batalha/battle_scene.tscn", GS.enemy_data_for("grama_lista"))
 	await pump(func(): return map().name == "BattleScene", 30)
 	await create_timer(1.5).timeout
 	await shot("4_batalha")

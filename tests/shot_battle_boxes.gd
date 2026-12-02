@@ -11,7 +11,7 @@ func _initialize():
 	var lv := int(OS.get_environment("LEVEL")) if OS.get_environment("LEVEL") != "" else 1
 	gs.unlocked = ["rep", "quant", "anchor"]
 	gs.mastery = {"rep": (lv / 3) * 4, "quant": 0, "anchor": 0}
-	var scene = load("res://battle_scene.tscn").instantiate()
+	var scene = load("res://scenes/batalha/battle_scene.tscn").instantiate()
 	scene.setup_enemy(gs.enemy_data_for("ginasio3_2"))
 	root.add_child(scene)
 	for i in 10:

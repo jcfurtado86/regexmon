@@ -1,0 +1,115 @@
+[gd_scene load_steps=12 format=3 uid="uid://bxifmu5drikuf"]
+
+[ext_resource type="Script" path="res://scripts/batalha/enemy_regexmon_ui.gd" id="1_th8b7"]
+[ext_resource type="Texture2D" uid="uid://01u225gu2xhj" path="res://assets/Battle/Battle Effects - HP Bars & In-battle Menu png.png" id="1_x41fb"]
+[ext_resource type="FontFile" uid="uid://bi4pfinmax1fa" path="res://assets/UI/pkmnfl.ttf" id="3_5x6t8"]
+[ext_resource type="Texture2D" uid="uid://bvcnhco7xxy1a" path="res://assets/Regexmon/xty7xg5md0-1.png" id="3_eq4y1"]
+[ext_resource type="Texture2D" uid="uid://dqof6m3bqjmsu" path="res://assets/UI/Pokemon Party/gender_icons.png" id="4_b66qf"]
+[ext_resource type="Texture2D" uid="uid://cif6sv7raklds" path="res://assets/Battle/Game Boy Advance - Pokemon FireRed _ LeafGreen - Battle Effects - HP Bars & In-battle Menu.png" id="5_sjvn1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3fesq"]
+atlas = ExtResource("1_x41fb")
+region = Rect2(2.99525, 2.98594, 100.02, 29.0211)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tuw7n"]
+atlas = ExtResource("5_sjvn1")
+region = Rect2(117, 21, 9, 4)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lpe5o"]
+atlas = ExtResource("5_sjvn1")
+region = Rect2(117, 9, 9, 3)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hckf0"]
+atlas = ExtResource("5_sjvn1")
+region = Rect2(117, 13, 9, 3)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nudni"]
+atlas = ExtResource("5_sjvn1")
+region = Rect2(117, 17, 9, 3)
+
+[node name="EnemyRegexmon" type="Node2D"]
+position = Vector2(133, 37)
+script = ExtResource("1_th8b7")
+
+[node name="Background" type="TextureRect" parent="."]
+offset_left = -119.5
+offset_top = -22.0
+offset_right = -19.5
+offset_bottom = 14.0
+texture = SubResource("AtlasTexture_3fesq")
+
+[node name="CobreLv" type="ColorRect" parent="."]
+offset_left = -47.5
+offset_top = -17
+offset_right = -37.5
+offset_bottom = -5
+color = Color(0.972549, 0.972549, 0.847059, 1)
+
+[node name="RegexmonPartySprite" type="Sprite2D" parent="."]
+position = Vector2(43, 3)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_eq4y1")
+region_enabled = true
+region_rect = Rect2(56, 56, 176, 200)
+
+[node name="NameLabel" type="Label" parent="."]
+texture_filter = 1
+offset_left = -114.0
+offset_top = -15.0
+offset_right = -72.0
+offset_bottom = -4.0
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("3_5x6t8")
+theme_override_font_sizes/font_size = 12
+text = "REGEXMON"
+
+[node name="LevelLabel" type="Label" parent="."]
+horizontal_alignment = 2
+texture_filter = 1
+offset_left = -69.5
+offset_top = -15.7838
+offset_right = -31.5
+offset_bottom = -4.78381
+theme_override_colors/font_color = Color(0.241156, 0.241156, 0.241156, 1)
+theme_override_fonts/font = ExtResource("3_5x6t8")
+theme_override_font_sizes/font_size = 12
+text = "Lv4"
+
+[node name="GenderIcon" type="Sprite2D" parent="."]
+position = Vector2(-63, -10)
+texture = ExtResource("4_b66qf")
+hframes = 2
+
+[node name="HealthBar" type="Node2D" parent="."]
+position = Vector2(-76.5, -4)
+scale = Vector2(1, 1.5)
+
+[node name="blackbar" type="TextureRect" parent="HealthBar"]
+offset_left = -3.63902
+offset_top = 2.38399
+offset_right = 44.361
+offset_bottom = 6.38399
+texture = SubResource("AtlasTexture_tuw7n")
+
+[node name="greenbar" type="TextureRect" parent="HealthBar"]
+offset_left = -3.639
+offset_top = 1.71767
+offset_right = 44.361
+offset_bottom = 4.71767
+texture = SubResource("AtlasTexture_lpe5o")
+
+[node name="yellowbar" type="TextureRect" parent="HealthBar"]
+visible = false
+offset_left = -3.639
+offset_top = 1.718
+offset_right = 44.361
+offset_bottom = 4.718
+texture = SubResource("AtlasTexture_hckf0")
+
+[node name="redbar" type="TextureRect" parent="HealthBar"]
+visible = false
+offset_left = -3.639
+offset_top = 1.718
+offset_right = 44.361
+offset_bottom = 4.718
+texture = SubResource("AtlasTexture_nudni")

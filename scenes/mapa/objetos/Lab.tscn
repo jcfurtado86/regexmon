@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3 uid="uid://bfmfadhfgs7wk"]
+
+[ext_resource type="Texture2D" uid="uid://dm4fa21i3lj7s" path="res://assets/Buildings/ME_Singles_Generic_Building_16x16_Condo_5_3.png" id="1_nk43k"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7e6yo"]
+size = Vector2(96, 80)
+
+[node name="Lab" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -72)
+texture = ExtResource("1_nk43k")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-1, -24)
+shape = SubResource("RectangleShape2D_7e6yo")

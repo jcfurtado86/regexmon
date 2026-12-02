@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/UI/vidro_fosco.gdshader" id="1_vidro"]
+
+[resource]
+shader = ExtResource("1_vidro")
+shader_parameter/blur = 3.0
+shader_parameter/tint = Color(0.06, 0.08, 0.12, 0.55)
