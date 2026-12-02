@@ -1,5 +1,5 @@
 extends CanvasLayer
-# Tela inicial: CONTINUAR / NOVO JOGO / COMO JOGAR / CRÉDITOS.
+# Tela inicial: CONTINUAR / NOVO JOGO / COMO JOGAR / CRÉDITOS / IDIOMA / SAIR.
 # No NOVO JOGO, pede um código de participante (opcional) que vai para a
 # telemetria, para cruzar com pré/pós-teste e o questionário IAQJEd.
 
@@ -113,7 +113,7 @@ func _show_menu() -> void:
 	options = []
 	if GameState.has_save():
 		options.append("CONTINUAR")
-	options.append_array(["NOVO JOGO", "COMO JOGAR", "CREDITOS", "IDIOMA"])
+	options.append_array(["NOVO JOGO", "COMO JOGAR", "CREDITOS", "IDIOMA", "SAIR"])
 	for l in _labels:
 		l.queue_free()
 	_labels.clear()
@@ -215,6 +215,8 @@ func _choose(option: String) -> void:
 			_show_pages(HOW_TO)
 		"CREDITOS":
 			_show_pages(CREDITS)
+		"SAIR":
+			get_tree().quit()
 		"IDIOMA":
 			# Troca na hora; a tela inicial e o resto do jogo passam a usar o novo idioma.
 			I18n.next_language()
